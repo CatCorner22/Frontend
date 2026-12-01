@@ -384,6 +384,16 @@ A fresh session reads this file to learn where the project stands. Update it aft
 - Next: GitHub's check on this commit; then the builder pushes the merge to the main line `claude/brave-mayer-sawqz9` (allowed once by the owner, D77), which closes pull requests 14 and 16; the private page is overwritten with this build; the three reviewers retest the Fitter on the joined code.
 
 - Date: 2026-11-17
+- Feature worked on (ID): F035 (a third window width, and the exit test of milestone M7; requirement 2.23; M7, step 13)
+- Result: passes. Evidence: `npm run check` (373 unit tests). Fit, trial, and exit browser tests: 131 of 131. `npm run e2e` (17:19 to 17:58 UTC on 2026-11-17): 456 of 456 browser tests passed.
+- Not done: the reviewer helper on F035 (decision D55: the builder asks first). The owner asked for a pause; step 14 waits.
+- What it does: the Fit check reads every page at 375, 768, and 1280 pixels. `plugin/fit/exit/` holds the exit test's files: the fixed project's Prescription under "Fix for me", a clean build, and twelve planted defects (`defects.json`) that cover every measure, one of them visible only on a tablet. The test finds each defect alone, finds all twelve in one flawed build, and fails on any receipt line that no defect explains (a false blocker).
+- Found while building it: the Studio's own Mockup drew the facts' labels at opacity 0.78, which the Fit check could not measure, so under "Fix for me" a faithful copy of the Studio's design got status 1 (a false blocker). The program now measures contrast through opacity, as a browser blends it. And a color, typeface, or radius line now names the widths where it alone appears ("only at 768 pixels"), as section 2.23 asks.
+- Tests first: the six exit tests and three opacity tests failed before. Tests adapted to the third width, each keeping its promise: one line per width now counts three; the never-loading page fails six readings; the receipt names three widths; the summary-line test plants a gradient (still unmeasurable) where it planted a half-transparent text (now measured); the old test that counted a half-transparent text as not measured now checks that a gradient is not measured and a half-transparent text is.
+- Trial receipts measured again: trials 001 and 003 count 0 contrast readings not measured where they counted 6 (none below the least), so trial 003's status is 0 again; trial 002 counts a third contrast line, at 768 pixels. Each record has a dated note.
+- Not yet: M7's exit test is met only when the `/fit-check` command (step 14) runs this test.
+
+- Date: 2026-11-17
 - Feature worked on (ID): F038 (repairs after the gate review of milestones M6 and M7; requirement 2.25; decision D76)
 - Result: passes
 - Commits: the commit "F038: ..." that holds this entry

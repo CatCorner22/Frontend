@@ -66,6 +66,11 @@ The owner renamed the app to "Frontend Focus" and the Prescription to the "Visio
 
 ## The program reads the Floors and a third width (2026-11-17, decision D76)
 
+The program now also measures the Floors (feature F034, `SPEC.md` section 2.22). The stored receipt was measured again. No count changed. The receipt gained a seventh measure, "Floors", which says that this Prescription holds no Floors (it was made before them), and "Still needs a person" gained one line on the Floors that no program checks.
+
+## A later change to the program (2026-11-17, feature F035)
+
+The program now reads every page at a third width, 768 pixels, and measures contrast through opacity as a browser blends it. The stored receipt was measured again. The contrast measure counts 0 not measured where it counted 6: the six readings of texts drawn partly transparent are now measured, and none is below the usual least. No other count changed.
 The program now reads the page at 768 pixels as well, and it checks a part of the Floor requirements that a Vision writes. The receipt was measured again. No deviation count changed. The Vision of this trial was written before the Floors and writes none, so the new measure "Floors" checked nothing. The texts whose contrast could not be read now count 27 (three texts, three widths, three readings of each).
 
 ## After the gate review (2026-11-17, feature F038)

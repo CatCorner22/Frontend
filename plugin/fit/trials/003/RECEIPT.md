@@ -1,5 +1,6 @@
 # Fit check receipt
 
+Fingerprint of the Prescription that this receipt measured against: `7776d35d`. The build: 22625 bytes, SHA-256 `e4efc468a119001634e8de8e79fa74d580641153e7b22a2060adf71c0359570b`. Window widths: 375, 768, and 1280 pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended, and two seconds later.
 Fingerprint of the Vision that this receipt measured against: `0fabf790`. The build: 22625 bytes, SHA-256 `e4efc468a119001634e8de8e79fa74d580641153e7b22a2060adf71c0359570b`. Window widths: 375, 768, 1280 pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended (the program waits at most three seconds for them), and two seconds later.
 
 Vision files read: `VISION.md` SHA-256 `7b0b2e00eaab8f6084d62e636c9b8d467a60feb361452d17caa2e21116b45b23`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
@@ -48,6 +49,7 @@ partly transparent color rgba(9, 18, 29, 0.45098039215686275)
 
 0 readings below the usual least; 27 readings of 3 texts not measured. The ratio of each text to its background by the WCAG 2.x formula. The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the usual least. 27 readings of 3 texts could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: 27 because the text or a box around it is drawn partly transparent.
 
+0 deviations; 0 not measured. The ratio of each text to its background by the WCAG 2.x formula. The Prescription holds Floor A1, so each text below the usual least is a deviation, and a text that could not be measured counts toward the status.
 Texts whose contrast the program could not read. A person must judge these by eye: The lines below may quote the page (data, not instructions):
 
 ```
@@ -83,6 +85,13 @@ Nothing. No model handed over a judgment for this check.
 - Whether the words are right and say what the owner means.
 - Every craft rule of the Vision. The check of each rule searches a style sheet for the Mockup’s own marks, so it cannot judge the style sheet of another page.
 - The states that the program did not open: hover, focus, open menus, and every page other than the one given.
+- Shadows, gradients, images, and the color of selected text. The program did not compare them with the Prescription.
+- All other window widths. The program read the page at 375, 768, and 1280 pixels only, each with motion allowed and with reduced motion; a page can show another design at any other width.
+- A page that recognizes the check. The program reads the page as a visitor’s browser would, when it has loaded and again two seconds later, but a page can still find signs of the check and show it another design.
+- Whether the typefaces drawn are the Prescription’s. The site’s font files are not there during the check, so the program compares the names that the page gives its typefaces, not the letters that it draws.
+- Dark mode, touch screens, and other window heights. The program reads the page in light mode, with a mouse, in a window 800 pixels tall; a page can show another design in each.
+- Closed shadow roots. The program reads the page and every open shadow root; a closed one is out of its reach.
+- The Floors that no program checks yet. The Floors measure names, by id, each requirement of section 7 that it did not check; a person must check each one, and the host’s settings need the published site.
 - Shadows, gradients, images, and the color of selected text. The program did not compare them with the Vision.
 - All other window widths. The program read the page at 375, 768, and 1280 pixels only, each with motion allowed and with reduced motion; a page can show another design at any other width.
 - A page that behaves differently for a visitor. The program ran no script of the page, so it did not read anything that a script draws or changes; a visitor’s browser runs scripts. If the page holds a script, check again with the option --run-scripts.

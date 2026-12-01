@@ -15,6 +15,7 @@ Deviations that the program counted on each page. Trial 001's helper had the sev
 | Requests | 0 | 0 |
 | Colors | 0 | 20 |
 | Typefaces | 0 | 2 |
+| Corner radii | 0 | 0 |
 | Corner radii | 0 | 12 |
 | Contrast | 0 | 3 |
 | Content | 0 | 0 |
@@ -85,4 +86,9 @@ The receipt was measured again by the program. One count changed: the Corner rad
 
 ## The typeface for numerals and one sentence changed (2026-11-22, decision D83)
 
+The program now also measures the Floors (feature F034, `SPEC.md` section 2.22). The stored receipt was measured again. No count of the table above changed. The receipt gained a seventh measure, "Floors", which says that this Prescription holds no Floors (it was made before them), and "Still needs a person" gained one line.
+
+## A later change to the program (2026-11-17, feature F035)
+
+The program now reads every page at a third width, 768 pixels, and measures contrast through opacity as a browser blends it. The stored receipt was measured again. The contrast row of the table above counts 3 where it counted 2: the same low-contrast text (1.24 to 1, the promise line) now has a line at 768 pixels too. No other count changed.
 The stored files in `files/` were written again, because a test keeps them equal to what the core writes today. Two things changed in them, and nothing else: (1) the design value `--font-numeric` is the body typeface, a real list of typefaces, where it was the keyword `inherit` (the owner's decision D83); with it the fingerprint of the design values changed from `7776d35d` to `0fabf790` in all seven files; (2) `VISION.md` says "each carries the fingerprint stated above" where it said "below". The helper's page (`index.html`) is as the helper built it. The receipt was measured again: its fingerprint and the SHA-256 of the Vision files are new, and no count changed.
