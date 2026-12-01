@@ -1,6 +1,6 @@
-# Plan: "Refraction" — your personal design studio and fitter for LLM-built frontends
+# Plan: "Frontend Focus" — your personal design studio and fitter for LLM-built frontends
 
-**Version 3.6, 2026-11-16 (evening).** Versions 1 (2026-11-13) and 2 (2026-11-14) are in the repository's history. Section 10 lists what changed and why. "Refraction" is a placeholder name (the eye-exam procedure). You can rename it at any time.
+**Version 3.9, 2026-11-21.** Versions 1 (2026-11-13) and 2 (2026-11-14) are in the repository's history. Section 10 lists what changed and why. The app is named "Frontend Focus" (your name for it, decision D75).
 
 **How to read this plan.** Sections 1 to 3 say why the tool exists. Section 4 is the map of the forest: every part of the tool and its state today. Sections 5 to 7 say what it is built from. Section 8 holds the milestones. Section 9 lists what can go wrong. Each statement about the present says "built", "being built", or "not built".
 
@@ -11,29 +11,29 @@
 **Your idea.** Divide frontend design into tiny steps, each with several concrete options to pick from, so that you and the LLM communicate apples to apples.
 
 **What this plan builds.** Two halves that match the two causes:
-- **The Studio** (a web app) fixes the decision problem. You pick; it writes the **Prescription**.
-- **The Fitter** (a Claude Code plugin) fixes the feedback-loop problem. It makes Claude build from the Prescription, look at the rendered result, measure it, and repair it before reporting.
+- **The Studio** (a web app) fixes the decision problem. You pick; it writes the **Vision**.
+- **The Fitter** (a Claude Code plugin) fixes the feedback-loop problem. It makes Claude build from the Vision, look at the rendered result, measure it, and repair it before reporting.
 
 **Who it is for.** You alone. No licensing, accounts, payments, or marketing. The tool earns nothing by itself; it raises the quality of what you sell. Therefore the plan puts a real, sellable project through the tool as early as possible (milestone M8).
 
-**Where it stands today, in one paragraph.** The Studio's choosing half is built: 38 starting looks (each in several Skins), 23 decisions, six Overlays, five research rules, a live preview, reliable saving, a project file, twelve craft rules, the screen "Your content", and the Prescription (seven files and one archive file). The Floors are written into `PRESCRIPTION.md` (milestone M6, feature F032; no program checks them yet). The Fit check, the first part of the Fitter, measures a built page against the Prescription; three build trials have been measured. On 2026-11-16 two sessions built side by side; from now on one session builds at a time (decision D72), and the audit branch is being joined with the main line. Still missing: the M6 gate review, most of the Fitter (M7), and your trial (M4). Section 13 gives the remaining work with time estimates.
+**Where it stands today, in one paragraph.** The Studio's choosing half is built: 38 starting looks (each in several Skins), 23 decisions, six Overlays, five research rules, a live preview, reliable saving, a project file, twelve craft rules, the screen "Your content", and the Vision (seven files and one archive file) with its Floors (56 requirements in five Floors, in `VISION.md` section 7). The Fitter is built as a Claude Code plugin: the Fit check measures a built page against the Vision at three window widths, checks a part of 33 Floor requirements, and the commands build, check, and repair in at most three rounds. Three helper agents built pages from the files (trials 001 to 003). Open: nobody has run the plugin's commands in Claude Code; your trial of the Studio (M4); the rest of M5. Section 13 gives the remaining work with time estimates.
 
 **Your standing wish (2026-11-14).** Simple, effective, useful features; no giant heap of slop. Every part of this plan is held to that: each feature in its smallest useful form, and a plain statement of what was left out.
 
 ## 2. The metaphor: the eye exam and the fitting
 
-| Eye care | Refraction | State |
+| Eye care | Frontend Focus | State |
 |---|---|---|
 | You try on a few finished frames first | A **Direction**: a complete starting look | built (38) |
 | The same frame in another color | A **Skin**: pre-built colors and color fades for a Direction | built (12 Skins; 33 of the 38 Directions offer 1 to 5, the other five paint their main color on small marks only) |
 | "Which is clearer, 1 or 2?" | Each **Step** shows several **Options** | built (23 Steps) |
 | Each comparison changes one lens only | Each Step changes one design variable; all else stays fixed | built |
-| You read the same letter chart every time | Every Option renders on the same **Mockup** | built with sample content; your own content is M5 |
+| You read the same letter chart every time | Every Option renders on the same **Mockup** | built; it shows your own texts once you write them on the screen "Your content", and the sample's words until then |
 | You need no knowledge of optics | Each Step teaches its concept in plain words | built |
 | Coatings and extras: anti-glare, a case | An **Overlay**: a small helper over the page (a tooltip, an "Are you sure?" question) | built (first set of six) |
 | No lens that harms you is offered | Contrast checks warn or repair, as you choose | built |
-| The written prescription | The **Prescription**: a Markdown prompt plus token files | built: seven files and one archive, and the Floors in `PRESCRIPTION.md` (2026-11-16) |
-| The optician fits the glasses and has you read the chart again | The **Fitter** renders the build, measures it, and repairs | first part built, the Fit check (2026-11-16); the rest not built (M7) |
+| The written vision | The **Vision**: a Markdown prompt plus token files | built: seven files and one archive, and the Floors in `VISION.md` (2026-11-16) |
+| The optician fits the glasses and has you read the chart again | The **Fitter** renders the build, measures it, and repairs | built (M7, 2026-11-17): the Fit check, and the commands for building, checking, and repairing; nobody has run the commands in Claude Code yet |
 
 In your forest terms: a Step is a tree, a design dimension is a species, section 4 maps the forest, and section 9 lists what can go wrong.
 
@@ -44,7 +44,7 @@ The pattern across the published rule sets and design systems that were read (GO
 
 1. **A few inputs generate the whole system.** → The Studio derives every color and size from a few picks, in a perceptual color space (OKLCH), with contrast measured on the colors as they are drawn.
 2. **Every value has a job.** → Tokens are named for their role, never raw.
-3. **Bespoke feel lives in details that nobody asks for** (even-width numerals, balanced headings, corner radii that nest, press feedback, short ease-out motion). → The **craft layer** writes such rules into every Prescription automatically (M5).
+3. **Bespoke feel lives in details that nobody asks for** (even-width numerals, balanced headings, corner radii that nest, press feedback, short ease-out motion). → The **craft layer** writes such rules into every Vision automatically (M5).
 4. **Restraint and one signature move.** → One Step for "one special touch"; warnings for looks that many AI-made pages share.
 5. **The exemplars disagree** (dense versus generous; motion versus none). → Those disagreements are exactly the Steps.
 
@@ -68,7 +68,7 @@ A rule graded C or D is shown as opinion or folklore, never as science.
 | 2 | Steps | 23 Steps in two stages (6 for layout, in gray; 17 for look and feel). On each: compare cards, pick one, fine-tune with sliders, ask for small variations, write a reason, decide later, undo, or put the Step back | built |
 | 3 | Overlays | Switch small helpers on or off; the preview draws each one open, in your design | built |
 | 4 | Summary | Read every Decision back; see the contrast notes and the research rules; download or open a project file; manage kept copies | built |
-| 5 | Export | Receive the Prescription | built: the Summary hands over seven files, singly or as one archive, and `PRESCRIPTION.md` holds the Floors (2026-11-16) |
+| 5 | Export | Receive the Vision | built: the Summary hands over seven files, singly or as one archive, and `VISION.md` holds the Floors (2026-11-16) |
 
 ### 4.2 Rules that hold at every Step
 1. One variable per Step. Apples to apples.
@@ -91,19 +91,19 @@ A rule graded C or D is shown as opinion or folklore, never as science.
 | 4. Behavior | **Overlays** (first set of six: tooltip, "Are you sure?" question, notice after an action, error message beside a field, loading placeholder, main button that stays in view on a phone) | built |
 |  | the rest of behavior: motion curves, focus style, empty and error states, voice and tone | not built (M5) |
 | 5. Checks | contrast notes (built); **research rules** (built: five rules, each measured on your design and shown as "Holds" or "Does not hold"); the list of what no machine checked (built for contrast) | partly built |
-| 6. Read-back and export | read-back on the Summary (built); export (M6) | partly built |
+| 6. Read-back and export | read-back on the Summary (built); export (M6) | built: the Vision's seven files, with the Floors |
 
-### 4.4 The Prescription (export bundle), in three layers (M6)
+### 4.4 The Vision (export bundle), in three layers (M6)
 1. **Your Decisions:** each pick with its rejected Options, your reason, the Skin, the Overlays, and exact token values.
 2. **The craft layer (automatic):** invisible-detail rules, each set by your Decisions, in our own words, with sources and evidence grades.
-3. **The floors (automatic, not overridable):** accessibility checks as testable acceptance criteria; security rules; search rules for public pages; performance limits.
+3. **The Floors (automatic):** requirements on security, on being found by search, and on speed, which always apply, and requirements for people with disabilities, which you switch on per project (decision D13).
 
-Files: `PRESCRIPTION.md`, `DESIGN.md`, `tokens.json`, `tokens.css`, a shadcn theme file, `mockup.html`, and `FONTS.md`.
+Files: `VISION.md`, `DESIGN.md`, `tokens.json`, `tokens.css`, a shadcn theme file, `mockup.html`, and `FONTS.md`.
 
 ### 4.5 The Fitter (Claude Code plugin) (M7)
-- `/fit-build`: Claude reads the Prescription and builds one screen at a time.
-- `/fit-check`: scripts render the build at 375, 768, and 1280 px and measure token fit, reference fit against `mockup.html`, accessibility, craft rules, and states.
-- `/fit-repair`: Claude receives the measured failures and the screenshots, repairs the smallest thing, and re-checks. Budget: 3 rounds.
+- `/fit-build`: Claude reads the Vision and builds one screen at a time.
+- `/fit-check`: a program opens the build in a real browser at 375, 768, and 1280 px and measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, the width, and a part of 33 Floor requirements. Not measured, and said so in each receipt: craft rules, states (hover, focus, open menus), and the look of the page against `mockup.html` (the look, `/fit-look`, draws both and reads four things from the pixels as advice; it changes no status).
+- `/fit-repair`: Claude receives the receipt's deviation lines (the look, `/fit-look`, draws pictures for the model; it is not yet part of the repair), repairs the smallest thing, and checks again. Budget: 3 rounds.
 - *Honest receipt:* every report separates "measured", "judged by the model", and "still needs a person".
 - `/fit-suggest`: Claude proposes new Options as Catalog records; the Studio imports them only if they pass the schema and the checks.
 
@@ -162,7 +162,7 @@ A **taste ledger** records the Decisions of every past project. When a new proje
 | Work is lost between tabs, at closing, or when storage is full | The saving table (`docs/reference/saving-table.md`): every situation and event, with a test for each cell | built; no judge has retested the newest repairs |
 | A compromised package | Few dependencies; exact pins; install scripts off; Dependabot | built |
 | Third-party tracking | No CDN scripts, remote fonts, or analytics | built |
-| Pasted content manipulates the LLM that reads the Prescription | The exporter fences your content as quoted data | built for the project's name, each reason, and the name of a Direction of your own (the last after finding S6-01 of 2026-11-15); the Brief's texts follow with requirement 2.7 |
+| Pasted content manipulates the LLM that reads the Vision | The exporter fences your content as quoted data | built for the project's name, each reason, and the name of a Direction of your own (the last after finding S6-01 of 2026-11-15); the Brief's texts follow with requirement 2.7 |
 
 **Codebase rules.**
 - Strict TypeScript; lint with zero warnings; the core imports no React and no browser API (a tool enforces it).
@@ -183,14 +183,14 @@ A **taste ledger** records the Decisions of every past project. When a new proje
 | M3 | Preview and Template 1 Mockup | One change alters one variable (pixel test) | met; one part open: nobody has confirmed that the private page shows the pictures |
 | M4 | Step screen; Directions; Skins | You use it on the private page; keyboard-only pass; you pick the Studio's own look | **open: waits for your trial** |
 | M4D | **Direction Creator** (section 4.7) | The exit test in section 4.7 | built on 2026-11-15 (features F003 to F006); its exit test waits for you to make one Direction on the private page. You asked for it on 2026-11-15. You set its place on 2026-11-15: straight after M4 (decision D56) |
-| M5 | Full Catalog for Template 1: your own content (Brief), Overlays, research rules, craft layer, floors, an inner page | A test walks every Step; axe finds no serious violation in any Option | Overlays and research rules were started early at your request (decision D52); the craft layer's first twelve craft rules are built (2026-11-15, decisions D58 and D60); the first slice of the Brief is built (2026-11-16, decisions D61 and D62); the floors and an inner page are not started |
-| M6 | Export bundle (the Prescription) | Snapshot tests; the token and design files pass their validators | all seven files are built, with stored copies, and `DESIGN.md` and `tokens.json` pass outside validators on GitHub (2026-11-16, features F019 to F023, decision D64). The Floors are built (2026-11-16, feature F032, decision D69): `PRESCRIPTION.md` carries 56 requirements in five Floors, each with its source (36 under “Off” and “Warn me”, because the 20 requirements for people with disabilities are written only under “Fix for me”, decision D13). Milestone M6 counts as complete only when GitHub's check passes on the commit that holds them (hard rule 3) and the M6 gate review (the three red-team reviewers, hard rule 12) finds no blocker; the review of 2026-11-16 found none, and its 43 findings are rows S8, U8, and T8 of `redteam/FINDINGS.md`. **Complete on 2026-11-17**: GitHub's check passed on `c6128c2` on 2026-11-17 (both runs: "check" and "Outside validators", finished 11:16 and 11:17 UTC) |
-| M7 | Fitter: build, check, repair | On a deliberately flawed build, `/fit-check` finds every planted defect and no false blocker | started: the Fit check's first slice (features F024 to F029), hardened by campaign A2 (decision D71, on the audit branch); `/fit-build`, `/fit-repair`, the width of 768 pixels, and the plugin's packaging are not built |
+| M5 | Full Catalog for Template 1: your own content (Brief), Overlays, research rules, craft layer, floors, an inner page | A test walks every Step; axe finds no serious violation in any Option | Overlays and research rules were started early at your request (decision D52); the craft layer's first twelve craft rules are built (2026-11-15, decisions D58 and D60); the first slice of the Brief is built (2026-11-16, decisions D61 and D62); the Floors are built (M6); an inner page is not started |
+| M6 | Export bundle (the Vision) | Snapshot tests; the token and design files pass their validators | all seven files are built, with stored copies, and `DESIGN.md` and `tokens.json` pass outside validators on GitHub (2026-11-16, features F019 to F023, decision D64). The Floors are built (2026-11-16, feature F032, decision D69): `VISION.md` carries 56 requirements in five Floors, each with its source (36 under “Off” and “Warn me”, because the 20 requirements for people with disabilities are written only under “Fix for me”, decision D13). Milestone M6 counts as complete only when GitHub's check passes on the commit that holds them (hard rule 3) and the M6 gate review (the three red-team reviewers, hard rule 12) finds no blocker; the review of 2026-11-16 found none, and its 43 findings are rows S8, U8, and T8 of `redteam/FINDINGS.md`. **Complete on 2026-11-17**: GitHub's check passed on `c6128c2` on 2026-11-17 (both runs: "check" and "Outside validators", finished 11:16 and 11:17 UTC) |
+| M7 | Fitter: build, check, repair | On a deliberately flawed build, `/fit-check` finds every planted defect and no false blocker | built on 2026-11-17 (features F024 to F029 and F035 to F038; decisions D68, D71, D73, D76): the exit test plants 61 defects in a reference build and the program finds each, and it reports none on the reference build of the plain start and of all 38 Directions with every Floor written. The gate review of 2026-11-17 found 9 blockers: 7 are repaired (F038), one in part, and one is stated as a limit. The retest after the join found 3 more, all repaired. Open, and yours to judge: the test runs the program, not the command inside Claude Code, which nobody has run yet; a part of the comparison of pixels (step 13a) is built as the look, which is advice and changes no status |
 | M8 | **Your first real project, end to end**; hardening | You judge the result; red-team blockers at zero | not started |
 | M9–M11 | Templates 2, 3, 4 | Same tests as M5–M7 per Template | not started |
 | M12 | Taste ledger; `/fit-suggest` | The repeat-combination warning works across two projects | not started |
 
-**Progress on 2026-11-15.** You settled 24 open decisions (D55). Repaired, checks pending or passed as `PROGRESS.md` states: the status line after an Undo (F-23), a kept Decision stays "kept" (F-24), the "Control Room" sentence (U5-16), Dependabot's 7-day wait (S2-06). Built since (features F001 to F011, see `PROGRESS.md`, "Build log"): the repair for C4-F18; the typefaces Playfair and Literata; the Direction Creator; the hardening; twelve craft rules; a first slice of the Prescription. The sixth red-team review (67 findings, 1 blocker) followed; its repairs are requirement 2.8 of `SPEC.md`.
+**Progress on 2026-11-15.** You settled 24 open decisions (D55). Repaired, checks pending or passed as `PROGRESS.md` states: the status line after an Undo (F-23), a kept Decision stays "kept" (F-24), the "Control Room" sentence (U5-16), Dependabot's 7-day wait (S2-06). Built since (features F001 to F011, see `PROGRESS.md`, "Build log"): the repair for C4-F18; the typefaces Playfair and Literata; the Direction Creator; the hardening; twelve craft rules; a first slice of the Vision. The sixth red-team review (67 findings, 1 blocker) followed; its repairs are requirement 2.8 of `SPEC.md`.
 
 **The verified build loop (your skill, loaded on 2026-11-15, decision D56).** From its set-up on, hooks (small programs that Claude Code runs by itself) stop the builder from ending a turn while `npm run check` fails, and run `npm run e2e` when a feature is marked as passing. `SPEC.md` states the requirements of the work in hand and points to this plan; `feature_list.json` lists the features, each marked as passing or not. This plan stays the one plan.
 
@@ -208,7 +208,7 @@ A **taste ledger** records the Decisions of every past project. When a new proje
 
 | Risk | Response |
 |---|---|
-| The Prescription does not improve Claude's output | M0 tested this before any app code; M8 repeats the comparison with a tool-made Prescription |
+| The Vision does not improve Claude's output | M0 tested this before any app code; M8 repeats the comparison with a tool-made Vision |
 | The tool grows into a heap of features | Each feature in its smallest useful form; the plan states what is left out; your trial decides what stays |
 | Bugs gather in one area and are patched one by one | Design before code: a table of situations and events, a test per cell (section 7) |
 | A test passes on one machine and fails on another | CI runs every push; a red run is read and repaired at its cause before anything else |
@@ -238,11 +238,14 @@ A **taste ledger** records the Decisions of every past project. When a new proje
 | Skins, Overlays, Japanese minimalism, and research rules enter the plan; Overlays and research rules start before M4's exit test | You asked for them on 2026-11-14 | D52 |
 | Your verification rules | You stated them on 2026-11-14 | D52 |
 | Version 3: the Direction Creator (section 4.7, milestone M4D); the verified build loop; the defined terms "Direction" and "Research rule"; the Drive backup retired | You asked for them on 2026-11-15 | D55, D56 |
-| Version 3.2: the craft layer's first twelve craft rules and a first slice of the Prescription (four files) are built before the rest of M5 | You chose this order on 2026-11-15, and approved requirements 2.5 and 2.6 of `SPEC.md` | D58, D60 |
+| Version 3.2: the craft layer's first twelve craft rules and a first slice of the Vision (four files) are built before the rest of M5 | You chose this order on 2026-11-15, and approved requirements 2.5 and 2.6 of `SPEC.md` | D58, D60 |
 | Version 3.3: the sixth red-team review and its repairs; the first slice of the Brief (the screen "Your content") | Hard rule 12 and your "Yes regarding the red team"; your four answers on the Brief | D61, D62 |
-| Version 3.4: the Prescription has seven files and one archive file; the Fit check's first slice (milestone M7 started) and two build trials; the seventh red-team round and its repairs; the Floors wait for checked research | Your deferrals of 2026-11-16 ("I defer to you"), your "yes" to the build trial and the comparison run, and your approval of helper agents without a limit and of five research hosts | D63 to D68 |
+| Version 3.4: the Vision has seven files and one archive file; the Fit check's first slice (milestone M7 started) and two build trials; the seventh red-team round and its repairs; the Floors wait for checked research | Your deferrals of 2026-11-16 ("I defer to you"), your "yes" to the build trial and the comparison run, and your approval of helper agents without a limit and of five research hosts | D63 to D68 |
 | Version 3.5: the audit and red-team campaign A2 and their repairs (on the audit branch); the two branches must be joined first; section 13 gives the remaining work with time estimates | Your request of 2026-11-16 ("Please redo the plan with timeline estimates for remaining work") and your deferral ("I defer to you") | D71 |
-| Version 3.6: the two branches joined, one building session at a time; step 12 ("the Fit check measures what the Floors require") moved from M6 to M7 (you approved the move on 2026-11-17, decision D75); the totals of 13.9 no longer count the finished join (2026-11-17) | Your approval of one building session at a time, and your choice of this session's join | D72, D73 |
+| Version 3.6: the audit branch and the main line are joined (pull requests 12 and 13); the Floors are built; the code review of pull request 13 | Your request of 2026-11-16 ("Please review the code and debug. Please also clean up all pending PRs") | D73 |
+| Version 3.7: the app is "Frontend Focus" and the Prescription is the "Vision"; milestone M7 is built | Your request of 2026-11-17 ("Please rebrand this app is 'Frontend Focus,' and then change 'Prescription' to 'Vision.' Please do test M6. Finish M7.") | D75, D76 |
+| Version 3.6, as the audit branch recorded it: the two branches joined, one building session at a time; step 12 ("the Fit check measures what the Floors require") moved from M6 to M7 (you approved the move on 2026-11-17, decision D78); the totals of 13.9 no longer count the finished join (2026-11-17) | Your approval of one building session at a time, and your choice of this session's join | D72, D73 |
+| Version 3.8: the three lines of work are one (pull requests 14, 16, and 17); the Fit check runs no script of the page unless asked; the Floors are edition 3; the look is merged | Your answers of 2026-11-17 (decision D77) | this version's rows of sections 2, 8, and 13 |
 
 ## 11. File and research status
 
@@ -295,7 +298,7 @@ A **taste ledger** records the Decisions of every past project. When a new proje
 
 ### 13.4 Milestone M6: the Floors (complete on 2026-11-17)
 
-The Floors are written (feature F032, decisions D69 and D70): `PRESCRIPTION.md` carries 56 requirements in five Floors, each with its source (36 under “Off” and “Warn me”, because the 20 requirements for people with disabilities are written only under “Fix for me”, decision D13). Steps 9 to 11 of version 3.5 (check the research, your decisions, write the Floors) are done; you deferred the questions to the builder (D70), and the host waits until you name one.
+The Floors are written (feature F032, decisions D69 and D70): `VISION.md` carries 56 requirements in five Floors, each with its source (36 under “Off” and “Warn me”, because the 20 requirements for people with disabilities are written only under “Fix for me”, decision D13). Steps 9 to 11 of version 3.5 (check the research, your decisions, write the Floors) are done; you deferred the questions to the builder (D70), and the host waits until you name one.
 
 | Step | What | Who | Estimate |
 |---|---|---|---|
@@ -308,6 +311,9 @@ The Floors are written (feature F032, decisions D69 and D70): `PRESCRIPTION.md` 
 | 12 | The Fit check measures what the Floors require; contrast becomes binding (moved here from M6; **done on 2026-11-17**, feature F034) | 2 to 4 hours |
 | 13 | The third window width (768 pixels) and the exit test: a build with planted defects, every one found and no false blocker (**done on 2026-11-17**, feature F035; the `/fit-check` command of step 14 must still run it) | 3 to 5 hours |
 | 13a | **Read what is drawn, not only what the styles say.** Campaign A2 showed that a check that reads computed styles can always be led around by one more route (a shadow root, a clip, a fill color, an import); each round closed the routes it found. The lasting answer: compare the pixels of a screenshot with the Prescription's colors, and find the three required texts in the drawn page, beside the style reading. | 6 to 10 hours |
+| 12 | The Fit check measures what the Floors require; contrast becomes binding (moved here from M6) | 2 to 4 hours |
+| 13 | The third window width (768 pixels) and the exit test: a build with planted defects, every one found and no false blocker | 3 to 5 hours |
+| 13a | **Read what is drawn, not only what the styles say.** Campaign A2 showed that a check that reads computed styles can always be led around by one more route (a shadow root, a clip, a fill color, an import); each round closed the routes it found. The lasting answer: compare the pixels of a screenshot with the Vision's colors, and find the three required texts in the drawn page, beside the style reading. | 6 to 10 hours |
 | 14 | `/fit-build` and `/fit-repair` as commands of a Claude Code plugin: packaging, at most three rounds of repair, and the receipt's part "Judged by the model" | 8 to 14 hours |
 | 15 | One red-team round on the whole Fitter, and its retest | 2 to 3 hours |
 
@@ -332,7 +338,7 @@ The Floors are written (feature F032, decisions D69 and D70): `PRESCRIPTION.md` 
 
 | Step | What | Estimate |
 |---|---|---|
-| 23 | Templates 2, 3, and 4 (M9 to M11): a guided intake flow, a dense operational app, a consumer or SaaS app; each needs its own Mockup, Steps, Prescription, and Fit check | 25 to 45 hours each; 75 to 135 hours in all |
+| 23 | Templates 2, 3, and 4 (M9 to M11): a guided intake flow, a dense operational app, a consumer or SaaS app; each needs its own Mockup, Steps, Vision, and Fit check | 25 to 45 hours each; 75 to 135 hours in all |
 | 24 | M12: the taste ledger and `/fit-suggest` | 8 to 14 hours |
 
 ### 13.9 Totals, and what they mean in days
@@ -345,4 +351,49 @@ The Floors are written (feature F032, decisions D69 and D70): `PRESCRIPTION.md` 
 
 **What these totals do not hold.** Your steps set the pace as much as the builder's: the trial, the Floors, and the real project each wait for you, and each can stop the line while it waits. Red-team rounds beyond those named cost about 2 hours and 1.3 million tokens each. Any new request of yours adds its own estimate. "Completing the app today" is not within reach: today closes step 1, and possibly steps 2 and 3.
 
-**What you have already, without waiting for any of this.** The Studio does its main job now: you pick a Direction and the Steps, and download the seven files of the Prescription for an AI coding tool. The Fit check can measure a page built from them. What is missing is the rest of the Fitter and the proof on a real project.
+**What you have already, without waiting for any of this.** The Studio does its main job now: you pick a Direction and the Steps, and download the seven files of the Vision for an AI coding tool. The Fit check can measure a page built from them. What is missing is the proof on a real project, and the parts of the Fitter that decision D76 left for later.
+
+### 13.10 The equivalency backlog (your file of 2026-11-21; decision D80)
+
+**What this is.** On 2026-11-21 you handed over a file, "Frontend Focus — Equivalency Backlog" (kept unchanged as `docs/sources/2026-11-21-equivalency-backlog.md`). Its goal: get frontends built by a language model as close as possible to the work of a talented human frontend developer. It names 5 gaps and 8 action items. You asked that the builder check its claims and build what is correct into this plan. The builder checked each claim against the repository on 2026-11-21. This section holds the items as corrected. Nothing here is built. Nothing here changes the order of the milestones until you answer the 4 questions at the end (hard rule 2).
+
+**The claims, checked.**
+
+| Claim of the file | Result | What the repository shows |
+|---|---|---|
+| "The pixel-measurement step (step 13a) is not built" | True in part | Step 13a of section 13.5 is "compare the pixels of a screenshot with the Vision's colors, and find the three required texts in the drawn page". The look builds a part of it as advice that changes no status (`SPEC.md` section 2.28). The file gives the name "13a" to a different and larger thing: measures of baseline rhythm, alignment, type pairings and spacing. No such measure exists |
+| "Nobody has run the plugin's commands in a Claude Code session" | True | finding G-T08, open |
+| "A nine-reviewer code review alone cost about 1.84M tokens" | True | `PROGRESS.md`, "Waiting on the owner"; decision D48 |
+| "Seven red-team campaigns" | True as to 7 rounds | `PROGRESS.md` names a seventh round; the rounds differ in size |
+| "9 of 67 still open after round six" | True (corrected on 2026-11-21, decision D82) | `PROGRESS.md`, "Known gaps": "The sixth red-team review. 9 of its 67 findings are open (counted on 2026-11-16)". The builder's first check called this "not verified": its search looked for the exact words "9 of 67" |
+| "No elicitation or Fit-check dimension for states or motion" | False for motion, true for most states | Step 22 "Motion" exists, and the Fit check reads each width with motion allowed and with motion reduced. The Catalog holds craft rules that name hover, focus and disabled states. No Step lets you choose a hover, loading, empty or error state, and the Fit check reads no such state |
+| "Evidence screenshots cover 1280 px and 375 px only" | False for the Fit check | the Fit check and the look read 375, 768 and 1,280 pixels (`plugin/fit/src/fit.ts`, `WIDTHS`). True that 700 pixels, about 1,100 pixels and 150% zoom are not read; finding G-S05's kept part names unread bands |
+| Finding S6-04 (a letter of another alphabet can make a name look like another name) | True | open in part, grade minor |
+| Finding T6-12 (13 named values in `tokens.css` that the sample website never uses) | True | open in part, grade minor |
+| Finding T6-16 (a failed Dependabot run that nobody handled) | True | open, grade minor |
+| "Findings recur instead of becoming permanent gates" | True in part | many repairs carry a test; `npm audit` already blocks GitHub's check (decision D79). No rule fails the check on an unused value of `tokens.css`, and the audit is not part of `npm run check` |
+| "The 76 stored screenshots prove capture already works"; "visual diff job on every push" as new work | The number is out of date; the job exists | 117 stored pictures in `apps/studio/e2e/baselines`; `apps/studio/e2e/visual.e2e.ts` compares them inside `npm run e2e`, which GitHub runs on every push (decision D8). It covers the Studio and the sample website, not a build made by the Fitter |
+| "`frontend` and `devin_frontend` are near-duplicates with drifted terminology" | Not verified | a repository `CatCorner22/Devin_Frontend` exists (last push 2026-11-18); this session has no access to its files |
+| Commit `59704b7` removed "a redundant color guard and an unmeasured cache" | True | `git log -1 59704b7` |
+
+**The 8 action items, as corrected, in the file's order.**
+
+| Item | What | State today | What changes against the file, and what can go wrong | Estimate |
+|---|---|---|---|---|
+| E1 | **Run the whole loop once, for real.** You build 1 real page from your own content: Studio, Vision, `/fit-build`, `/fit-check`, `/fit-repair`, inside a Claude Code session, and every moment that felt broken is recorded | not done | This is milestone M8 (section 13.7) plus finding G-T08, moved to the front. Only you can do criterion (a): the builder cannot be the owner in a live session. The builder can prepare a written walk-through and stand by. Risk: the plugin fails at its first real use; that is the purpose of the run | builder 2 to 4 hours; your time 1 to 3 hours |
+| E2 | **Optical measures in the Fit check**: vertical rhythm, alignment differences, size and weight pairs across the type scale, and equal rendered distance for 1 spacing value; a planted offset of 2 pixels is found | not built | It is new scope, beside step 13a, not step 13a itself. "Optical centering" (what looks centered to an eye) has no agreed formula; the builder can measure the geometric difference and report it, and a person still judges whether it looks right. Thresholds per Direction are new Catalog data (hard rule 5) | 14 to 24 hours |
+| E3 | **Fewer review rounds, more cheap looks.** At most 1 red-team round per milestone; the token cost of review recorded per milestone | not done | It conflicts with hard rule 12 of `CLAUDE.md` (3 reviewers at each unit of work and at each milestone gate) and with the run in progress. It needs your explicit word, because it changes a hard rule. The visual comparison on every push exists already. Risk: fewer reviews find fewer faults of the kind that tests do not catch (the retest of 2026-11-17 found 3 blockers) | 1 to 2 hours |
+| E4 | **States and edge cases in the Studio, the Vision and the Fit check**: a choice for each state (hover, focus, pressed, disabled, error, loading, empty); readings at 700 and about 1,100 pixels and at 150% zoom; a long unbreakable text; a long name; non-Latin text | not built | The largest item. Each new Step and Option is a Catalog record with a source and a grade (hard rule 5). The Fit check must put a page into a state before it reads it; for hover and focus that is possible without the page's scripts, for loading, empty and error it needs a convention that the Vision states and the build follows. It lies inside milestone M5 (the rest of the Catalog) and M7 | 30 to 50 hours |
+| E5 | **Repeated findings become permanent checks**: a check that fails on an unused value of `tokens.css` (T6-12); the dependency audit inside `npm run check`; the failed Dependabot run looked at (T6-16); a list of repeated kinds of finding in `DECISIONS.md` | in part (the audit blocks on GitHub) | The audit needs the network, so inside `npm run check` it fails where there is none; the builder would keep it a separate step that both the hook and GitHub run. Risk of the token check: a value that a real build uses and the sample website does not would have to be listed as allowed | 6 to 10 hours |
+| E6 | **axe-core and Lighthouse in the Fit check**, on every round, in the same receipt | axe-core is in the project and runs in the Studio's browser tests, not in the Fit check; Lighthouse is not in the project | axe-core: possible now. Hard rule 8 stays: the receipt says what axe-core checked and never "accessible"; axe-core finds only a part of the barriers. Lighthouse: a new package, so hard rule 7 applies (existence, licence, upkeep, 7 days since release, recorded in `DECISIONS.md`); its scores change from run to run on 1 machine, so a floor of 95 can fail a faithful build by chance. The builder would first try the 5 Floors' own speed requirements with fixed measures | axe-core 4 to 7 hours; Lighthouse 6 to 12 hours |
+| E7 | **One repository, or two with a stated reason** | not verified | Your decision alone. This session cannot read `Devin_Frontend`. A repository `CatCorner22/Frontend-Focus` also exists (last push 2026-11-21). If you name the main one, the builder writes the decision and the pointer in each README | 1 to 2 hours after your answer |
+| E8 | **A number for "equivalency"**: 0 axe-core findings, a speed floor, a pixel difference under a stated share at 5 widths, 0 unused values, every named state verified; the Fit check prints a combined score each round and keeps its history | not built | It rests on E2, E4, E5 and E6. A single score can hide one bad measure behind four good ones, so the receipt would show each measure beside the score. The score is a stand-in, not proof of equal craft; the README must say so (hard rule 13) | 6 to 10 hours after the others |
+
+**Order proposed.** E1 first, as the file says: one real run shows what E2 to E8 need to measure. Then E5 (small, and it stops repeats), E6 for axe-core, E2, E4, E8. E3 and E7 are decisions, not building work. Total for the builder: about 70 to 120 hours beyond section 13.9's totals, of which E4 is the largest part.
+
+**Four questions for you before any of this is built.**
+
+1. E1 against the repair run in progress: do you run the real loop (E1) before the open findings are repaired, or after the repairs of the Fit check and the Vision that the decision card of 2026-11-21 lists? The builder recommends: after those repairs (the card's answer "2: A"), because 4 open blockers are in the very parts that E1 exercises.
+2. E3: do you change hard rule 12 to "at most 1 red-team round per milestone"?
+3. E6: do you want Lighthouse added as a package, or the fixed speed measures first?
+4. E7: which repository is the main one, and what becomes of the others?

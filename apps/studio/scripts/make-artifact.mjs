@@ -15,7 +15,7 @@ if (js.includes('<!--')) throw new Error('The bundle contains "<!--", which is u
 // (M6 gate review, finding U8-01). Inside the host's wrapper it changes nothing.
 const page = [
   '<meta charset="utf-8">',
-  '<title>Refraction Studio</title>',
+  '<title>Frontend Focus Studio</title>',
   '<meta name="claude:viewport-fit-sides" content="cover">',
   `<style>${css}</style>`,
   '<div id="root"></div>',

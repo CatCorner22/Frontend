@@ -4,7 +4,7 @@ Date of the run: 2026-11-16. This is one run: one helper agent, one project, one
 
 ## Instruction
 
-The helper received the text in `INSTRUCTION.md`, word for word, and a folder that held the seven files in `files/` and nothing else. The files are the output of the Studio's core for the fixed project of `plugin/fit/e2e/trial-project.ts`: the plain start, six Decisions (menu, first screen, density, typeface, accent color, corner radius; each differs from the start), one reason in the owner's words, and the sample content. Their fingerprint is `7776d35d`.
+The helper received the text in `INSTRUCTION.md`, word for word, and a folder that held the seven files in `files/` and nothing else. The files are the output of the Studio's core for the fixed project of `plugin/fit/e2e/trial-project.ts`: the plain start, six Decisions (menu, first screen, density, typeface, accent color, corner radius; each differs from the start), one reason in the owner's words, and the sample content. Their fingerprint is `7776d35d` [as of the run's date; the stored files carry `0fabf790` since 2026-11-22: see the last part of this record].
 
 The helper was a general-purpose helper agent of this session. It ran on the session's model at that time; the builder did not read which model served the turn, and the record does not claim one. The helper ran for about 71 seconds and used 9 tool calls.
 
@@ -18,7 +18,7 @@ What the program measured on the helper's page (`RECEIPT.md` has the full receip
 
 - **Colors, typefaces, corner radii, content, width: no deviation.** Every color that a visible element draws is a color of the Prescription; every text uses a typeface that the Prescription names; every drawn box uses a radius of the Prescription; the business name, the headline, and the primary action are on the page; the page is not wider than its window at 375 or 1280 pixels.
 - **Requests: three deviations.** Two are the font files at `/fonts/…`, and one is a form that posts to `/appointment-request`. See the first problem below: the first two are not the helper's fault.
-- **Contrast: 6 text readings could not be taken** (a text drawn partly transparent), the same count as on the Mockup. No reading below the usual least was found among the others.
+- **Contrast: 18 text readings could not be taken** (three texts drawn partly transparent, each read at two widths and, since the program joined campaign A2's three readings of each width, three times at each; the program counted 6 readings before the join), the same count as on the Mockup. No reading below the usual least was found among the others.
 - **No script**, written into the page or fetched.
 
 What the helper said about itself (its report, which is a claim and not a measurement), and what the builder checked:
@@ -54,20 +54,41 @@ Later the same day (the retest's variant findings A2-V1 to A2-V14): the receipt 
 
 ## Second update of 2026-11-16 (decision D68, section 2.15)
 
-The receipt was measured again after the seventh review's repairs of the program (it now runs none of the page's scripts by default, and its window has no network). The page holds no script, so the counts did not change; the receipt now also says that the program did not run the page's scripts.
+The receipt was measured again after the seventh review's repairs of the program (its window has no network, and what the page returns is checked). The page holds no script, so the counts did not change; the receipt says how many scripts the page holds.
 
-## The branches joined (2026-11-16, decision D72)
+## After the join of the two branches (2026-11-16, decision D73)
 
-The two branches of this repository were joined (decision D72), and the stored receipt was measured again with the joined program. **No count changed from the main line's receipt**, in any measure. Against the audit branch's receipt, one count changed back: the contrast measure's "not measured" count is 6 again where the audit branch said 18, because the joined program counts a text that it cannot measure once for each window width, however many readings of that width found it (the note of the measure says "one for each text and window width", and the count now agrees with it). The wording changed in these places: the first lines name the readings at each width; the page's two font files at `/fonts/…` are listed once each, with all the ways the page names them ("css url, request"); the two partly transparent colors are listed as information, as `rgba()` values; two measure titles and four measure notes say what the joined program measures; the scripts line says that the program did not run the page's scripts; and "Still needs a person" holds six more lines (other widths, a page that recognizes the check, typefaces compared by name, dark mode and other window heights, closed shadow roots, and contrast against what lies under a text).
+The program that measures this page is now the joined program: campaign A2's reading (three readings of each width, from a world of its own) and feature F029's protections of the window. The stored receipt was measured again. No deviation count changed. Three things in the receipt changed: the page's scripts are run (the page holds none), the count of texts that could not be taken is 18 (it was 6: each text is now read three times at each width), and the sentence about Floors in the contrast note says that no program checks a Floor yet.
 
-## A later change to the program (2026-11-17, M6 gate review, findings S8-01 and S8-02)
+## The names changed on 2026-11-17 (decision D75)
 
-The program now also compares the paint of SVG shapes, underline colors, column rules, list markers, placeholders, and caret and accent colors. The stored receipt was measured again with that program. No count changed. The colors measure lists two more partly transparent colors as information, the colors of the page's underlines, and its note names the newly compared kinds; "Still needs a person" now names the color of selected text.
+The owner renamed the app to "Frontend Focus" and the Prescription to the "Vision". The file `PRESCRIPTION.md` is now `VISION.md`. In the folder `files/` the same change of names was made in the stored files, and nothing else in them changed, so that they still equal what the core writes today. `INSTRUCTION.md`, the helper's page, and the text of this record above keep the old names, because they are what was written and built at the time. The receipt was measured again; no count changed.
 
-## A later change to the program (2026-11-17, feature F034)
+## The program reads the Floors and a third width (2026-11-17, decision D76)
 
 The program now also measures the Floors (feature F034, `SPEC.md` section 2.22). The stored receipt was measured again. No count changed. The receipt gained a seventh measure, "Floors", which says that this Prescription holds no Floors (it was made before them), and "Still needs a person" gained one line on the Floors that no program checks.
 
 ## A later change to the program (2026-11-17, feature F035)
 
 The program now reads every page at a third width, 768 pixels, and measures contrast through opacity as a browser blends it. The stored receipt was measured again. The contrast measure counts 0 not measured where it counted 6: the six readings of texts drawn partly transparent are now measured, and none is below the usual least. No other count changed.
+The program now reads the page at 768 pixels as well, and it checks a part of the Floor requirements that a Vision writes. The receipt was measured again. No deviation count changed. The Vision of this trial was written before the Floors and writes none, so the new measure "Floors" checked nothing. The texts whose contrast could not be read now count 27 (three texts, three widths, three readings of each).
+
+## After the gate review (2026-11-17, feature F038)
+
+The receipt was measured again with the repaired program. No deviation count changed; the status is 0. The receipt now holds its status, lists the texts whose contrast could not be read, and prints each list under its own heading.
+
+## After the join of the three lines of work (2026-11-17, decision D77)
+
+The receipt was measured again with the joined program. It now runs none of the page's scripts unless asked (this page has none), and the colors measure also compares underlines, list markers, placeholders, carets, and accent colors. No count of deviations changed; two more partly transparent colors are listed as information (the underline of links).
+
+## After the repairs to the receipt's wording (2026-11-21, retest findings R-U02 to R-U04)
+
+The receipt was measured again. No count changed. Its wording changed: it now says "27 readings of 3 texts could not be measured", where it said "27 text readings", because each of the three texts is read at 3 window widths and up to 3 times at each.
+
+## After the repair run of 2026-11-21 (record: `hinshitsu/AUDIT-LOG.md`)
+
+The receipt was measured again by the program after each repair of the run that changed its wording. No count changed, and the status is 0 as before. What changed in the words: the receipt names each Vision file that the program read by its SHA-256; under Floors it says "Nothing to check" where it said "0 deviations; 0 not measured"; the counts of contrast carry their unit ("27 readings of 3 texts not measured"); "Still needs a person" says what the program now does about closed shadow roots and about settings of the screen that the page's style rules name.
+
+## The typeface for numerals and one sentence changed (2026-11-22, decision D83)
+
+The stored files in `files/` were written again, because a test keeps them equal to what the core writes today. Two things changed in them, and nothing else: (1) the design value `--font-numeric` is the body typeface, a real list of typefaces, where it was the keyword `inherit` (the owner's decision D83); with it the fingerprint of the design values changed from `7776d35d` to `0fabf790` in all seven files; (2) `VISION.md` says "each carries the fingerprint stated above" where it said "below". The helper's page (`index.html`) is as the helper built it. The receipt was measured again: its fingerprint and the SHA-256 of the Vision files are new, and no count changed.

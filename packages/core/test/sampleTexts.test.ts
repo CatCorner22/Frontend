@@ -2,7 +2,7 @@
 // text, and a DESIGN.md that claims no measurement that did not happen.
 import { describe, expect, it } from 'vitest';
 import {
-  ITEM_LIMITS, SAMPLE_CONTENT, TEXT_LIMITS, applyDirection, createProject, designMd, parseProject, prescriptionMd, sampleTextsLeft, setBriefAnswer,
+  ITEM_LIMITS, SAMPLE_CONTENT, TEXT_LIMITS, applyDirection, createProject, designMd, parseProject, visionMd, sampleTextsLeft, setBriefAnswer,
   setContentItem, setContentText, setNavWord, setOverlay, OVERLAYS, type ContentTextKey, type Project,
 } from '../src/index.js';
 
@@ -57,13 +57,13 @@ describe('sampleTextsLeft', () => {
   });
 });
 
-describe('PRESCRIPTION.md: the line about the texts', () => {
+describe('VISION.md: the line about the texts', () => {
   it('says that the sample is the sample, as before, when no text is the owner’s', () => {
-    expect(prescriptionMd(createProject('x'))).toContain('`mockup.html` shows a sample dental practice, not the owner’s content.');
+    expect(visionMd(createProject('x'))).toContain('`mockup.html` shows a sample dental practice, not the owner’s content.');
   });
 
   it('names the placeholders, and does not call every text the owner’s own, when some are the sample’s', () => {
-    const md = prescriptionMd(setContentText(createProject('x'), 'business', 'Northside Bakery'));
+    const md = visionMd(setContentText(createProject('x'), 'business', 'Northside Bakery'));
     expect(md).toContain('22 of 23 texts are still the sample dental practice’s words, not the owner’s');
     expect(md).toContain('the headline');
     expect(md).toMatch(/placeholders/);
@@ -71,7 +71,7 @@ describe('PRESCRIPTION.md: the line about the texts', () => {
   });
 
   it('keeps the line word for word when every text is the owner’s', () => {
-    const md = prescriptionMd(own(createProject('x')));
+    const md = visionMd(own(createProject('x')));
     expect(md).toContain('They are the owner’s own: use them word for word.');
     expect(md).not.toContain('still the sample dental practice’s words');
   });
@@ -155,8 +155,8 @@ describe('the Overlays name no sample text (M6 gate review, finding U8-02)', () 
     const sample = Object.values(SAMPLE_CONTENT).filter((v): v is string => typeof v === 'string' && v.length > 3);
     for (const overlay of OVERLAYS) for (const words of sample) expect(overlay.what, `${overlay.id}: ${words}`).not.toContain(words);
     const own = setOverlay(setContentText(createProject('x'), 'primaryAction', 'Order a cake'), 'sticky-call', true);
-    // PRESCRIPTION.md does not quote the page's texts (mockup.html holds them), so the sample's words must not appear in it at all.
-    expect(prescriptionMd(own)).not.toContain('Book a visit');
+    // VISION.md does not quote the page's texts (mockup.html holds them), so the sample's words must not appear in it at all.
+    expect(visionMd(own)).not.toContain('Book a visit');
   });
 });
 
