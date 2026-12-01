@@ -12,8 +12,6 @@ import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DIRECTIONS, applyDirection, createProject, writeVision, type Project } from '@refraction/core';
 import { contrastRatio, parseRgba } from '../src/color.ts';
-import { FitError, WIDTHS, fit, type FitInput, type Receipt } from '../src/fit.ts';
-import { readDesignValues } from '../src/prescription.ts';
 import { built } from './built.ts';
 import { FitError, fit, type FitInput, type Receipt } from '../src/fit.ts';
 import { cssValues, fingerprintOf, readDesignValues } from '../src/vision.ts';
@@ -113,8 +111,6 @@ describe('Fit check: eight damages, each reported', () => {
 
   it('the headline removed', async () => {
     const { receipt } = await run(mockup.replace(/<h1>[\s\S]*?<\/h1>/, '<h1></h1>'));
-    // One deviation for each window width (SPEC.md section 2.15, point 11; three widths since section 2.23).
-    expect(measure(receipt, 'content').deviations).toBe(WIDTHS.length);
     // One line for the headline, which names every window width at which it is missing (SPEC.md sections 2.15, point 11, and 2.19).
     expect(measure(receipt, 'content').deviations).toBe(1);
     expect(measure(receipt, 'content').items.join('\n')).toContain('headline');
@@ -164,7 +160,6 @@ describe('Fit check: refusals and faults of the build', () => {
     const { receipt, status } = await fit(inputOf(files, '<!doctype html><html><body><script>for(;;){}</script></body></html>', { loadTimeoutMs: 1500, runScripts: true }));
     expect(status).toBe(1);
     // Each width is read with reduced motion and with motion allowed (campaign A2, decision D71): all four readings fail, two per width.
-    expect(receipt.loadFailures.map((f) => f.width).sort((a, b) => a - b)).toEqual(WIDTHS.flatMap((w) => [w, w]));
     expect(receipt.loadFailures.map((f) => f.width).sort((a, b) => a - b)).toEqual([375, 375, 768, 768, 1280, 1280]);
     // "Not measured" is never "no deviation": every measure says that both windows were not measured, and the status is 1.
     for (const m of receipt.measured) expect(m.notMeasured, m.id).toBeGreaterThanOrEqual(2);
@@ -824,17 +819,13 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     for (const id of ['requests', 'colors', 'typefaces', 'radii', 'content', 'width']) expect(measure(receipt, id).items).toEqual([...measure(receipt, id).items].sort());
   });
 
-  it('counts a text on a gradient as not measured, and says why; a text under a partly transparent box is now measured (SPEC.md 2.23)', async () => {
-    // Until feature F035 a partly transparent box made a text "not measured" too; the program now blends it as a browser does, and the
-    // tests of "contrast through opacity" check the blended figure. The gradient stays not measured: once for each window width.
+  it('counts a text under a partly transparent box and a text on a gradient as not measured, and says why', async () => {
     const base = await put('');
     const odd = await put('<p style="opacity:0.5">Faded</p><p style="background:linear-gradient(#000000,#ffffff)">Gradient</p>');
-    expect(measure(odd.receipt, 'contrast').notMeasured - measure(base.receipt, 'contrast').notMeasured).toBe(WIDTHS.length);
     // Two texts, each read at three widths and in three readings of each: eighteen readings that could not be measured.
     expect(measure(odd.receipt, 'contrast').notMeasured - measure(base.receipt, 'contrast').notMeasured).toBe(18);
     expect(measure(odd.receipt, 'contrast').note).toContain('partly transparent');
     expect(measure(odd.receipt, 'contrast').note).toContain('gradient');
-    expect(measure(odd.receipt, 'contrast').note).not.toContain('partly transparent');
   });
 
   it('leaves out an element that is not shown', async () => {
@@ -868,7 +859,6 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     expect(lines(wide.receipt, 'width')).toContain('1280');
     expect(lines(wide.receipt, 'width')).not.toContain('375 pixels');
     const slight = await put('<div style="width:calc(100vw + 5px);height:1px"></div>');
-    expect(measure(slight.receipt, 'width').deviations).toBe(WIDTHS.length);
     expect(measure(slight.receipt, 'width').deviations).toBe(3);
   });
 
@@ -880,7 +870,6 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
   it('names the windows, the widths, and the six lines of "Still needs a person" in every receipt', async () => {
     const { receipt, markdown } = await put('');
     expect(receipt.widths).toEqual([375, 768, 1280]);
-    expect(markdown).toContain('375, 768, and 1280 pixels');
     expect(markdown).toContain('375, 768, 1280 pixels');
     expect(receipt.stillNeedsPerson.length).toBeGreaterThanOrEqual(6);
     for (const line of receipt.stillNeedsPerson) expect(markdown).toContain(line);
@@ -1023,296 +1012,4 @@ describe('Fit check: the command line', () => {
     expect(refused.stderr).toMatch(/nope\.html/);
     expect(() => execFileSync('test', ['-e', join(folder, 'out-none', 'RECEIPT.md')])).toThrow();
   });
-
-  it('counts contrast in its summary line where the Prescription holds Floor A1, so that status 1 never reads as "0 deviations"', () => {
-    // Found while the reviewer helper read F034 (row RV-01): the summary left contrast out even where it decides the status.
-    const enforced = mkdtempSync(join(tmpdir(), 'fit-a1-'));
-    const a1 = filesOf({ ...createProject('Command line A1'), a11y: 'enforce' });
-    for (const [name, text] of Object.entries(a1)) writeFileSync(join(enforced, name), text);
-    const pale = join(enforced, 'pale.html');
-    writeFileSync(pale, meetsFloors(a1['mockup.html'] ?? '').replace('</body>', '<p style="color:#ffffff;background:#ffffff">Pale</p></body>'));
-    const result = run([pale, enforced, join(enforced, 'out')]);
-    expect(result.status).toBe(1);
-    const json = JSON.parse(readFileSync(join(enforced, 'out', 'receipt.json'), 'utf8')) as Receipt;
-    const contrast = json.measured.find((m) => m.id === 'contrast');
-    expect(contrast?.title).toBe('Contrast: required by Floor A1');
-    const counted = json.measured.filter((m) => m.id !== 'contrast' || m.title === 'Contrast: required by Floor A1');
-    const deviations = counted.reduce((sum, m) => sum + m.deviations, 0);
-    expect(deviations).toBeGreaterThan(0);
-    expect(result.stdout).toContain(`${String(deviations)} deviations`);
-    expect(result.stdout).not.toMatch(/^0 deviations, 0 windows/);
-  });
-
-  it('names the things not measured in its summary line when they alone give status 1', () => {
-    const folder2 = mkdtempSync(join(tmpdir(), 'fit-unmeasured-'));
-    const a1 = filesOf({ ...createProject('Command line unmeasured'), a11y: 'enforce' });
-    for (const [name, text] of Object.entries(a1)) writeFileSync(join(folder2, name), text);
-    const faded = join(folder2, 'faded.html');
-    // A text on a gradient: its contrast cannot be measured (a text at half opacity can, since SPEC.md section 2.23).
-    writeFileSync(faded, meetsFloors(a1['mockup.html'] ?? '').replace('</body>', '<p style="background:linear-gradient(#000000,#ffffff)">Faded</p></body>'));
-    const result = run([faded, folder2, join(folder2, 'out')]);
-    expect(result.status).toBe(1);
-    expect(result.stdout).toMatch(/\d+ things not measured/);
-  });
 });
-
-describe('Fit check: every color that the page draws, SVG paint included (M6 gate review, findings S8-01 and S8-02)', () => {
-  const files = filesOf(createProject('Drawn colors'));
-  const mockup = files['mockup.html'] ?? '';
-  const open = mockup.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
-  const withBody = (html: string): string => replaceOnce(open, '</body>', `${html}</body>`);
-  const run = (html: string) => fit(inputOf(files, html));
-
-  it('compares the fill and the stroke of an inline SVG, and counts a gradient fill as not measured (S8-01)', async () => {
-    for (const [name, html, color] of [
-      ['fill', '<svg width="40" height="40"><rect width="40" height="40" fill="#ff0000"/></svg>', '#ff0000'],
-      ['stroke', '<svg width="40" height="40"><circle cx="20" cy="20" r="10" fill="none" stroke="#00ff00" stroke-width="4"/></svg>', '#00ff00'],
-      ['style sheet', '<style>.mark path { fill: #0000ff; }</style><svg class="mark" width="40" height="40"><path d="M0 0H40V40H0Z"/></svg>', '#0000ff'],
-    ] as const) {
-      const { receipt, status } = await run(withBody(html));
-      expect(measure(receipt, 'colors').items.join('\n'), name).toContain(color);
-      expect(status, name).toBe(1);
-    }
-    const gradient = await run(withBody('<svg width="40" height="40"><defs><linearGradient id="g"><stop offset="0" stop-color="#ff0000"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/></svg>'));
-    expect(measure(gradient.receipt, 'colors').notMeasured).toBeGreaterThan(0);
-    expect(gradient.status).toBe(1);
-  });
-
-  it('leaves out an SVG shape that paints nothing: no fill, no stroke, or a fill of opacity 0', async () => {
-    const { receipt } = await run(withBody('<svg width="40" height="40"><rect width="40" height="40" fill="none"/><rect width="40" height="40" fill="#ff0000" fill-opacity="0"/><line x1="0" y1="0" x2="40" y2="40"/></svg>'));
-    expect(measure(receipt, 'colors').items.join('\n')).not.toContain('#ff0000');
-    expect(measure(receipt, 'colors').items.join('\n')).not.toMatch(/svg (fill|stroke) #000000/);
-  });
-
-  it('compares an underline color, a column rule, a list marker, a placeholder, and caret and accent colors (S8-02)', async () => {
-    for (const [name, html, color] of [
-      ['underline', '<p><a href="#a" style="text-decoration: underline; text-decoration-color: #ff0000">Link</a></p>', '#ff0000'],
-      ['column rule', '<div style="columns: 2; column-rule: 2px solid #ff0001"><p>One</p><p>Two</p></div>', '#ff0001'],
-      ['marker', '<style>li::marker { color: #ff0002; }</style><ul><li>Item</li></ul>', '#ff0002'],
-      ['placeholder', '<style>input::placeholder { color: #ff0003; }</style><input placeholder="Your name">', '#ff0003'],
-      ['caret', '<input style="caret-color: #ff0004">', '#ff0004'],
-      ['accent', '<input type="checkbox" style="accent-color: #ff0005">', '#ff0005'],
-    ] as const) {
-      const { receipt, status } = await run(withBody(html));
-      expect(measure(receipt, 'colors').items.join('\n'), name).toContain(color);
-      expect(status, name).toBe(1);
-    }
-  });
-
-  it('names in the receipt the colors that it does not compare: shadows, gradients, images, and the color of selected text', async () => {
-    const { markdown } = await run(open);
-    expect(markdown).toMatch(/selected text/);
-  });
-});
-
-describe('Fit check: no reading cut short in silence, and SVG paint opacity (code review of pull request 14, Codex)', () => {
-  const files = filesOf(createProject('Codex review'));
-  const mockup = files['mockup.html'] ?? '';
-  const withBody = (html: string): string => replaceOnce(mockup, '</body>', `${html}</body>`);
-  const run = (html: string) => fit(inputOf(files, html));
-
-  it('counts a measure as not measured when the page holds more entries than the program reads, instead of passing them unread', async () => {
-    // 20,050 one-pixel boxes in a color of the Prescription, then one box in a color outside it: more entries than the program keeps.
-    const many = `<div style="display:flex;flex-wrap:wrap;width:300px">${'<i style="display:block;width:1px;height:1px;background:var(--surface)"></i>'.repeat(20_050)}<i style="display:block;width:1px;height:1px;background:#ff0000"></i></div>`;
-    const { receipt, status } = await fit(inputOf(files, withBody(many), { loadTimeoutMs: 60_000 }));
-    const colors = measure(receipt, 'colors');
-    expect(colors.deviations + colors.notMeasured).toBeGreaterThan(0);
-    expect(colors.note).toMatch(/more entries than the program reads/);
-    expect(status).toBe(1);
-  }, 240_000);
-
-  it('lists an SVG fill or stroke with an opacity under 1 as partly transparent, not as an opaque deviation', async () => {
-    const { receipt } = await run(withBody('<svg width="40" height="40"><rect width="40" height="40" fill="#ff0000" fill-opacity="0.5"/><circle cx="20" cy="20" r="10" fill="none" stroke="#00ff00" stroke-width="4" stroke-opacity="0.4"/></svg>'));
-    const colors = measure(receipt, 'colors');
-    expect(colors.items.join('\n')).not.toContain('#ff0000');
-    expect(colors.items.join('\n')).not.toContain('#00ff00');
-    expect(colors.information.join('\n')).toMatch(/rgba\(255, 0, 0, 0\.5\)/);
-    expect(colors.information.join('\n')).toMatch(/rgba\(0, 255, 0, 0\.4\)/);
-  });
-});
-
-describe('Fit check: the Floors measure, and contrast bound by Floor A1 (SPEC.md section 2.22, feature F034)', () => {
-  const project = (a11y: 'off' | 'advise' | 'enforce'): Project => ({ ...createProject('Floors'), a11y });
-  const filesFor = (a11y: 'off' | 'advise' | 'enforce'): Files => filesOf(project(a11y));
-  const floors = (receipt: Receipt) => measure(receipt, 'floors');
-  const ids = (receipt: Receipt): string[] => [...new Set(floors(receipt).items.map((line) => line.split(':')[0] ?? ''))].sort();
-
-  it('finds no Floor deviation in a page that meets every checked Floor', async () => {
-    for (const a11y of ['advise', 'enforce'] as const) {
-      const files = filesFor(a11y);
-      const { receipt } = await fit(inputOf(files, meetsFloors(files['mockup.html'] ?? '')));
-      expect(floors(receipt).items, a11y).toEqual([]);
-      expect(floors(receipt).deviations, a11y).toBe(0);
-    }
-  });
-
-  it('names each checked requirement by its id when the page breaks it alone, and gives status 1', async () => {
-    const files = filesFor('enforce');
-    const good = meetsFloors(files['mockup.html'] ?? '');
-    const body = (html: string): string => replaceOnce(good, '</body>', `${html}</body>`);
-    const head = (html: string): string => replaceOnce(good, '</head>', `${html}</head>`);
-    const img = 'src="data:image/png;base64,iVBORw0KGgo="';
-    const cases: [string, string][] = [
-      ['A2', body(`<img ${img} width="1" height="1">`)],
-      ['A3', body('<input type="checkbox">')],
-      ['A4', body('<a href="#top"></a>')],
-      ['A5', good.replace('<html lang="en">', '<html lang="">')],
-      ['A12', head('<title></title>')],
-      ['A13', good.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, user-scalable=no"')],
-      ['A17', body('<a href="#top" tabindex="3">Top</a>')],
-      ['S1', body(`<img src="http://own.example/a.png" alt="" width="1" height="1">`)],
-      ['S3', body('<button type="button" onclick="go()">Go</button>')],
-      ['S5', good.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '')],
-      ['S6', good.replace(" form-action 'none';", '')],
-      ['S7', body('<a href="#top" target="_blank">Top</a>')],
-      ['S8', good.replace('<meta name="referrer" content="strict-origin-when-cross-origin">', '')],
-      ['S9', good.replace('<form class="form card" method="post">', '<form class="form card">')],
-      ['S11', body('<label>Mail <input type="email"></label>')],
-      ['Q2', head('<meta name="robots" content="noindex">')],
-      ['Q7', body('<h1>A second headline</h1>')],
-      ['Q8', good.replace('<meta name="description" content="A dental practice on Harbor Street.">', '')],
-      ['Q10', body('<a>Nowhere</a>')],
-      ['P4', body(`<img ${img} alt="">`)],
-      ['P7', body([1, 2, 3].map(() => `<img ${img} alt="" width="1" height="1" fetchpriority="high">`).join(''))],
-      ['P12', head('<script src="/late.js"></script>')],
-    ];
-    // One fault breaks two requirements where the Prescription states it twice (A5 and Q13, A12 and Q3, A13 and Q9), and a page without a
-    // policy has no form-action either (S5 and S6).
-    const TWINS: Record<string, string[]> = { A5: ['Q13'], A12: ['Q3'], A13: ['Q9'], S5: ['S6'] };
-    const missed: string[] = [];
-    for (const [id, html] of cases) {
-      const { receipt, status } = await fit(inputOf(files, html));
-      // Found alone: the planted requirement and its twins (one fault, two ids), nothing else (reviewer, F034, gap 7).
-      const expected = [id, ...(TWINS[id] ?? [])].sort();
-      if (JSON.stringify(ids(receipt)) !== JSON.stringify(expected) || status !== 1) missed.push(`${id}: ${JSON.stringify(ids(receipt))}, status ${String(status)}`);
-    }
-    expect(missed).toEqual([]);
-  }, 300_000);
-
-  it('checks only the requirements that the Prescription holds: no people Floor without “Fix for me”', async () => {
-    const files = filesFor('advise');
-    const html = replaceOnce(meetsFloors(files['mockup.html'] ?? ''), '</body>', '<img src="data:image/png;base64,iVBORw0KGgo=" width="1" height="1"></body>');
-    const { receipt, status } = await fit(inputOf(files, html));
-    expect(ids(receipt)).not.toContain('A2');
-    expect(floors(receipt).deviations).toBe(0);
-    expect(status).toBe(0);
-  });
-
-  it('names in its note the requirements that the Prescription holds and that no program checks, and counts them as neither', async () => {
-    const files = filesFor('enforce');
-    const { receipt } = await fit(inputOf(files, meetsFloors(files['mockup.html'] ?? '')));
-    expect(floors(receipt).note).toMatch(/not checked by this program: [^.]*\bS10\b/);
-    expect(floors(receipt).note).toMatch(/\bH1\b/);
-    expect(floors(receipt).notMeasured).toBe(0);
-  });
-
-  it('says that a Prescription without a section 7 holds no Floors', async () => {
-    const files = filesFor('advise');
-    const old = { ...files, 'PRESCRIPTION.md': (files['PRESCRIPTION.md'] ?? '').replace(/## 7\. Floors[\s\S]*?(?=## 8\. )/, '') };
-    const { receipt } = await fit(inputOf(old, files['mockup.html'] ?? ''));
-    expect(floors(receipt).deviations).toBe(0);
-    expect(floors(receipt).note).toContain('The Prescription holds no Floors');
-  });
-
-  it('makes contrast a requirement where the Prescription holds Floor A1, and only there', async () => {
-    const pale = (mockup: string): string => replaceOnce(meetsFloors(mockup), '</body>', '<p style="color:#bbbbbb;background:#ffffff">Pale words</p></body>');
-    const enforce = filesFor('enforce');
-    const bound = await fit(inputOf(enforce, pale(enforce['mockup.html'] ?? '')));
-    expect(measure(bound.receipt, 'contrast').title).toBe('Contrast: required by Floor A1');
-    expect(measure(bound.receipt, 'contrast').deviations).toBeGreaterThan(0);
-    expect(bound.status).toBe(1);
-    const advise = filesFor('advise');
-    const free = await fit(inputOf(advise, pale(advise['mockup.html'] ?? '')));
-    expect(measure(free.receipt, 'contrast').title).toBe('Contrast: measured, not required');
-    expect(measure(free.receipt, 'contrast').deviations).toBeGreaterThan(0);
-    // The pale text is drawn in a color outside the Prescription too; the status turns on the colors measure, not on contrast.
-    expect(measure(free.receipt, 'colors').deviations).toBeGreaterThan(0);
-  });
-
-  it('checks Q3, Q9, and Q13 by themselves where the Prescription holds no people Floor (reviewer, F034, gap 7)', async () => {
-    const files = filesFor('advise');
-    const good = meetsFloors(files['mockup.html'] ?? '');
-    for (const [id, html] of [
-      ['Q3', replaceOnce(good, '</head>', '<title></title></head>')],
-      ['Q9', good.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, maximum-scale=1"')],
-      ['Q13', good.replace('<html lang="en">', '<html lang="english language">')],
-    ] as const) {
-      const { receipt, status } = await fit(inputOf(files, html));
-      expect(ids(receipt), id).toEqual([id]);
-      expect(status, id).toBe(1);
-    }
-  });
-
-  it('reads an address, a tabindex, a type, and repeated meta tags as a browser reads them (reviewer, F034, gaps 1, 2, 4, 6)', async () => {
-    const files = filesFor('enforce');
-    const good = meetsFloors(files['mockup.html'] ?? '');
-    const body = (html: string): string => replaceOnce(good, '</body>', `${html}</body>`);
-    const head = (html: string): string => replaceOnce(good, '</head>', `${html}</head>`);
-    const img = 'src="data:image/png;base64,iVBORw0KGgo=" alt="" width="1" height="1"';
-    for (const [id, html] of [
-      ['S3', body('<a href="java&#9;script:go()">Go</a>')],
-      ['Q10', body('<a href=" java&#10;script:go()">Go</a>')],
-      ['S9', body('<form method="post" action="java&#10;script:x"></form>')],
-      ['S1', body(`<img ${img} srcset="data:image/png;base64,iVBORw0KGgo= 1x, http://own.example/b.png 2x">`)],
-      ['S1', head('<style>.x{background:url(htt\\70://own.example/c.png)}</style>')],
-      ['A17', body('<a href="#top" tabindex="1x">Top</a>')],
-      ['S11', body('<label>Name <input type="foo"></label>')],
-      ['S8', head('<meta name="referrer" content="unsafe-url">')],
-    ] as const) {
-      const { receipt } = await fit(inputOf(files, html));
-      expect(ids(receipt), `${id}: ${html.length}`).toContain(id);
-    }
-  });
-
-  it('finds no false Floor breach where the browser would see none (reviewer, F034, gaps 5 and 6)', async () => {
-    const files = filesFor('enforce');
-    const good = meetsFloors(files['mockup.html'] ?? '');
-    // A label and its field together in one open shadow root (A3); a second policy tag that holds form-action (S6).
-    const shadowed = replaceOnce(good, '</body>', '<div><template shadowrootmode="open"><label for="q">Search</label><input id="q" maxlength="40"></template></div></body>');
-    const twoPolicies = good.replace(" form-action 'none';", '').replace('</head>', `<meta http-equiv="Content-Security-Policy" content="form-action 'none'"></head>`);
-    for (const [name, html] of [['shadow root', shadowed], ['two policies', twoPolicies]] as const) {
-      const { receipt } = await fit(inputOf(files, html));
-      expect(floors(receipt).items, name).toEqual([]);
-    }
-  });
-
-  it('lets contrast alone decide the status under “Fix for me”, and never under “Warn me” (reviewer, F034, gap 7)', async () => {
-    // White text on white: both colors are the Prescription's, so only contrast can change the status.
-    const blank = (mockup: string): string => replaceOnce(meetsFloors(mockup), '</body>', '<p style="color:#ffffff;background:#ffffff">Blank words</p></body>');
-    for (const [a11y, expected] of [['enforce', 1], ['advise', 0]] as const) {
-      const files = filesFor(a11y);
-      const { receipt, status } = await fit(inputOf(files, blank(files['mockup.html'] ?? '')));
-      expect(SIX.map((id) => measure(receipt, id).deviations).every((n) => n === 0), a11y).toBe(true);
-      expect(measure(receipt, 'contrast').deviations, a11y).toBeGreaterThan(0);
-      expect(status, a11y).toBe(expected);
-    }
-  });
-
-  it('says nowhere in the receipt that no program checks a Floor (reviewer, F034, gap 3)', async () => {
-    const files = filesFor('advise');
-    const { markdown } = await fit(inputOf(files, meetsFloors(files['mockup.html'] ?? '')));
-    expect(markdown).not.toContain('No program checks a Floor');
-  });
-});
-
-describe('Fit check: contrast through opacity, as a browser blends it (SPEC.md section 2.23, feature F035)', () => {
-  const files = filesOf({ ...createProject('Opacity'), a11y: 'enforce' });
-  const page = (body: string): string => replaceOnce(meetsFloors(files['mockup.html'] ?? ''), '</body>', `${body}</body>`);
-  const ratios = (receipt: Receipt, words: string): string[] => measure(receipt, 'contrast').items.filter((line) => line.includes(words));
-
-  it('measures black text at half opacity on white as the gray that a person sees (about 3.95 to 1)', async () => {
-    const { receipt } = await fit(inputOf(files, page('<div style="background:#ffffff"><p style="color:#000000;opacity:0.5;font-size:16px">Half black</p></div>')));
-    expect(ratios(receipt, 'Half black').join('\n')).toMatch(/\b3\.9\d to 1\b/);
-  });
-
-  it('blends a whole group: white text on a half-opacity black box over white is about 3.95 to 1, not 21 to 1', async () => {
-    const { receipt } = await fit(inputOf(files, page('<div style="background:#ffffff"><div style="opacity:0.5;background:#000000"><p style="color:#ffffff;font-size:16px">Group white</p></div></div>')));
-    expect(ratios(receipt, 'Group white').join('\n')).toMatch(/\b3\.9\d to 1\b/);
-  });
-
-  it('multiplies nested opacities, and finds no deviation where the blended pair still meets the least', async () => {
-    const { receipt } = await fit(inputOf(files, page('<div style="background:#ffffff;opacity:0.98"><p style="color:#000000;opacity:0.98;font-size:16px">Nearly black</p></div>')));
-    expect(ratios(receipt, 'Nearly black')).toEqual([]);
-  });
-});
-

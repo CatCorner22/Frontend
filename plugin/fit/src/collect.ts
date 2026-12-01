@@ -16,10 +16,8 @@ export interface Drawn {
 export interface TextRead {
   where: string;
   foreground: string;
-  /** From the text outward: each background as a computed CSS color, and "opacity N" where a box is drawn partly transparent; null when the background cannot be read. */
+  /** Background layers, from the outermost to the one under the text, as computed CSS colors; null when the background cannot be read. */
   layers: string[] | null;
-  /** Why the contrast of this text cannot be measured, as a fixed code; empty when it can. The program turns a code into a sentence; page text never stands here (main line, finding X7). */
-  unmeasured: '' | 'fill' | 'image' | 'filter';
   /** Why the contrast of this text cannot be measured; empty when it can. */
   unmeasured: string;
   sizePx: number;
@@ -446,14 +444,6 @@ export function collect(): Collected {
     const textColor = alphaOf(rgbOf(cs.color)) === 0 || alphaOf(fillColor) === 0 ? rgbOf(cs.color) : fillColor;
     let unmeasured = '';
     const layers: string[] = [];
-    if (alphaOf(textColor) === 0 || alphaOf(rgbOf(cs.webkitTextFillColor)) === 0 || cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text') unmeasured = 'fill';
-    if (unmeasured === '' && recolored) unmeasured = 'filter';
-    // From the text outward: each box's background, then its opacity, which scales the box and all inside it as one group before it is
-    // laid over what lies behind, as a browser draws it (SPEC.md section 2.23). The walk stops where nothing behind can show through.
-    let cover = 0;
-    for (let up: Element | null = el; up && unmeasured === ''; up = up.parentElement) {
-      const style = getComputedStyle(up);
-      if (style.backgroundImage !== 'none') { unmeasured = 'image'; break; }
     // Letters drawn as an outline: the stroke paints them, and the fill may be the background's own color (finding G-T01).
     if (Number.parseFloat(cs.webkitTextStrokeWidth) > 0) unmeasured = 'the letters are drawn as an outline';
     if (unmeasured === '' && (alphaOf(textColor) === 0 || alphaOf(fillColor) === 0 || cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text')) unmeasured = 'the text is filled by an image or a gradient';
@@ -464,10 +454,8 @@ export function collect(): Collected {
       if (style.backgroundImage !== 'none') { unmeasured = 'an image or a gradient lies behind the text'; break; }
       const behind = rgbOf(style.backgroundColor);
       const a = alphaOf(behind);
-      if (a > 0) { layers.push(behind); cover = cover + a * (1 - cover); }
-      const opacity = Number.parseFloat(style.opacity);
-      if (opacity < 1) { layers.push(`opacity ${String(opacity)}`); cover *= opacity; }
-      if (cover >= 0.9995) break;
+      if (a > 0) layers.unshift(behind);
+      if (a === 1) break;
     }
     // Where a partly transparent box or a gradient stopped the reading, the colors alone still say whether the text has the color
     // of its ground: opacity never sets a text apart from its ground, and a gradient of one color is that color (finding F-97).
