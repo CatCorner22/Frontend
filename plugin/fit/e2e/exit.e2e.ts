@@ -129,7 +129,7 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['P2: a layout shift on load', () => inHead('<style>@keyframes planted-shift{from{margin-top:0}to{margin-top:400px}} body{animation:planted-shift 0.2s linear forwards}</style>'), 'floors', /^P2: layout-shift session window was |^P13: \d+ animations? or transitions? touch/m],
   ['P4: an image without a size', () => inBody('<img src="a.png" alt="">'), 'floors', /^P4: 1 image, video, or iframe does not state its size/m],
   ['P5: a lazy image in the first screen', () => once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img src="a.png" alt="" width="400" height="300" loading="lazy">'), 'floors', /^P5: 1 image in the first screen \(or the LCP image\) uses loading="lazy"/m],
-  ['P6: a first-screen image with only data-src', () => once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img data-src="hero.png" alt="" width="800" height="600" style="height:300px">'), 'floors', /^P6: an image in the first screen \(or the LCP image\) has no src in the markup/m],
+  ['P6: a first-screen image with only data-src', () => once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img data-src="hero.png" alt="" width="800" height="600" style="height:300px">'), 'floors', /^P6: an image in the first screen \(or the LCP image\) has no address in the markup/m],
   ['P7: three images with high priority', () => inBody('<img src="a.png" alt="" width="1" height="1" fetchpriority="high">'.repeat(3)), 'floors', /^P7: 3 images carry fetchpriority="high"/m],
   ['P8: a font rule without font-display', () => inHead('<style>@font-face{font-family:"Planted";src:url(fonts/p.woff2) format("woff2")}</style>'), 'floors', /^P8: 1 @font-face rule leaves font-display at auto or block/m],
   ['P9: a font file that is not WOFF2', () => inHead('<style>@font-face{font-family:"Planted";src:url(fonts/p.ttf) format("truetype");font-display:swap}</style>'), 'floors', /^P9: 1 @font-face rule names a file that is not WOFF2/m],
@@ -1162,6 +1162,15 @@ describe('the audit round of the repair run (2026-11-22): what the seven reviewe
     // Same-color letters over a two-stop gradient, and over a drawn underlay that is no ancestor box, each count as missing (RC-01, RC-02).
     expect(await headlineMissing(inHead('<style>h1{color:var(--bg);background-image:linear-gradient(var(--bg),var(--surface))}</style>'))).toBe(true);
     expect(await headlineMissing(inHead('<style>.hero-copy{position:relative;isolation:isolate}.hero-copy::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text)}</style>'))).toBe(true);
+    // A drawn accent beside the text (no overlap) is not its ground (Codex review of pull request 31).
+    const beside = await fit({ files, html: inHead('<style>.hero-copy{position:relative}.hero-copy::before{content:"";position:absolute;left:-48px;top:0;width:24px;height:24px;z-index:-1;background:var(--text)}</style>'), browser });
+    expect(beside.status).toBe(0);
+    expect(measure(beside.receipt, 'content').deviations).toBe(0);
+    // A hidden lazy image and a first-screen image that names its address only in srcset are not Floor faults (Codex review of pull request 31).
+    const hiddenLazy = await fit({ files, html: once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img src="hidden.png" alt="" width="400" height="300" loading="lazy" style="display:none">'), browser });
+    expect(measure(hiddenLazy.receipt, 'floors').items.join('\n')).not.toMatch(/^P5:/m);
+    const srcsetOnly = await fit({ files, html: once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img srcset="hero.png 1x" alt="" width="800" height="600" style="height:300px">'), browser });
+    expect(measure(srcsetOnly.receipt, 'floors').items.join('\n')).not.toMatch(/^P6:/m);
     // The Vision requires contrast: a text that the Mockup leaves unread only when the program cannot read it either; any other unread text makes the page "not measured".
     const base = await fit({ files, html: reference, browser });
     expect(base.status).toBe(0);

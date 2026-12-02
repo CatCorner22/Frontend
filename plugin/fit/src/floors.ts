@@ -197,27 +197,38 @@ export function collectFloorFacts(): FloorFacts {
   const lcpSrc = root.getAttribute('data-fit-lcp-src');
   const clsAttr = root.getAttribute('data-fit-cls');
   const cls = clsAttr !== null && clsAttr !== '' ? Number(clsAttr) : null;
+  const drawnInViewport = (img: Element): boolean => {
+    const box = img.getBoundingClientRect();
+    if (box.width < 1 || box.height < 1) return false;
+    const style = getComputedStyle(img);
+    if (style.display === 'none' || style.visibility === 'hidden' || Number.parseFloat(style.opacity) === 0) return false;
+    return box.top < window.innerHeight && box.bottom > 0;
+  };
   const lazyFirstScreen: string[] = [];
   for (const img of all('img')) {
     if (attr(img, 'loading').toLowerCase() !== 'lazy') continue;
-    const top = img.getBoundingClientRect().top;
     const isLcp = lcpTag === 'IMG' && lcpSrc !== null && (attr(img, 'src') === lcpSrc || (img as HTMLImageElement).currentSrc === lcpSrc);
-    if (top < window.innerHeight || isLcp) lazyFirstScreen.push(label(img));
+    // A lazy image that is not drawn (display:none, zero box) is not in the first screen (Codex review of pull request 31).
+    if (drawnInViewport(img) || isLcp) lazyFirstScreen.push(label(img));
   }
-  // Floor P6: an LCP image must be discoverable from the markup (a real src attribute). A data-src-only image, or an image with no
-  // src, fails when it is the LCP element or a large image in the first screen (the Fit check stops outside fetches, so request order is not compared).
+  // Floor P6: an LCP image must be discoverable from the markup (src, srcset, or a picture source). A data-src-only image, or an
+  // image with no address in the markup, fails when it is the LCP element or a large drawn image in the first screen.
   let lcpImageBad: string | null = null;
-  const badLcpCandidate = (img: Element): boolean => {
-    const srcAttr = img.getAttribute('src');
-    return srcAttr === null || srcAttr.trim() === '' || img.hasAttribute('data-src') && (srcAttr === null || srcAttr.trim() === '');
+  const discoverableImage = (img: Element): boolean => {
+    if ((img.getAttribute('src') ?? '').trim() !== '') return true;
+    if ((img.getAttribute('srcset') ?? '').trim() !== '') return true;
+    const picture = img.closest('picture');
+    if (picture === null) return false;
+    return [...picture.querySelectorAll('source')].some((source) => (source.getAttribute('srcset') ?? '').trim() !== '' || (source.getAttribute('src') ?? '').trim() !== '');
   };
+  const badLcpCandidate = (img: Element): boolean => !discoverableImage(img);
   if (lcpTag === 'IMG') {
     const match = all('img').find((img) => (img as HTMLImageElement).currentSrc === (lcpSrc ?? '') || (img.getAttribute('src') ?? '') === (lcpSrc ?? ''));
     if (match && badLcpCandidate(match)) lcpImageBad = label(match);
     else if ((lcpSrc ?? '') === '') lcpImageBad = 'LCP image';
   }
   if (lcpImageBad === null) {
-    const firstScreenBad = all('img').find((img) => badLcpCandidate(img) && img.getBoundingClientRect().top < window.innerHeight && img.getBoundingClientRect().height >= 200);
+    const firstScreenBad = all('img').find((img) => badLcpCandidate(img) && drawnInViewport(img) && img.getBoundingClientRect().height >= 200);
     if (firstScreenBad) lcpImageBad = label(firstScreenBad);
   }
 
@@ -313,7 +324,7 @@ export const CHECKED_PART: Readonly<Record<string, string>> = {
   P2: 'lab layout-shift session window on one load with outside requests stopped (not the 75th percentile)',
   P4: 'every image, video, and iframe states its size',
   P5: 'no image in the first screen (and no LCP image) uses loading="lazy"',
-  P6: 'when the LCP element is an image, it has a src in the markup (request order not checked: outside requests are stopped)',
+  P6: 'when the LCP element is an image, it has a src, srcset, or picture source in the markup (request order not checked: outside requests are stopped)',
   P7: 'at most two images carry fetchpriority="high"',
   P8: 'every @font-face sets font-display to a value other than auto or block',
   P9: 'every file that an @font-face rule names is a WOFF2 file',
@@ -399,7 +410,7 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   listed(['Q11'], facts.controlsWithoutName.filter((c) => c.startsWith('a')), 'link is empty', 'links are empty');
   listed(['P4'], facts.unsized, 'image, video, or iframe does not state its size', 'images, videos, or iframes do not state their size');
   listed(['P5'], facts.lazyFirstScreen, 'image in the first screen (or the LCP image) uses loading="lazy"', 'images in the first screen (or the LCP image) use loading="lazy"');
-  if (facts.lcpImageBad !== null) say(['P6'], `an image in the first screen (or the LCP image) has no src in the markup (${facts.lcpImageBad})`);
+  if (facts.lcpImageBad !== null) say(['P6'], `an image in the first screen (or the LCP image) has no address in the markup (${facts.lcpImageBad})`);
   if (facts.highPriorityImages > 2) say(['P7'], `${String(facts.highPriorityImages)} images carry fetchpriority="high"`);
   listed(['P8'], facts.fontFaces.filter((f) => f.display === '' || f.display === 'auto' || f.display === 'block').map((f) => `"${f.family}"`), '@font-face rule leaves font-display at auto or block', '@font-face rules leave font-display at auto or block');
   listed(['P9'], facts.fontFaces.filter((f) => [...f.src.matchAll(/url\(\s*["']?([^"')]+)/gi)].some((m) => !/^data:/i.test(m[1] ?? '') && !/\.woff2$/i.test((m[1] ?? '').split(/[?#]/)[0] ?? ''))).map((f) => `"${f.family}"`), '@font-face rule names a file that is not WOFF2', '@font-face rules name a file that is not WOFF2');

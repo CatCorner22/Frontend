@@ -454,11 +454,18 @@ export function collect(): Collected {
     const layers: string[] = [];
     const groundStops: string[] = [];
     // A positioned box that a style rule draws before or after the content, under the letters: its fill is the ground the eye
-    // sees, and it is no ancestor background (attack before delivery, finding RC-02).
+    // sees, and it is no ancestor background (attack before delivery, finding RC-02). Only a box that overlaps the letters counts
+    // (Codex review of pull request 31): a decorative accent beside or outside the text is not its ground.
     const underlayOf = (up: Element): { image: boolean; colors: string[]; solid: boolean } => {
       const colors: string[] = [];
       let solid = false;
       let image = false;
+      const textBox = el.getBoundingClientRect();
+      const side = (start: number, end: number, length: number, whole: number): [number, number] => {
+        const from = Number.isFinite(start) ? start : Number.isFinite(end) && Number.isFinite(length) ? whole - end - length : 0;
+        const to = Number.isFinite(length) ? from + length : Number.isFinite(end) ? whole - end : whole;
+        return [from, to];
+      };
       for (const pseudo of ['::before', '::after'] as const) {
         const ps = getComputedStyle(up, pseudo);
         if (ps.content === 'none' || ps.content === 'normal' || ps.display === 'none' || ps.visibility !== 'visible') continue;
@@ -468,6 +475,15 @@ export function collect(): Collected {
         if (pseudo === '::after' && z >= 0) continue;
         if (pseudo === '::before' && z > 0) continue;
         if (Number.parseFloat(ps.opacity) * seenOpacity(up) < 0.5) continue;
+        const own = up.getBoundingClientRect();
+        const frame = ps.position === 'fixed'
+          ? { left: 0, top: 0, width: document.documentElement.clientWidth, height: window.innerHeight }
+          : { left: own.left, top: own.top, width: own.width, height: own.height };
+        const [x0, x1] = side(Number.parseFloat(ps.left), Number.parseFloat(ps.right), Number.parseFloat(ps.width), frame.width);
+        const [y0, y1] = side(Number.parseFloat(ps.top), Number.parseFloat(ps.bottom), Number.parseFloat(ps.height), frame.height);
+        if (x1 - x0 < 1 || y1 - y0 < 1) continue;
+        const box = { left: frame.left + x0, top: frame.top + y0, right: frame.left + x1, bottom: frame.top + y1 };
+        if (box.right <= textBox.left || box.left >= textBox.right || box.bottom <= textBox.top || box.top >= textBox.bottom) continue;
         if (ps.backgroundImage !== 'none') {
           if (/url\(|image-set\(|element\(/i.test(ps.backgroundImage)) { image = true; continue; }
           const named = ps.backgroundImage.match(/rgba?\([^)]*\)/g) ?? [];

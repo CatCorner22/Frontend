@@ -110,11 +110,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ### 2026-12-02: Phase 1 craft gates — RC false alarms, E5, E6 (decision D88)
 - Feature worked on (ID): none in the list. Owner approved Phase 1 after the Fitter restore merged.
-- Closed: RC-01 (gradient stop same-as-ground; only nearly opaque stops count, so atmosphere washes and outline-button glow do not false-alarm Ember Noir / Evening Formal), RC-02 (positioned underlay same-as-ground), remaining RC-05 false alarms (break/block before marked headline; aria-hidden outline radii), F-196 (unread-contrast wording: "not among the texts that the Mockup leaves unread").
+- Closed: RC-01 (gradient stop same-as-ground; only nearly opaque stops count, so atmosphere washes and outline-button glow do not false-alarm Ember Noir / Evening Formal), RC-02 (positioned underlay same-as-ground; only when the drawn box overlaps the letters), remaining RC-05 false alarms (break/block before marked headline; aria-hidden outline radii), F-196 (unread-contrast wording: "not among the texts that the Mockup leaves unread").
 - E5: `UNUSED_BY_MOCKUP` allowlist + unit test T6-12; `VISION.md` section 5 names the 14 intentional unused tokens; T6-16 / S2-06 / §70.03 record the seen Dependabot cooldown failure; D89 lists the permanent-check kinds.
 - E6: axe-core measure in the Fit receipt (information only; never changes status; hard rule 8 wording); Floors P1/P2/P5/P6/P13 get fixed lab or markup checks; `CHECKED_PART` 33→38. No Lighthouse. Stored trials and `reference-floors` refreshed for the new Vision sentence and the axe measure.
+- After Codex review on pull request 31: a decorative `::before` that does not overlap the text is ignored; a `display:none` lazy image is not a P5 fault; `srcset` / `<picture><source>` counts as a discoverable image address for P6.
 - Records: decisions D88 and D89; rows RC-01, RC-02, RC-05, F-196, T6-12, T6-16, S2-06; §65.02, §66.12, §70.03; this entry; "Start here" / "Where the work is".
-- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests); Fit e2e under `PW_CHROMIUM=/opt/google/chrome/chrome`: exit+fit 208 passed, trial 18 passed, look 31 passed (257 total).
+- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests); Fit e2e under `PW_CHROMIUM=/opt/google/chrome/chrome`: exit+fit 208 passed, trial 18 passed, look 31 passed (257 total); after the Codex repairs, attack-before-delivery, P5, P6, reference, and CHECKED_PART plants re-passed.
 
 ### 2026-12-01: clear the dependency audit after the Fitter restore (decision D87)
 - Feature worked on (ID): none in the list. Follow-up to the restore pull request: GitHub's check passed type check, lint, unit tests, and the full browser suite, then failed on `scripts/audit-deps.mjs`.
