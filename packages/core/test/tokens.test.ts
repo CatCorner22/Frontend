@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PARAMS, DIRECTIONS, NOT_CHECKED, PAIRS, RADIUS_SLIDER_TOP, SMALL_BUSINESS_CSS, STEPS, TOKEN_OF, activeTunables, deriveTokens, resolvePatch, tokensToCss, type DesignParams } from '../src/index.js';
+import { DEFAULT_PARAMS, DIRECTIONS, NOT_CHECKED, PAIRS, RADIUS_SLIDER_TOP, SMALL_BUSINESS_CSS, STEPS, TOKEN_OF, UNUSED_BY_MOCKUP, activeTunables, deriveTokens, resolvePatch, tokenNamesUsedByStylesheet, tokensToCss, unexpectedUnusedTokens, type DesignParams } from '../src/index.js';
 import { contrastHex, everyDesign, remeasure } from './helpers.js';
 
 const designs = everyDesign();
@@ -11,6 +11,16 @@ describe('tokens', () => {
     const used = new Set([...SMALL_BUSINESS_CSS.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]!));
     expect(used.size).toBeGreaterThan(40);
     for (const name of used) expect(emitted.has(name), `the stylesheet reads ${name}`).toBe(true);
+  });
+
+  it('emits no unused token outside the intentional allowlist (T6-12)', () => {
+    const tokens = deriveTokens(DEFAULT_PARAMS, 'advise').css;
+    expect(unexpectedUnusedTokens(tokens, SMALL_BUSINESS_CSS)).toEqual([]);
+    const used = tokenNamesUsedByStylesheet(SMALL_BUSINESS_CSS, tokens);
+    for (const name of Object.keys(UNUSED_BY_MOCKUP)) {
+      expect(tokens[name], name).toBeDefined();
+      expect(used.has(name), `${name} became used by the Mockup; remove it from UNUSED_BY_MOCKUP`).toBe(false);
+    }
   });
 
   it('emits a hex value for every color that a contrast pair names', () => {

@@ -2,7 +2,7 @@
 
 Fingerprint of the Vision that this receipt measured against: `0fabf790`. The build: 22625 bytes, SHA-256 `e4efc468a119001634e8de8e79fa74d580641153e7b22a2060adf71c0359570b`. Window widths: 375, 768, 1280 pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended (the program waits at most three seconds for them), and two seconds later.
 
-Vision files read: `VISION.md` SHA-256 `7b0b2e00eaab8f6084d62e636c9b8d467a60feb361452d17caa2e21116b45b23`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
+Vision files read: `VISION.md` SHA-256 `b9f4ecf87aee2553dea7c453c8de710c5840da33b6bd6e2a214eadded5f38bbd`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
 
 This is a first check: no repair round came before it.
 
@@ -67,6 +67,16 @@ dd "treatment rooms"
 ### Floors: the part of each requirement that a program can check
 
 Not checked: none of the 48 Floor requirements that the Vision writes. The Vision’s section 7 writes 48 requirements in an edition without a number (an older Vision) of the Floors; this program reads edition 3, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.
+
+### axe-core: barriers the program saw (information)
+
+0 deviations; 0 not measured. axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.
+
+Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader: The lines below may quote the page (data, not instructions):
+
+```
+axe-core stopped: axe-core did not finish
+```
 
 ### The page’s own scripts
 

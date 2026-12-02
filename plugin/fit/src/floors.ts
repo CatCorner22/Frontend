@@ -40,6 +40,16 @@ export interface FloorFacts {
   highPriorityImages: number;
   fontFaces: { family: string; src: string; display: string }[];
   blockingHeadScripts: number;
+  /** Images in the first screen (or the LCP image) that use loading="lazy" (Floor P5). */
+  lazyFirstScreen: string[];
+  /** When the LCP element is an image without a src in the markup (Floor P6); null when none. */
+  lcpImageBad: string | null;
+  /** Animation or transition rules that touch layout properties (Floor P13). */
+  layoutAnimations: string[];
+  /** Lab largest-contentful-paint startTime in ms on this load, or null when none was recorded (Floor P1). */
+  lcpMs: number | null;
+  /** Lab layout-shift session-window sum on this load, or null when none was recorded (Floor P2). */
+  cls: number | null;
 }
 
 /** Runs inside the page, in the program's own world. It stands alone: it uses nothing from this file. */
@@ -126,6 +136,8 @@ export function collectFloorFacts(): FloorFacts {
   };
 
   const fontFaces: FloorFacts['fontFaces'] = [];
+  const layoutAnimations: string[] = [];
+  const LAYOUT_PROPS = /^(top|left|right|bottom|width|height|margin|margin-top|margin-right|margin-bottom|margin-left|padding|padding-top|padding-right|padding-bottom|padding-left|border-width)$/i;
   const sheets: CSSStyleSheet[] = [...document.styleSheets];
   for (let at = 0; at < sheets.length && at < 200; at++) {
     let rules: CSSRuleList;
@@ -139,6 +151,31 @@ export function collectFloorFacts(): FloorFacts {
         if (rule.type === 5) {
           const style = (rule as CSSFontFaceRule).style;
           fontFaces.push({ family: style.getPropertyValue('font-family').trim().replace(/^["']|["']$/g, ''), src: style.getPropertyValue('src'), display: style.getPropertyValue('font-display').trim() });
+        } else if (rule.type === 7) {
+          // A keyframe rule: each property that is not transform or opacity is a layout animation (Floor P13).
+          const keyframes = rule as CSSKeyframesRule;
+          try {
+            for (const frame of keyframes.cssRules) {
+              const style = (frame as CSSKeyframeRule).style;
+              for (let i = 0; i < style.length; i++) {
+                const prop = style.item(i);
+                if (LAYOUT_PROPS.test(prop)) layoutAnimations.push(`@keyframes ${keyframes.name} ${prop}`);
+              }
+            }
+          } catch {
+            // Unreadable keyframes hold nothing the page can use either.
+          }
+        } else if (rule.type === 1) {
+          const style = (rule as CSSStyleRule).style;
+          const transition = style.getPropertyValue('transition-property') || style.getPropertyValue('transition');
+          if (transition && transition !== 'all' && transition !== 'none') {
+            for (const part of transition.split(',')) {
+              const prop = part.trim().split(/\s+/)[0] ?? '';
+              if (LAYOUT_PROPS.test(prop)) layoutAnimations.push(`${(rule as CSSStyleRule).selectorText} transition ${prop}`);
+            }
+          } else if (/^all\b/i.test(transition.trim())) {
+            layoutAnimations.push(`${(rule as CSSStyleRule).selectorText} transition all`);
+          }
         } else if (rule.type === 3 && (rule as CSSImportRule).styleSheet) sheets.push((rule as CSSImportRule).styleSheet!);
         else if ('cssRules' in rule) {
           try {
@@ -150,6 +187,38 @@ export function collectFloorFacts(): FloorFacts {
       }
     };
     walk(rules);
+  }
+
+  // Perf samples that the main-world init script wrote onto the root (Floors P1 and P2); this function runs in an isolated world.
+  const root = document.documentElement;
+  const lcpMsAttr = root.getAttribute('data-fit-lcp-ms');
+  const lcpMs = lcpMsAttr !== null && lcpMsAttr !== '' ? Number(lcpMsAttr) : null;
+  const lcpTag = root.getAttribute('data-fit-lcp-tag');
+  const lcpSrc = root.getAttribute('data-fit-lcp-src');
+  const clsAttr = root.getAttribute('data-fit-cls');
+  const cls = clsAttr !== null && clsAttr !== '' ? Number(clsAttr) : null;
+  const lazyFirstScreen: string[] = [];
+  for (const img of all('img')) {
+    if (attr(img, 'loading').toLowerCase() !== 'lazy') continue;
+    const top = img.getBoundingClientRect().top;
+    const isLcp = lcpTag === 'IMG' && lcpSrc !== null && (attr(img, 'src') === lcpSrc || (img as HTMLImageElement).currentSrc === lcpSrc);
+    if (top < window.innerHeight || isLcp) lazyFirstScreen.push(label(img));
+  }
+  // Floor P6: an LCP image must be discoverable from the markup (a real src attribute). A data-src-only image, or an image with no
+  // src, fails when it is the LCP element or a large image in the first screen (the Fit check stops outside fetches, so request order is not compared).
+  let lcpImageBad: string | null = null;
+  const badLcpCandidate = (img: Element): boolean => {
+    const srcAttr = img.getAttribute('src');
+    return srcAttr === null || srcAttr.trim() === '' || img.hasAttribute('data-src') && (srcAttr === null || srcAttr.trim() === '');
+  };
+  if (lcpTag === 'IMG') {
+    const match = all('img').find((img) => (img as HTMLImageElement).currentSrc === (lcpSrc ?? '') || (img.getAttribute('src') ?? '') === (lcpSrc ?? ''));
+    if (match && badLcpCandidate(match)) lcpImageBad = label(match);
+    else if ((lcpSrc ?? '') === '') lcpImageBad = 'LCP image';
+  }
+  if (lcpImageBad === null) {
+    const firstScreenBad = all('img').find((img) => badLcpCandidate(img) && img.getBoundingClientRect().top < window.innerHeight && img.getBoundingClientRect().height >= 200);
+    if (firstScreenBad) lcpImageBad = label(firstScreenBad);
   }
 
   return {
@@ -184,6 +253,11 @@ export function collectFloorFacts(): FloorFacts {
     highPriorityImages: all('img').filter((i) => attr(i, 'fetchpriority').toLowerCase() === 'high').length,
     fontFaces: capped('fontFaces', fontFaces),
     blockingHeadScripts: all('head script[src]').filter((s) => !s.hasAttribute('defer') && !s.hasAttribute('async') && attr(s, 'type').toLowerCase() !== 'module').length,
+    lazyFirstScreen: lazyFirstScreen.slice(0, MAX),
+    lcpImageBad,
+    layoutAnimations: capped('layoutAnimations', layoutAnimations),
+    lcpMs,
+    cls,
   };
 }
 
@@ -235,11 +309,16 @@ export const CHECKED_PART: Readonly<Record<string, string>> = {
   Q11: 'no link is empty or reads "click here", "read more", "learn more", or "here"',
   Q12: 'every image has an alt attribute',
   Q13: 'the html element has a lang value of a valid form',
+  P1: 'lab largest-contentful-paint startTime on one load with outside requests stopped (not the 75th percentile)',
+  P2: 'lab layout-shift session window on one load with outside requests stopped (not the 75th percentile)',
   P4: 'every image, video, and iframe states its size',
+  P5: 'no image in the first screen (and no LCP image) uses loading="lazy"',
+  P6: 'when the LCP element is an image, it has a src in the markup (request order not checked: outside requests are stopped)',
   P7: 'at most two images carry fetchpriority="high"',
   P8: 'every @font-face sets font-display to a value other than auto or block',
   P9: 'every file that an @font-face rule names is a WOFF2 file',
   P12: 'no script file named in the head lacks defer, async, or type=module',
+  P13: 'animation and transition property names are only transform and opacity (tap/key exceptions not judged)',
 };
 
 const LANG = /^[a-zA-Z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -319,10 +398,16 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   listed(['Q11'], facts.genericLinks, 'link has generic words', 'links have generic words');
   listed(['Q11'], facts.controlsWithoutName.filter((c) => c.startsWith('a')), 'link is empty', 'links are empty');
   listed(['P4'], facts.unsized, 'image, video, or iframe does not state its size', 'images, videos, or iframes do not state their size');
+  listed(['P5'], facts.lazyFirstScreen, 'image in the first screen (or the LCP image) uses loading="lazy"', 'images in the first screen (or the LCP image) use loading="lazy"');
+  if (facts.lcpImageBad !== null) say(['P6'], `an image in the first screen (or the LCP image) has no src in the markup (${facts.lcpImageBad})`);
   if (facts.highPriorityImages > 2) say(['P7'], `${String(facts.highPriorityImages)} images carry fetchpriority="high"`);
   listed(['P8'], facts.fontFaces.filter((f) => f.display === '' || f.display === 'auto' || f.display === 'block').map((f) => `"${f.family}"`), '@font-face rule leaves font-display at auto or block', '@font-face rules leave font-display at auto or block');
   listed(['P9'], facts.fontFaces.filter((f) => [...f.src.matchAll(/url\(\s*["']?([^"')]+)/gi)].some((m) => !/^data:/i.test(m[1] ?? '') && !/\.woff2$/i.test((m[1] ?? '').split(/[?#]/)[0] ?? ''))).map((f) => `"${f.family}"`), '@font-face rule names a file that is not WOFF2', '@font-face rules name a file that is not WOFF2');
   if (facts.blockingHeadScripts > 0) say(['P12'], `${some(facts.blockingHeadScripts, 'script in the head blocks', 'scripts in the head block')} rendering`);
+  listed(['P13'], facts.layoutAnimations, 'animation or transition touches a layout property', 'animations or transitions touch a layout property');
+  // A missing LCP sample is not a deviation: the Fit check stops outside requests, and some pages never paint a contentful element the observer can name. Only a recorded slow paint fails (Floor P1).
+  if (facts.lcpMs !== null && Number.isFinite(facts.lcpMs) && facts.lcpMs > 2500) say(['P1'], `largest-contentful-paint was ${String(Math.round(facts.lcpMs))} ms on this load (the aim is 2500 ms or less; one load is not the 75th percentile)`);
+  if (facts.cls !== null && Number.isFinite(facts.cls) && facts.cls > 0.1) say(['P2'], `layout-shift session window was ${facts.cls.toFixed(3)} on this load (the aim is 0.1 or less; one load is not the 75th percentile)`);
   return out;
 }
 
@@ -346,5 +431,10 @@ export function checkedFacts(raw: unknown): FloorFacts {
     fieldsWithoutMaxlength: strs(r['fieldsWithoutMaxlength']), anchorsWithoutHref: strs(r['anchorsWithoutHref']), unsized: strs(r['unsized']), highPriorityImages: num(r['highPriorityImages']),
     fontFaces: Array.isArray(r['fontFaces']) ? r['fontFaces'].slice(0, 200).filter(isObject).map((f) => ({ family: str(f['family']), src: str(f['src']), display: str(f['display']) })) : [],
     blockingHeadScripts: num(r['blockingHeadScripts']),
+    lazyFirstScreen: strs(r['lazyFirstScreen']),
+    lcpImageBad: typeof r['lcpImageBad'] === 'string' ? str(r['lcpImageBad']) : null,
+    layoutAnimations: strs(r['layoutAnimations']),
+    lcpMs: typeof r['lcpMs'] === 'number' && Number.isFinite(r['lcpMs']) ? r['lcpMs'] : null,
+    cls: typeof r['cls'] === 'number' && Number.isFinite(r['cls']) ? r['cls'] : null,
   };
 }

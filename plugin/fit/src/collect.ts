@@ -30,6 +30,11 @@ export interface TextRead {
    * cannot be read. Used only to tell whether a text has the color of its ground (audit round of 2026-11-22, finding F-97).
    */
   nominal?: string[] | null;
+  /**
+   * Solid colors named in a multi-stop gradient behind the text, when that gradient is not one color. Used only to tell whether
+   * the letters share a stop's color (attack before delivery, finding RC-01).
+   */
+  groundStops?: string[];
 }
 export interface Collected {
   references: Reference[];
@@ -228,8 +233,11 @@ export function collect(): Collected {
     // finding G-S08). One of the two alone rounds both directions, as the browser draws it. The picture's own scale (a
     // `viewBox`, a `transform`) changes the size on the screen, so the corner is compared as drawn (finding F-102).
     // A rectangle drawn smaller than 24 pixels is a stroke of an icon, not a box of the design: its corner is not compared.
+    // An outline-only rectangle in a picture marked aria-hidden (or role=img) is the same, at any size (RC-05 remainder).
     const size = (shape === placed ? shape : placed).getBoundingClientRect();
-    if (shape instanceof SVGRectElement && (ss.fill !== 'none' || ss.stroke !== 'none') && Math.min(size.width, size.height) >= 24) {
+    const outlineOnly = ss.fill === 'none' || Number.parseFloat(ss.fillOpacity) === 0;
+    const decorativePicture = shape.closest('[aria-hidden="true"], [role="img"]') !== null;
+    if (shape instanceof SVGRectElement && (ss.fill !== 'none' || ss.stroke !== 'none') && Math.min(size.width, size.height) >= 24 && !(outlineOnly && decorativePicture)) {
       const corners = ss as unknown as { rx?: string; ry?: string };
       const matrix = placed instanceof SVGGraphicsElement ? placed.getScreenCTM() : null;
       let scale = [matrix ? Math.hypot(matrix.a, matrix.b) : 1, matrix ? Math.hypot(matrix.c, matrix.d) : 1];
@@ -444,6 +452,44 @@ export function collect(): Collected {
     const textColor = alphaOf(rgbOf(cs.color)) === 0 || alphaOf(fillColor) === 0 ? rgbOf(cs.color) : fillColor;
     let unmeasured = '';
     const layers: string[] = [];
+    const groundStops: string[] = [];
+    // A positioned box that a style rule draws before or after the content, under the letters: its fill is the ground the eye
+    // sees, and it is no ancestor background (attack before delivery, finding RC-02).
+    const underlayOf = (up: Element): { image: boolean; colors: string[]; solid: boolean } => {
+      const colors: string[] = [];
+      let solid = false;
+      let image = false;
+      for (const pseudo of ['::before', '::after'] as const) {
+        const ps = getComputedStyle(up, pseudo);
+        if (ps.content === 'none' || ps.content === 'normal' || ps.display === 'none' || ps.visibility !== 'visible') continue;
+        if (ps.position !== 'absolute' && ps.position !== 'fixed') continue;
+        const z = ps.zIndex === 'auto' ? 0 : Number.parseInt(ps.zIndex, 10);
+        // A box drawn after the content with a non-negative order lies over the letters; only underlays belong here.
+        if (pseudo === '::after' && z >= 0) continue;
+        if (pseudo === '::before' && z > 0) continue;
+        if (Number.parseFloat(ps.opacity) * seenOpacity(up) < 0.5) continue;
+        if (ps.backgroundImage !== 'none') {
+          if (/url\(|image-set\(|element\(/i.test(ps.backgroundImage)) { image = true; continue; }
+          const named = ps.backgroundImage.match(/rgba?\([^)]*\)/g) ?? [];
+          if (named.length === 0) { image = true; continue; }
+          if (new Set(named).size !== 1) {
+            for (const namedColor of named) {
+              const stop = rgbOf(namedColor);
+              if (alphaOf(stop) > 0) groundStops.push(stop);
+            }
+            image = true;
+            continue;
+          }
+          const one = rgbOf(named[0] ?? '');
+          if (alphaOf(one) > 0) colors.push(one);
+          if (alphaOf(one) === 1) solid = true;
+        }
+        const behind = rgbOf(ps.backgroundColor);
+        if (alphaOf(behind) > 0) colors.push(behind);
+        if (alphaOf(behind) === 1) solid = true;
+      }
+      return { image, colors, solid };
+    };
     // Letters drawn as an outline: the stroke paints them, and the fill may be the background's own color (finding G-T01).
     if (Number.parseFloat(cs.webkitTextStrokeWidth) > 0) unmeasured = 'the letters are drawn as an outline';
     if (unmeasured === '' && (alphaOf(textColor) === 0 || alphaOf(fillColor) === 0 || cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text')) unmeasured = 'the text is filled by an image or a gradient';
@@ -451,6 +497,10 @@ export function collect(): Collected {
     for (let up: Element | null = el; up && unmeasured === ''; up = up.parentElement) {
       const style = getComputedStyle(up);
       if (Number.parseFloat(style.opacity) < 1) { unmeasured = 'the text or a box around it is drawn partly transparent'; break; }
+      const underlay = underlayOf(up);
+      if (underlay.image) { unmeasured = 'an image or a gradient lies behind the text'; break; }
+      for (const color of underlay.colors) layers.unshift(color);
+      if (underlay.solid) break;
       if (style.backgroundImage !== 'none') { unmeasured = 'an image or a gradient lies behind the text'; break; }
       const behind = rgbOf(style.backgroundColor);
       const a = alphaOf(behind);
@@ -465,9 +515,22 @@ export function collect(): Collected {
       for (let up: Element | null = el; up && nominal !== null; up = up.parentElement) {
         const style = getComputedStyle(up);
         let solid = false;
+        const underlay = underlayOf(up);
+        // One-color underlays join the nominal stack; multi-stop or picture underlays leave nominal unread (stops may already sit in groundStops).
+        if (underlay.image && underlay.colors.length === 0) { nominal = null; break; }
+        for (const color of underlay.colors) nominal.unshift(color);
+        if (underlay.solid) solid = true;
         if (style.backgroundImage !== 'none') {
           const colors = style.backgroundImage.match(/rgba?\([^)]*\)/g) ?? [];
-          if (/url\(|image-set\(|element\(/i.test(style.backgroundImage) || colors.length === 0 || new Set(colors).size !== 1) { nominal = null; break; }
+          if (/url\(|image-set\(|element\(/i.test(style.backgroundImage) || colors.length === 0) { nominal = null; break; }
+          if (new Set(colors).size !== 1) {
+            for (const namedColor of colors) {
+              const stop = rgbOf(namedColor);
+              if (alphaOf(stop) > 0) groundStops.push(stop);
+            }
+            nominal = null;
+            break;
+          }
           const one = rgbOf(colors[0] ?? '');
           if (alphaOf(one) > 0) nominal.unshift(one);
           solid = alphaOf(one) === 1;
@@ -478,7 +541,8 @@ export function collect(): Collected {
       }
     }
     const own = collapse([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? '').join(' ')).slice(0, 400);
-    texts.push({ where: label, foreground: textColor, layers: unmeasured === '' ? layers : null, unmeasured, sizePx: Number.parseFloat(cs.fontSize), weight: Number.parseInt(cs.fontWeight, 10) || 400, ...(own !== '' ? { own } : {}), ...(nominal !== undefined ? { nominal } : {}) });
+    const uniqueStops = [...new Set(groundStops)];
+    texts.push({ where: label, foreground: textColor, layers: unmeasured === '' ? layers : null, unmeasured, sizePx: Number.parseFloat(cs.fontSize), weight: Number.parseInt(cs.fontWeight, 10) || 400, ...(own !== '' ? { own } : {}), ...(nominal !== undefined ? { nominal } : {}), ...(uniqueStops.length > 0 ? { groundStops: uniqueStops } : {}) });
   }
 
   // The text that a person can read in this window (finding J-7). innerText counts text at size 0, at opacity 0, and outside the window.
@@ -659,6 +723,33 @@ export function collect(): Collected {
     }
     return false;
   };
+  // A line break, and the edge of a box inside the text's block, part two words as a space does. Walk to the previous text
+  // inside the same block so a break before a marked word (`<br><mark>…`) still counts (RC-05 remainder).
+  const blockish = (display: string): boolean => display === 'block' || display === 'flex' || display === 'grid' || display === 'table' || display === 'list-item' || display.startsWith('flow');
+  const brokenBefore = (from: Node, block: Element): boolean => {
+    let cur: Node | null = from;
+    let crossed = false;
+    while (cur) {
+      if (cur.previousSibling) {
+        cur = cur.previousSibling;
+        while (cur.nodeType === 1 && cur.lastChild) {
+          if (cur instanceof Element && cur !== block && blockish(getComputedStyle(cur).display)) crossed = true;
+          cur = cur.lastChild;
+        }
+      } else {
+        cur = cur.parentNode;
+        if (cur === null || cur === block || !(cur instanceof Node) || !block.contains(cur)) return false;
+        continue;
+      }
+      if (cur.nodeName === 'BR') return true;
+      if (cur.nodeType === 3) {
+        if ((cur.textContent ?? '').trim() === '') continue;
+        return crossed;
+      }
+      if (cur instanceof Element && cur !== block && blockish(getComputedStyle(cur).display)) crossed = true;
+    }
+    return false;
+  };
   for (const root of [document.body ?? document.documentElement, ...roots.slice(1)]) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -689,8 +780,7 @@ export function collect(): Collected {
       const unsure = underClip(host) || opacity < 0.5 || behindOwnBox(host) || turnedAway(host) || (root === (document.body ?? document.documentElement) && covered(host, range));
       const into = unsure ? clipped : shown;
       const block = blockOf(host);
-      // A line break, and the edge of a box inside the text's block, part two words as a space does.
-      const broken = node.previousSibling?.nodeName === 'BR' || (host !== block && getComputedStyle(host).display === 'block');
+      const broken = brokenBefore(node, block) || (host !== block && getComputedStyle(host).display === 'block');
       into.set(block, [...(into.get(block) ?? []), broken ? ` ${value}` : value]);
     }
   }
