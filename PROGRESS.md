@@ -108,12 +108,18 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-01: clear the dependency audit after the Fitter restore (decision D87)
+- Feature worked on (ID): none in the list. Follow-up to the restore pull request: GitHub's check passed type check, lint, unit tests, and the full browser suite, then failed on `scripts/audit-deps.mjs`.
+- Cause: critical advisory GHSA-ghv9-86vm-4v8m on `cross-spawn` 7.0.6 (through `eslint`); the picomatch exception from D79 matched nothing.
+- Repair: override `cross-spawn` to 7.1.2 (D27 advisory exception); empty the audit exception list; keep the exception rule and extend its self-test for an empty list.
+- Checks (all exit 0): `node scripts/audit-deps.mjs --self-test`; `node scripts/audit-deps.mjs`; `npm run check`.
+
 ### 2026-12-01: restore the Fitter after the bad merge of pull request 14 (decision D86)
 - Feature worked on (ID): none in the list. The owner accepted the plan "Restore then craft floor" for Phase 0 only.
 - Cause: pull request 14 (`d11b267`) merged the old audit branch into the main line after pull request 24. The merge pasted the "Prescription" Fitter into the repaired "Vision" Fitter. GitHub's check on `fb5eac2` failed at the type check (`plugin/fit/src/collect.ts` and `plugin/fit/e2e/exit.e2e.ts`). The sources also held a missing `./prescription.ts` import, two `measured` arrays, an undefined `ELEMENTS_MAX`, and two `failureSentence` functions.
 - Repair: every file under `plugin/fit` is put back to its bytes at the last green commit (`3799293`, 2026-11-22). The exit fixtures the bad merge added are removed. Vitest stays at 5.1.1. Studio and core are unchanged.
 - Records: this entry; decision D86; "Start here", "Where the work is", "What does not travel", and the Known-gaps row for pull request 14.
-- Checks (all exit 0): `npx tsc -p plugin/fit`; `npm run check` (type check, lint, boundary rule, 374 unit tests on Vitest 5.1.1); `PW_CHROMIUM=/opt/google/chrome/chrome npx vitest run --config vitest.e2e.config.ts plugin/fit/e2e` (4 files, 253 tests, about 22.5 minutes). The full Studio `npm run e2e` was not run: this change touches only `plugin/fit` and the records.
+- Checks (all exit 0): `npx tsc -p plugin/fit`; `npm run check` (type check, lint, boundary rule, 374 unit tests on Vitest 5.1.1); `PW_CHROMIUM=/opt/google/chrome/chrome npx vitest run --config vitest.e2e.config.ts plugin/fit/e2e` (4 files, 253 tests, about 22.5 minutes). The full Studio `npm run e2e` was not run locally for that commit: this change touches only `plugin/fit` and the records. GitHub later ran the full browser suite on the restore commit and it passed; the job then failed on the dependency audit (see the entry above).
 
 ### 2026-11-22: GitHub's long check gets 75 minutes in place of 45 (the owner asked to clear what blocks pull request 24)
 - Pull request 24 has no merge conflict with the main line (`git merge-tree` of the 2 heads writes a tree with no conflict). What blocked it: on the newest commit both runs of GitHub's check "check" were stopped at their 45-minute limit before the browser tests ended (the run's finding F-183; the job took 41 to 42 minutes on the commits before).

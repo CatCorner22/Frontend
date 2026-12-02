@@ -1,12 +1,13 @@
-// The dependency audit of the check (decision D79). It asks npm's public database whether an installed package has a known
-// security fault ("advisory") of severity high or critical, as `npm audit --audit-level=high` did, with one difference:
-// an advisory in the list below does not fail the check while no repaired version of its package exists.
+// The dependency audit of the check (decision D79; emptied by decision D87). It asks npm's public database whether an installed
+// package has a known security fault ("advisory") of severity high or critical, as `npm audit --audit-level=high` did, with one
+// difference: an advisory in the list below does not fail the check while no repaired version of its package exists.
 //
-// Why the list exists. On 2026-11-17 an advisory was published against every version of `picomatch` (a helper that matches file
-// names; it comes in only through the build tools vite, vitest, and dependency-cruiser, and never ships in the Studio). The newest
-// version, 4.0.7, is affected too, so no upgrade removes the finding, and the check stayed red on every commit.
+// Why the list can be empty. On 2026-11-17 an advisory was published against every version of `picomatch` (a helper that matches
+// file names; it comes in only through the build tools). That exception (GHSA-fc5q-39xc-vjpf) ended on 2026-12-01: the advisory
+// no longer appears in the audit, so the entry was removed (decision D87). The rule that accepts a temporary exception stays, so a
+// later advisory with no upgrade can use it again with the owner's word.
 //
-// What keeps the exception honest:
+// What keeps an exception honest when one is listed:
 // - It names one advisory of one package at one newest version. Any other high or critical advisory fails the check as before.
 // - It ends by itself. When the registry holds a newer version of the package than the one named here, the check fails and says
 //   to upgrade and to remove the entry.
@@ -17,9 +18,7 @@
 import { spawnSync } from 'node:child_process';
 
 /** Advisories that no upgrade can remove today. `newest` is the newest version of the package when the entry was written. */
-export const EXCEPTIONS = [
-  { id: 'GHSA-fc5q-39xc-vjpf', package: 'picomatch', newest: '4.0.7', added: '2026-11-18', why: 'every version up to the newest is affected; build tools only, nothing that ships' },
-];
+export const EXCEPTIONS = [];
 
 const SERIOUS = new Set(['high', 'critical']);
 const idOf = (url) => /GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}/.exec(String(url ?? ''))?.[0] ?? String(url ?? '');
@@ -67,15 +66,18 @@ export function decide(report, latest, exceptions = EXCEPTIONS) {
 function selfTest() {
   const advisory = (id, severity = 'high') => ({ severity, title: 'a fault', range: '<=1.0.0', url: `https://github.com/advisories/${id}` });
   const report = (entries) => ({ vulnerabilities: entries });
+  // Fixed inputs for the exception rule itself. The live EXCEPTIONS list may be empty; these cases pass their own list.
+  const sample = [{ id: 'GHSA-fc5q-39xc-vjpf', package: 'picomatch', newest: '4.0.7', added: '2026-11-18', why: 'test exception' }];
   const pico = { picomatch: { via: [advisory('GHSA-fc5q-39xc-vjpf')] }, vite: { via: ['picomatch'] } };
   const cases = [
-    ['the listed advisory at the listed newest version passes', decide(report(pico), { picomatch: '4.0.7' }).pass, true],
-    ['a newer version of the package ends the exception', decide(report(pico), { picomatch: '4.0.8' }).pass, false],
-    ['an unknown newest version fails', decide(report(pico), {}).pass, false],
-    ['another high advisory fails', decide(report({ ...pico, other: { via: [advisory('GHSA-aaaa-bbbb-cccc')] } }), { picomatch: '4.0.7' }).pass, false],
-    ['another advisory of the same package fails', decide(report({ picomatch: { via: [advisory('GHSA-fc5q-39xc-vjpf'), advisory('GHSA-aaaa-bbbb-cccc', 'critical')] } }), { picomatch: '4.0.7' }).pass, false],
+    ['the listed advisory at the listed newest version passes', decide(report(pico), { picomatch: '4.0.7' }, sample).pass, true],
+    ['a newer version of the package ends the exception', decide(report(pico), { picomatch: '4.0.8' }, sample).pass, false],
+    ['an unknown newest version fails', decide(report(pico), {}, sample).pass, false],
+    ['another high advisory fails', decide(report({ ...pico, other: { via: [advisory('GHSA-aaaa-bbbb-cccc')] } }), { picomatch: '4.0.7' }, sample).pass, false],
+    ['another advisory of the same package fails', decide(report({ picomatch: { via: [advisory('GHSA-fc5q-39xc-vjpf'), advisory('GHSA-aaaa-bbbb-cccc', 'critical')] } }), { picomatch: '4.0.7' }, sample).pass, false],
     ['a moderate advisory does not fail, as before', decide(report({ other: { via: [advisory('GHSA-aaaa-bbbb-cccc', 'moderate')] } }), {}).pass, true],
     ['no advisory passes', decide(report({}), {}).pass, true],
+    ['an empty exception list fails a high advisory', decide(report(pico), { picomatch: '4.0.7' }, []).pass, false],
   ];
   let ok = true;
   for (const [name, got, want] of cases) {
