@@ -4,10 +4,6 @@
 // network; and every text that comes from the page is made visible and bounded before it enters the receipt.
 import { createHash } from 'node:crypto';
 import { chromium, type Browser, type LaunchOptions, type Page } from 'playwright';
-import { contrastRatio, hexOf, over, overAny, parseRgba, type Rgba } from './color.ts';
-import { collect, readBrief, type Collected, type TextRead } from './collect.ts';
-import { FitError, readDesignValues, type DesignValues } from './prescription.ts';
-import { STILL_NEEDS_A_PERSON, receiptMarkdown, shown, type Measure, type Receipt } from './receipt.ts';
 import { contrastRatio, hexOf, over, parseRgba, type Rgba } from './color.ts';
 import { collect, mediaConditions, readBrief, type Collected } from './collect.ts';
 import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
@@ -52,7 +48,6 @@ export interface FitResult {
   status: 0 | 1;
 }
 
-/** A phone, a tablet, and a desktop (SPEC.md section 2.23). */
 export const WIDTHS = [375, 768, 1280] as const;
 /** How long after the page has loaded the program reads a window with motion allowed a second time (campaign A2, finding J-3). */
 export const LATER_MS = 2000;
@@ -69,94 +64,6 @@ const LISTED = 20;
 const LINE_MAX = 200;
 /** A proxy at a port where nothing listens, for every address (`<-loopback>` includes this machine's own). A window that opens another window or moves itself still cannot reach any host. */
 const DEAD_PROXY = { server: 'http://127.0.0.1:1', bypass: '<-loopback>' } as const;
-
-/**
- * A text from the page, made safe to write into the receipt and cut at `max` characters by whole characters (the main line's rule):
- * line breaks become spaces, and every sign that draws nothing becomes a visible mark (`shown`, campaign A2, finding J-5).
- */
-export function clean(text: unknown, max = LINE_MAX): string {
-  const raw = typeof text === 'string' ? text.slice(0, max * 8) : String(text ?? '').slice(0, max * 8);
-  const bare = shown(raw.replace(/[\r\n\u0085\u2028\u2029]+/g, ' ')).replace(/[ \t]+/g, ' ').trim();
-  const points = [...bare];
-  return points.length > max ? `${points.slice(0, max - 1).join('')}…` : bare;
-}
-
-const UNMEASURED_WHY: Record<string, string> = {
-  fill: 'the text is filled by an image or a gradient',
-  image: 'an image or a gradient lies behind the text',
-  filter: 'a filter changes how the text is drawn',
-};
-
-/** A fixed sentence for a window that did not load. The browser's own message is never used: a page can shape it (main line, finding X7). */
-function failureSentence(error: unknown, ms: number): string {
-  const message = error instanceof Error ? `${error.name} ${error.message}` : '';
-  const what = /did not finish loading|Timeout.*goto|goto.*Timeout/i.test(message) ? 'the page did not finish loading' : /did not answer|Timeout/i.test(message) ? 'the page did not answer' : 'the page could not be read';
-  return `${what} within ${String(ms)} milliseconds`;
-}
-
-const list = <T>(value: unknown, keep: (item: unknown) => item is T): T[] => (Array.isArray(value) ? value.slice(0, ELEMENTS_MAX).filter(keep) : []);
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const num = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
-const strings = (v: unknown, max = ELEMENTS_MAX): string[] => (Array.isArray(v) ? v.slice(0, max).map((x) => str(x).slice(0, 5000)) : []);
-/**
- * The Floor requirements that the program checks on one page, each with the words of its deviation line (SPEC.md section 2.22).
- * Every other requirement of section 7 is named in the Floors measure's note as one that a person must check.
- */
-const FLOOR_CHECKS: Readonly<Record<string, string>> = {
-  A2: 'an image has no alt attribute', A3: 'a form field has no label', A4: 'a link or a button has no name',
-  A5: 'the html element has no valid lang value', A12: 'the head does not hold exactly one title with text',
-  A13: 'the viewport tag is missing or blocks zoom', A17: 'an element has a tabindex greater than 0',
-  S1: 'an address starts with http://', S3: 'an inline event handler or a javascript: address',
-  S5: 'the head holds no Content-Security-Policy meta tag', S6: 'the policy has no form-action directive, or one with *',
-  S7: 'a link that opens a new tab has no rel="noopener"', S8: 'no referrer meta tag with a strict policy',
-  S9: 'a form does not post, or posts to http: or javascript:', S11: 'a text field has no maxlength',
-  Q2: 'a robots meta tag holds noindex, none, or nosnippet', Q3: 'the head does not hold exactly one title with text',
-  Q7: 'the page does not have exactly one drawn h1 with text', Q8: 'the page does not have exactly one description that differs from the title',
-  Q9: 'the viewport tag is missing or blocks zoom', Q10: 'a link has no href, an empty one, or a javascript: one',
-  Q13: 'the html element has no valid lang value', P4: 'an image, a video, or an iframe states no size',
-  P7: 'more than two images carry fetchpriority="high"', P12: 'a script in the head blocks rendering',
-};
-const FLOOR_CHECKED: ReadonlySet<string> = new Set(Object.keys(FLOOR_CHECKS));
-/** Floor ids in the order of the Prescription: people, page, host, search, speed; within a Floor, by number. */
-const byFloorOrder = (a: string, b: string): number => 'ASHQP'.indexOf(a[0] ?? '') - 'ASHQP'.indexOf(b[0] ?? '') || Number(a.slice(1)) - Number(b.slice(1));
-
-const DRAWN_KINDS = new Set(['text', 'text fill', 'background', 'border', 'outline', 'text stroke', 'svg fill', 'svg stroke', 'underline', 'column rule', 'marker', 'placeholder', 'caret', 'accent']);
-
-/** What the page returned, checked for type and size: the reading runs in a world of its own, and this is a second guard (main line, finding X7). */
-function checked(raw: unknown): Collected {
-  const r = isObject(raw) ? raw : {};
-  const scripts = isObject(r['scripts']) ? r['scripts'] : {};
-  // What the program does not read is counted, never dropped in silence (code review of pull request 14, Codex).
-  const past = (v: unknown): number => (Array.isArray(v) ? Math.max(0, v.length - ELEMENTS_MAX) : 0);
-  const beyond = {
-    references: past(r['references']), drawn: past(r['drawn']), families: past(r['families']), radii: past(r['radii']), texts: past(r['texts']),
-    lines: past(r['shownLines']) + past(r['clippedLines']), cutOff: past(r['cutOff']), fontFaces: past(r['fontFaces']),
-  };
-  return {
-    beyond,
-    floorBreaches: list(r['floorBreaches'], isObject).flatMap((x) => (FLOOR_CHECKED.has(str(x['id'])) ? [{ id: str(x['id']), where: str(x['where']) }] : [])),
-    references: list(r['references'], isObject).map((x) => ({ kind: str(x['kind']), value: str(x['value']), address: str(x['address']) })),
-    scripts: { inline: num(scripts['inline']), external: num(scripts['external']) },
-    drawn: list(r['drawn'], isObject).flatMap((x) => (DRAWN_KINDS.has(str(x['kind'])) ? [{ kind: str(x['kind']) as Collected['drawn'][number]['kind'], css: str(x['css']), where: str(x['where']) }] : [])),
-    families: list(r['families'], isObject).map((x) => ({ family: str(x['family']), where: str(x['where']) })),
-    radii: list(r['radii'], isObject).map((x) => ({ value: str(x['value']), where: str(x['where']) })),
-    texts: list(r['texts'], isObject).map((x): TextRead => ({
-      where: str(x['where']), foreground: str(x['foreground']),
-      layers: Array.isArray(x['layers']) ? x['layers'].slice(0, 200).map(str) : null,
-      unmeasured: x['unmeasured'] === 'fill' || x['unmeasured'] === 'image' || x['unmeasured'] === 'filter' ? x['unmeasured'] : '',
-      sizePx: num(x['sizePx'], 16), weight: num(x['weight'], 400),
-    })),
-    shownLines: strings(r['shownLines']),
-    clippedLines: strings(r['clippedLines']),
-    cutOff: strings(r['cutOff']),
-    filtered: num(r['filtered']),
-    fontFaces: list(r['fontFaces'], isObject).map((x) => ({ family: str(x['family']), src: str(x['src']) })),
-    scrollWidth: num(r['scrollWidth']),
-    clientWidth: num(r['clientWidth']),
-    baseHref: str(r['baseHref']),
-  };
-}
 const WHITE: Rgba = { r: 255, g: 255, b: 255, a: 1 };
 
 /** One reading of the page. A reading that failed still keeps the requests that its page made before it failed. */
@@ -411,27 +318,14 @@ export function isOtherSite(address: string, base = ''): boolean {
 }
 
 /** One line for each different value, with how many elements show it and the first one. The count is the largest over the window widths. */
-/**
- * One line for each finding, with the count of elements in the reading where there are most. A finding that is not in every reading
- * says where it is: "(only at 768 pixels)", or the readings by name where it holds in some readings of a width (SPEC.md section 2.23).
- */
-function grouped(rows: { key: string; where: string; width: string }[], readingsAt: ReadonlyMap<number, ReadonlySet<string>>, describe: (key: string, elements: number, first: string) => string): string[] {
+function grouped(rows: { key: string; where: string; width: string }[], describe: (key: string, elements: number, first: string) => string): string[] {
   const byKey = new Map<string, { perWidth: Map<string, number>; first: string }>();
   for (const row of rows) {
     const entry = byKey.get(row.key) ?? { perWidth: new Map<string, number>(), first: row.where };
     entry.perWidth.set(row.width, (entry.perWidth.get(row.width) ?? 0) + 1);
     byKey.set(row.key, entry);
   }
-  return [...byKey].map(([key, entry]) => {
-    const seen = new Set(entry.perWidth.keys());
-    const parts = [...readingsAt].flatMap(([width, labels]) => {
-      const here = [...labels].filter((label) => seen.has(label));
-      if (here.length === 0) return [];
-      return here.length === labels.size ? [`${String(width)} pixels`] : here;
-    });
-    const everywhere = [...readingsAt.values()].every((labels) => [...labels].every((label) => seen.has(label)));
-    return `${describe(key, Math.max(...entry.perWidth.values()), entry.first)}${everywhere ? '' : ` (only at ${parts.join('; ')})`}`;
-  });
+  return [...byKey].map(([key, entry]) => describe(key, Math.max(...entry.perWidth.values()), entry.first));
 }
 
 /**
@@ -493,24 +387,13 @@ function placesInOrder(words: readonly string[], line: readonly string[]): numbe
 function contrastOf(text: Pick<Collected['texts'][number], 'foreground' | 'layers'>): number | null {
   const fg = parseRgba(text.foreground);
   if (!fg || text.layers === null) return null;
-  // Two pixels: one under a letter and one beside it. Each starts inside the innermost box and is laid outward, layer by layer; an
-  // opacity scales everything gathered so far, as a group, before the next layer (SPEC.md section 2.23). White lies behind the page.
-  let letter: Rgba = fg;
-  let beside: Rgba = { r: 0, g: 0, b: 0, a: 0 };
+  let behind = WHITE;
   for (const layer of text.layers) {
-    const opacity = /^opacity ([\d.]+)$/.exec(layer);
-    if (opacity) {
-      const o = Number(opacity[1]);
-      letter = { ...letter, a: letter.a * o };
-      beside = { ...beside, a: beside.a * o };
-      continue;
-    }
     const parsed = parseRgba(layer);
     if (!parsed) return null;
-    letter = overAny(letter, parsed);
-    beside = overAny(beside, parsed);
+    behind = over(parsed, behind);
   }
-  return contrastRatio(over(letter, WHITE), over(beside, WHITE));
+  return contrastRatio(fg.a < 1 ? over(fg, behind) : fg, behind);
 }
 
 function measures(design: DesignValues, passes: Pass[], mockupBrief: { business: string; headline: string; primaryAction: string }, source: { inline: number; external: number }, written: readonly string[], edition: number | null, unrun = '', mockupMedia: readonly string[] = [], mockupUnread: ReadonlySet<string> = new Set()): { measured: Measure[]; pageErrors: string[]; scripts: Receipt['scripts']; loadFailures: Receipt['loadFailures']; floorsNotChecked: string[] } {
@@ -688,12 +571,6 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
     pageErrors,
     scripts: { inline: Math.max(source.inline, most((c) => c.scripts.inline)), external: Math.max(source.external, most((c) => c.scripts.external)) },
     measured: [
-      measureOf('requests', 'Requests: the page asks for nothing from another site', 'Every request is written down and stopped, and the page also counts when its markup or style sheets name another site. A place at the page\u2019s own address (a font file at /fonts/, a style sheet, a form action) is not a deviation; it is listed as not shipped with the page.', [...requests], failed, ownAddress),
-      measureOf('colors', 'Colors: every color that the page draws is a color of the Prescription', colorNote, grouped(colorRows, readingsAt, (key, n, first) => `${key}: ${count(n)}, first ${first}`), failed + unreadColors + filtered, [...translucent]),
-      measureOf('typefaces', 'Typefaces: every text names a typeface of the Prescription', 'The first family that each text names is compared; a fallback after it is not. The site’s font files are not there during the check, so the program compares names, not the letters drawn; an @font-face rule that gives a Prescription typeface’s name to a font installed on the machine is a deviation.', [...grouped(fontRows, readingsAt, (key, n, first) => `typeface "${key}": ${count(n)}, first ${first}`), ...aliases], failed),
-      measureOf('radii', 'Corner radii: every drawn box uses a radius of the Prescription', 'Boxes with a fill, an edge, or a picture are compared; a radius of 0 is always allowed.', grouped(radiusRows, readingsAt, (key, n, first) => `radius ${key}: ${count(n)}, first ${first}`), failed),
-      measureOf('contrast', bound ? BOUND_CONTRAST_TITLE : 'Contrast: measured, not required', bound ? contrastNote.replace('The Prescription does not hold Floor A1 (contrast checks were not “Fix for me”), so no ratio is a deviation; the lines show texts below the usual least.', 'The Prescription holds Floor A1, so each text below the usual least is a deviation, and a text that could not be measured counts toward the status.') : contrastNote, contrastLines.map((c) => c.line), unreadAt.size + failed),
-      measureOf('content', 'Content: the three required texts of the Brief are where a person can read them', 'The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own, inside one block of text. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent, and inside the window; a text under a clip-path or a mask, and a text that is empty in the Mockup, are counted as not measured.', contentLines, failed + contentUnsure + emptyRequired),
       measureOf('requests', 'Requests: the page asks for nothing from another site', 'Every request is written down and stopped, and the page also counts when its markup or style sheets name another site. A place at the page\u2019s own address (a font file at /fonts/, a style sheet, a form action) is not a deviation; it is listed as not shipped with the page.', [...requests], failed, ownAddress, 'Not shipped with the page. The page names these places at its own address; a page of one file cannot ship them, so a person must supply them or check that they exist. They are not deviations.'),
       measureOf('colors', 'Colors: every color that the page draws is a color of the Vision', colorNote, grouped(colorRows, (key, n, first) => `${key}: ${count(n)}, first ${first}`), failed + unreadColors + filtered + frames + foreignShapes, [...translucent], 'Listed for information and not compared: partly transparent colors. A person must judge them on the page.'),
       measureOf('typefaces', 'Typefaces: every text names a typeface of the Vision', 'The first family that each text names is compared; a fallback after it is not. The site’s font files are not there during the check, so the program compares names, not the letters drawn; an @font-face rule that gives a Vision typeface’s name to a font installed on the machine is a deviation.', [...grouped(fontRows, (key, n, first) => `typeface "${key}": ${count(n)}, first ${first}`), ...aliases], failed),
