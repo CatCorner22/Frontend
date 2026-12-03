@@ -108,7 +108,14 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
-### 2026-12-02: Phase 1 craft gates — RC false alarms, E5, E6 (decision D88)
+### 2026-12-03: repair the speed floors after the review of pull request 31
+- Feature worked on (ID): none in the list. The reviewing session (decision D72) posted findings on pull request 31. The building session repaired them.
+- PR31-01: Floors P1 and P2 are read from Chromium's performance timeline through the debugging connection. The page's scripts stay off. A missing largest-contentful-paint sample is not a pass: P1 leaves the checked list, and the receipt says it was not measured. No shift events are a reading of 0.
+- PR31-01a: the planted layout shift must produce a P2 line. The box stands at the top of the page, tall enough that the shift is over 0.1.
+- PR31-02: a transition or a keyframe counts when its property is not paint, shadow, transform, or opacity. The receipt no longer says that every name is only transform and opacity. Color and shadow stay allowed, because the craft rule writes them.
+- PR31-03: the check writes no `data-fit-*` attribute on the page, so a style rule cannot see the sample.
+- Records: rows PR31-01, PR31-01a, PR31-02, PR31-03 in `redteam/FINDINGS.md`; this entry.
+- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests); Fit e2e under `PW_CHROMIUM=/opt/google/chrome/chrome`: 4 files, 260 tests, about 95 minutes. The Studio browser suite was not run: this change is the Fit check and its records.
 - Feature worked on (ID): none in the list. Owner approved Phase 1 after the Fitter restore merged.
 - Closed: RC-01 (gradient stop same-as-ground; only nearly opaque stops count, so atmosphere washes and outline-button glow do not false-alarm Ember Noir / Evening Formal), RC-02 (positioned underlay same-as-ground; only when the drawn box overlaps the letters), remaining RC-05 false alarms (break/block before marked headline; aria-hidden outline radii), F-196 (unread-contrast wording: "not among the texts that the Mockup leaves unread").
 - E5: `UNUSED_BY_MOCKUP` allowlist + unit test T6-12; `VISION.md` section 5 names the 14 intentional unused tokens; T6-16 / S2-06 / §70.03 record the seen Dependabot cooldown failure; D89 lists the permanent-check kinds.

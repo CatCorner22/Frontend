@@ -12,7 +12,7 @@ import { DIRECTIONS, FLOORS_EDITION as CORE_EDITION, FLOOR_RULES, applyDirection
 import { built } from './built.ts';
 import { FitError, fit, unreadConditions, type Receipt } from '../src/fit.ts';
 import { receiptMarkdown } from '../src/receipt.ts';
-import { CHECKED_PART, FLOORS_EDITION, statedEdition, writtenFloorIds } from '../src/floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, floorsThisLoad, statedEdition, writtenFloorIds } from '../src/floors.ts';
 
 const LOCAL_BROWSER = process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {};
 let browser: Browser;
@@ -83,6 +83,9 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(measure(receipt, 'floors').note).toContain('Passing that part does not show that the page meets the requirement');
     // The receipt says which part of each requirement was checked, one line for each (finding G-U03).
     expect(measure(receipt, 'floors').information).toEqual(Object.keys(CHECKED_PART).map((id) => `${id}: ${CHECKED_PART[id] ?? ''}`).sort());
+    // A missing speed sample is not listed as checked (review of pull request 31, PR31-01). The reference page above did record both.
+    expect(floorsThisLoad(['P1', 'P2', 'P4', 'H1'], false, false)).toEqual({ checked: ['P4'], missed: ['P1', 'P2', 'H1'] });
+    expect(floorsThisLoad(['P1', 'P2', 'P4'], true, false)).toEqual({ checked: ['P1', 'P4'], missed: ['P2'] });
     expect(markdown).toContain('What the program checked of each requirement, and no more than this:');
     expect(markdown).not.toMatch(/\baccessible\b|\bcompliant\b/i);
     // axe-core is information only: findings never flip the status of a faithful page (E6 / hard rule 8).
@@ -91,6 +94,16 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(axe.notMeasured).toBe(0);
     expect(axe.note).toContain('never claims that the page meets any standard');
     expect(status).toBe(0);
+  });
+
+  it('does not mark the page while it samples speed, even when the page’s scripts run (review of pull request 31, PR31-03)', async () => {
+    const html = once(inHead('<style>html[data-fit-lcp-ms] .probe, html[data-fit-cls] .probe { color:#ff0000 }</style>'), '</body>', '<p class="probe">Probe one</p></body>');
+    const { receipt } = await fit({ files, html, browser, runScripts: true });
+    expect(measure(receipt, 'colors').items.join('\n')).not.toMatch(/ff0000/i);
+    const note = measure(receipt, 'floors').note;
+    expect(note).not.toContain('were not measured');
+    expect(note).toContain('P1');
+    expect(note).toContain('P2');
   });
 });
 
@@ -126,7 +139,8 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['Q8: no description', () => once(reference, /<meta name="description"[^>]*>/, ''), 'floors', /^Q8: the page has no description tag/m],
   ['Q10: a link without href', () => inBody('<a>Planted</a>'), 'floors', /^Q10: 1 a element has no href/m],
   ['Q11: a link that reads "click here"', () => inBody('<a href="#main">Click here</a>'), 'floors', /^Q11: 1 link has generic words/m],
-  ['P2: a layout shift on load', () => inHead('<style>@keyframes planted-shift{from{margin-top:0}to{margin-top:400px}} body{animation:planted-shift 0.2s linear forwards}</style>'), 'floors', /^P2: layout-shift session window was |^P13: \d+ animations? or transitions? touch/m],
+  ['P1: a largest contentful paint after 2.5 seconds', () => inHead('<style>body, body *{visibility:hidden;animation:planted-lcp 1ms linear 2.6s forwards}@keyframes planted-lcp{to{visibility:visible}}</style>'), 'floors', /^P1: largest-contentful-paint was /m],
+  ['P2: a layout shift on load', () => once(inHead('<style>@keyframes planted-shift{from{margin-top:0}to{margin-top:500px}}.planted-shift{height:700px;animation:planted-shift .3s linear forwards}</style>'), /<body[^>]*>/, '$&<div class="planted-shift">Planted shift</div>'), 'floors', /^P2: layout-shift session window was /m],
   ['P4: an image without a size', () => inBody('<img src="a.png" alt="">'), 'floors', /^P4: 1 image, video, or iframe does not state its size/m],
   ['P5: a lazy image in the first screen', () => once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img src="a.png" alt="" width="400" height="300" loading="lazy">'), 'floors', /^P5: 1 image in the first screen \(or the LCP image\) uses loading="lazy"/m],
   ['P6: a first-screen image with only data-src', () => once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img data-src="hero.png" alt="" width="800" height="600" style="height:300px">'), 'floors', /^P6: an image in the first screen \(or the LCP image\) has no address in the markup/m],
@@ -135,6 +149,7 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['P9: a font file that is not WOFF2', () => inHead('<style>@font-face{font-family:"Planted";src:url(fonts/p.ttf) format("truetype");font-display:swap}</style>'), 'floors', /^P9: 1 @font-face rule names a file that is not WOFF2/m],
   ['P12: a script in the head that blocks', () => inHead('<script src="app.js"></script>'), 'floors', /^P12: 1 script in the head blocks rendering/m],
   ['P13: a transition of a layout property', () => once(inHead('<style>.planted-shift{transition:margin-top 0.2s}</style>'), '</body>', '<div class="planted-shift">Planted</div></body>'), 'floors', /^P13: 1 animation or transition touches a layout property/m],
+  ['P13: a transition of max-height, font-size, flex-basis, or line-height', () => once(inHead('<style>.planted-layout{transition:max-height .3s, font-size .3s, flex-basis .3s, line-height .3s}</style>'), '</body>', '<div class="planted-layout">x</div></body>'), 'floors', /^P13: 4 animations or transitions touch a layout property/m],
   // One more for each further branch of a check (gate review, finding G-T02), and for each way around a check that the review found (G-S07).
   ['A2: an image button without alt', () => inBody('<form method="post" action="#contact"><input type="image" src="go.png" width="10" height="10"></form>'), 'floors', /^A2: 1 image has no alt attribute/m],
   ['A3: a field whose aria-labelledby names nothing', () => inBody('<input type="text" maxlength="10" aria-labelledby="nope">'), 'floors', /^A3: 1 form field has no label/m],
@@ -175,7 +190,7 @@ describe('M7 exit test: every planted defect is found', () => {
 
   it('plants a defect for every requirement of which the program checks a part, except the two that other measures hold (A1, S2), P1 (a lab LCP over 2.5 s cannot be forced in HTML while outside requests are stopped), and the twins of another id', () => {
     const planted = new Set(DEFECTS.flatMap(([name]) => name.match(/\b[ASQP]\d{1,2}\b/g) ?? []));
-    expect(Object.keys(CHECKED_PART).filter((id) => !planted.has(id) && id !== 'S2' && id !== 'P1')).toEqual([]);
+    expect(Object.keys(CHECKED_PART).filter((id) => !planted.has(id) && id !== 'S2')).toEqual([]);
     expect(DEFECTS.length).toBeGreaterThanOrEqual(60);
   });
 

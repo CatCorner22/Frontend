@@ -5,10 +5,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { chromium, type Browser, type LaunchOptions, type Page } from 'playwright';
+import { chromium, type Browser, type CDPSession, type LaunchOptions, type Page } from 'playwright';
 import { contrastRatio, hexOf, over, parseRgba, type Rgba } from './color.ts';
 import { collect, mediaConditions, readBrief, type Collected } from './collect.ts';
-import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, floorsThisLoad, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
 import { FitError, READ_FILES, readDesignValues, type DesignValues } from './vision.ts';
 import { JUDGED_MAX, MAX_REPAIR_ROUNDS, STILL_NEEDS_A_PERSON, receiptMarkdown, shown, type Measure, type Receipt, readingsOf } from './receipt.ts';
 
@@ -92,47 +92,6 @@ const BEFORE_THE_PAGE = `(() => {
     throw new DOMException('WebRTC is not available during the Fit check.', 'NotSupportedError');
   };
   for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection']) { try { Object.defineProperty(globalThis, name, { value: blocked, writable: false, configurable: false }); } catch (e) {} }
-  // Lab samples for Floors P1 and P2 (catalog program notes). The Fit check reads the page in an isolated world that does not
-  // see this world's variables, so the observer writes the numbers onto the root element for collectFloorFacts to read.
-  const perf = { lcpMs: null, lcpTag: null, lcpSrc: null, cls: null, _shifts: [] };
-  const publish = () => {
-    try {
-      const root = document.documentElement;
-      if (!root) return;
-      if (perf.lcpMs !== null) root.setAttribute('data-fit-lcp-ms', String(perf.lcpMs));
-      if (perf.lcpTag) root.setAttribute('data-fit-lcp-tag', perf.lcpTag);
-      if (perf.lcpSrc !== null) root.setAttribute('data-fit-lcp-src', perf.lcpSrc);
-      if (perf.cls !== null) root.setAttribute('data-fit-cls', String(perf.cls));
-    } catch (e) {}
-  };
-  try {
-    new PerformanceObserver((list) => {
-      const entries = list.getEntries();
-      const last = entries[entries.length - 1];
-      if (!last) return;
-      perf.lcpMs = last.startTime;
-      const el = last.element;
-      perf.lcpTag = el && el.tagName ? el.tagName : null;
-      perf.lcpSrc = el && el.tagName === 'IMG' ? (el.currentSrc || el.getAttribute('src') || '') : '';
-      publish();
-    }).observe({ type: 'largest-contentful-paint', buffered: true });
-  } catch (e) {}
-  try {
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        if (entry.hadRecentInput) continue;
-        perf._shifts.push({ t: entry.startTime, v: entry.value });
-      }
-      let best = 0; let windowSum = 0; let windowStart = 0; let lastT = 0;
-      for (const shift of perf._shifts) {
-        if (windowSum === 0) { windowStart = shift.t; lastT = shift.t; windowSum = shift.v; }
-        else if (shift.t - lastT > 1000 || shift.t - windowStart > 5000) { best = Math.max(best, windowSum); windowStart = shift.t; lastT = shift.t; windowSum = shift.v; }
-        else { windowSum += shift.v; lastT = shift.t; }
-      }
-      perf.cls = Math.max(best, windowSum);
-      publish();
-    }).observe({ type: 'layout-shift', buffered: true });
-  } catch (e) {}
 })();`;
 
 /** Runs in the program's own world when each document starts: it notices when a script removes the document's root (document.open). */
@@ -212,6 +171,84 @@ async function readInOwnWorld<T>(page: Page, read: () => T): Promise<T> {
   }
 }
 
+/** One event from Chromium's performance timeline. Times are seconds since the epoch. */
+type LabEvent = {
+  frameId: string;
+  type: string;
+  time: number;
+  lcpDetails?: { renderTime: number; loadTime: number; nodeId?: number };
+  layoutShiftDetails?: { value: number; hadRecentInput: boolean };
+};
+
+/** The largest burst of layout shifts: a gap under 1 s, a window no longer than 5 s (Floor P2). */
+function sessionWindow(shifts: readonly { t: number; v: number }[]): number {
+  let best = 0;
+  let windowSum = 0;
+  let windowStart = 0;
+  let lastT = 0;
+  for (const shift of shifts) {
+    if (windowSum === 0) {
+      windowStart = shift.t;
+      lastT = shift.t;
+      windowSum = shift.v;
+    } else if (shift.t - lastT > 1000 || shift.t - windowStart > 5000) {
+      best = Math.max(best, windowSum);
+      windowStart = shift.t;
+      lastT = shift.t;
+      windowSum = shift.v;
+    } else {
+      windowSum += shift.v;
+      lastT = shift.t;
+    }
+  }
+  return Math.max(best, windowSum);
+}
+
+/** The element Chromium named for the largest contentful paint, read through the debugging connection. It writes nothing onto the page. */
+async function lcpIdentity(session: CDPSession, backendNodeId: number): Promise<{ tag: string; src: string }> {
+  try {
+    const resolved = await session.send('DOM.resolveNode', { backendNodeId });
+    const objectId = resolved.object.objectId;
+    if (objectId === undefined) return { tag: '', src: '' };
+    const called = await session.send('Runtime.callFunctionOn', {
+      objectId,
+      functionDeclaration: 'function(){ return { tag: this.tagName || "", src: (this.currentSrc || (this.getAttribute && this.getAttribute("src")) || "") }; }',
+      returnByValue: true,
+    });
+    await session.send('Runtime.releaseObject', { objectId }).catch(() => undefined);
+    const value = called.result.value as { tag?: unknown; src?: unknown } | undefined;
+    return { tag: typeof value?.tag === 'string' ? value.tag : '', src: typeof value?.src === 'string' ? value.src : '' };
+  } catch {
+    return { tag: '', src: '' };
+  }
+}
+
+/**
+ * Lab samples for Floors P1 and P2. The page's scripts are off unless the owner asks, so a script in the page cannot record these.
+ * Chromium's performance timeline still does, and the numbers never land on an attribute the page can style (review of pull request 31).
+ */
+async function speedSample(session: CDPSession, timeline: readonly LabEvent[], on: boolean, frameId: string, origin: number): Promise<{ lcpMs: number | null; cls: number | null; lcpTag: string | null; lcpSrc: string | null }> {
+  if (!on || !Number.isFinite(origin)) return { lcpMs: null, cls: null, lcpTag: null, lcpSrc: null };
+  const mine = timeline.filter((event) => event.frameId === frameId);
+  const shifts = mine
+    .filter((event) => event.type === 'layout-shift' && event.layoutShiftDetails !== undefined && !event.layoutShiftDetails.hadRecentInput)
+    .map((event) => ({ t: event.time * 1000 - origin, v: event.layoutShiftDetails?.value ?? 0 }))
+    .filter((shift) => Number.isFinite(shift.t) && Number.isFinite(shift.v))
+    .sort((a, b) => a.t - b.t);
+  const paints = mine.filter((event) => event.type === 'largest-contentful-paint' && event.lcpDetails !== undefined);
+  const last = paints[paints.length - 1];
+  const details = last?.lcpDetails;
+  const stamp = details === undefined ? null : details.renderTime > 0 ? details.renderTime : details.loadTime > 0 ? details.loadTime : last?.time ?? null;
+  const lcpMs = stamp === null ? null : stamp * 1000 - origin;
+  const identity = details?.nodeId === undefined ? { tag: '', src: '' } : await lcpIdentity(session, details.nodeId);
+  return {
+    lcpMs: lcpMs !== null && Number.isFinite(lcpMs) && lcpMs >= 0 ? lcpMs : null,
+    cls: sessionWindow(shifts),
+    lcpTag: identity.tag === '' ? null : identity.tag,
+    lcpSrc: identity.src === '' ? null : identity.src.slice(0, 500),
+  };
+}
+
 /**
  * Opens the build in one window, as the site would serve it, and reads it: once with reduced motion, or, with motion allowed, after
  * the page's own animations have ended and again two seconds later. The build is served at the stand-in address of the site, so that
@@ -264,6 +301,18 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
     await session.send('Runtime.enable');
     await session.send('Page.enable');
     await session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH, worldName: WORLD });
+    // Record paint and shift before the page loads. A script in the page cannot do this while scripts are off (PR31-01).
+    const timeline: LabEvent[] = [];
+    let timelineOn = false;
+    session.on('PerformanceTimeline.timelineEventAdded', (payload) => {
+      timeline.push(payload.event);
+    });
+    try {
+      await session.send('PerformanceTimeline.enable', { eventTypes: ['largest-contentful-paint', 'layout-shift'] });
+      timelineOn = true;
+    } catch {
+      timelineOn = false;
+    }
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     // Every place that the main frame went. The page may leave during its own loading, before the program could listen for it, so
@@ -277,12 +326,19 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
       await within(page.goto(OWN_SITE, { waitUntil: 'load', timeout: ms }), ms + 1000, 'the page did not finish loading');
       loaded = true;
       const { frameTree } = await session.send('Page.getFrameTree');
+      const originId = worlds.get(frameTree.frame.id);
+      let origin = Number.NaN;
+      if (timelineOn && originId !== undefined) {
+        const originRead = await session.send('Runtime.evaluate', { expression: 'performance.timeOrigin', contextId: originId, returnByValue: true });
+        if (typeof originRead.result.value === 'number') origin = originRead.result.value;
+      }
       const read = async (label: string): Promise<Pass> => {
         const left = away();
         if (left !== '') return fail(label, `the page replaced itself: it went to ${left}`);
         const contextId = worlds.get(frameTree.frame.id);
         if (contextId === undefined || worldsAfterLoad > 0) return fail(label, 'the page replaced itself: its document was opened again');
-        const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(), media: (${mediaConditions.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
+        const speed = await speedSample(session, timeline, timelineOn, frameTree.frame.id, origin);
+        const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(${JSON.stringify(speed)}), media: (${mediaConditions.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
         if (exceptionDetails) return fail(label, 'the program could not read the page');
         const value = result.value as { collected: Collected; floors: unknown; media: unknown; replaced: boolean };
         if (value.replaced) return fail(label, 'the page replaced itself: a script wrote a new document over it');
@@ -612,13 +668,19 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
   // draft of S5 asked for the opposite order of two tags), so the program checks none of its requirements and says so (findings G-U01, G-T27).
   const otherEdition = written.length > 0 && edition !== FLOORS_EDITION;
   if (otherEdition) floorLines.clear();
-  const partly = otherEdition ? [] : written.filter((id) => CHECKED_PART[id] !== undefined);
-  const floorsNotChecked = otherEdition ? [...written] : written.filter((id) => CHECKED_PART[id] === undefined);
+  // P1 and P2 stay off the checked list when no sample was recorded. A missing sample is not a pass (review of pull request 31).
+  const sawLcp = good.some((p) => p.floors.lcpMs !== null);
+  const sawCls = good.some((p) => p.floors.cls !== null);
+  const sampled = otherEdition ? { checked: [] as string[], missed: [...written] } : floorsThisLoad(written, sawLcp, sawCls);
+  const partly = sampled.checked;
+  const floorsNotChecked = sampled.missed;
+  const unsampled = otherEdition ? [] : (['P1', 'P2'] as const).filter((id) => written.includes(id) && ((id === 'P1' && !sawLcp) || (id === 'P2' && !sawCls)));
+  const sampleNote = unsampled.length === 0 ? '' : ` ${unsampled.join(' and ')} ${unsampled.length === 1 ? 'was' : 'were'} not measured: the browser recorded no sample for ${unsampled.length === 1 ? 'it' : 'them'} on this load, so ${unsampled.length === 1 ? 'it is' : 'they are'} not in the checked list.`;
   const floorsNote = written.length === 0
     ? 'The Vision’s section 7 writes no requirement that this program reads.'
     : otherEdition
     ? `The Vision’s section 7 writes ${String(written.length)} requirements in ${edition === null ? 'an edition without a number (an older Vision)' : `edition ${String(edition)}`} of the Floors; this program reads edition ${String(FLOORS_EDITION)}, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.`
-    : `The Vision’s section 7 writes ${String(written.length)} requirements. The program checked a part of ${String(partly.length)} of them (${partly.join(', ')}); each deviation line names its requirement, and the list below says which part of each the program checked. Passing that part does not show that the page meets the requirement: the rest of each, and all of ${floorsNotChecked.join(', ')}, stay with a person.`;
+    : `The Vision’s section 7 writes ${String(written.length)} requirements. The program checked a part of ${String(partly.length)} of them (${partly.join(', ')}); each deviation line names its requirement, and the list below says which part of each the program checked. Passing that part does not show that the page meets the requirement: the rest of each, and all of ${floorsNotChecked.join(', ')}, stay with a person.${sampleNote}`;
   const contrastNote = `The ratio of each text to its background by the WCAG 2.x formula. ${binding ? 'The Vision writes Floor A1, so a ratio below its least is a deviation.' : written.includes('A1') ? 'The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the usual least.' : 'The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the usual least.'}${unreadable > 0 ? ` ${readingsOf(unreadable, unreadTexts.size)} could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: ${whyUnread}.${binding ? (sum(unexcusedLabels) > 0 ? ` ${String(sum(unexcusedLabels))} of these texts ${sum(unexcusedLabels) === 1 ? 'is' : 'are'} not among the texts that the Mockup leaves unread, so the page counts as not measured (status 1): the Vision requires contrast, and a text the Mockup does not leave unread must be readable to the program too.` : ' Each of these texts is among the texts that the Mockup leaves unread, so they do not change the status.') : ''}` : ''}`;
   const pageErrors = [...new Set(good.flatMap((p) => p.errors.map((e) => [...shown(e)].slice(0, 200).join(''))))].sort().slice(0, 5);
   const most = (pick: (c: Collected) => number): number => Math.max(0, ...good.map((p) => pick(p.collected)));

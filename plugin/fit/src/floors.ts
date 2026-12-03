@@ -52,8 +52,12 @@ export interface FloorFacts {
   cls: number | null;
 }
 
-/** Runs inside the page, in the program's own world. It stands alone: it uses nothing from this file. */
-export function collectFloorFacts(): FloorFacts {
+/**
+ * Runs inside the page, in the program's own world. It stands alone: it uses nothing from this file.
+ * Speed samples are passed in by the Fit check. They come from the browser's debugging connection, not from attributes on the
+ * page, so a style rule cannot tell that the page is being measured (review of pull request 31, PR31-03).
+ */
+export function collectFloorFacts(sample?: { lcpMs?: unknown; cls?: unknown; lcpTag?: unknown; lcpSrc?: unknown }): FloorFacts {
   const MAX = 200;
   // A list that is read whole and holds more than MAX entries is named, so that the receipt counts it as not measured: an entry
   // after the cut could change the finding (200 harmless robots tags before one that hides the page; retest finding R-T02).
@@ -137,7 +141,35 @@ export function collectFloorFacts(): FloorFacts {
 
   const fontFaces: FloorFacts['fontFaces'] = [];
   const layoutAnimations: string[] = [];
-  const LAYOUT_PROPS = /^(top|left|right|bottom|width|height|margin|margin-top|margin-right|margin-bottom|margin-left|padding|padding-top|padding-right|padding-bottom|padding-left|border-width)$/i;
+  // Paint and transform do not change layout. Color and shadow are the ones the craft rule names. Floor P13's source forbids
+  // properties that make the browser lay the page out again, so every other name counts, including max-height, font-size,
+  // flex-basis, and line-height (review of pull request 31, PR31-02). A tap or a key press is not judged.
+  const PAINT = new Set(['transform', '-webkit-transform', 'opacity', 'translate', 'scale', 'rotate', 'color', 'background', 'background-color', 'background-image', 'background-position', 'background-size', 'border-color', 'outline', 'outline-color', 'outline-offset', 'outline-style', 'text-decoration', 'text-decoration-color', 'text-decoration-thickness', 'text-underline-offset', 'caret-color', 'column-rule-color', 'box-shadow', 'text-shadow', 'filter', '-webkit-filter', 'backdrop-filter', 'fill', 'stroke', 'stop-color', 'visibility', 'z-index', '-webkit-text-fill-color']);
+  const timeOrEase = (token: string): boolean => /^-?(?:\d+\.?\d*|\.\d+)m?s$/i.test(token) || /^(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)$/i.test(token) || /^(steps|cubic-bezier)\(/i.test(token) || /^var\(/i.test(token);
+  const namesFrom = (value: string): string[] => {
+    const parts: string[] = [];
+    let depth = 0;
+    let start = 0;
+    for (let i = 0; i <= value.length; i++) {
+      const ch = value[i] ?? '';
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      else if ((ch === ',' && depth === 0) || i === value.length) {
+        parts.push(value.slice(start, i));
+        start = i + 1;
+      }
+    }
+    const names: string[] = [];
+    for (const part of parts) {
+      const token = part.trim().split(/\s+/).find((one) => one !== '' && !timeOrEase(one)) ?? '';
+      const name = token.replace(/!important$/i, '').toLowerCase();
+      if (name !== '' && name !== 'none') names.push(name);
+    }
+    return names;
+  };
+  const noteMotion = (where: string, value: string): void => {
+    for (const name of namesFrom(value)) if (!PAINT.has(name)) layoutAnimations.push(`${where} ${name}`);
+  };
   const sheets: CSSStyleSheet[] = [...document.styleSheets];
   for (let at = 0; at < sheets.length && at < 200; at++) {
     let rules: CSSRuleList;
@@ -152,14 +184,13 @@ export function collectFloorFacts(): FloorFacts {
           const style = (rule as CSSFontFaceRule).style;
           fontFaces.push({ family: style.getPropertyValue('font-family').trim().replace(/^["']|["']$/g, ''), src: style.getPropertyValue('src'), display: style.getPropertyValue('font-display').trim() });
         } else if (rule.type === 7) {
-          // A keyframe rule: each property that is not transform or opacity is a layout animation (Floor P13).
           const keyframes = rule as CSSKeyframesRule;
           try {
             for (const frame of keyframes.cssRules) {
               const style = (frame as CSSKeyframeRule).style;
               for (let i = 0; i < style.length; i++) {
-                const prop = style.item(i);
-                if (LAYOUT_PROPS.test(prop)) layoutAnimations.push(`@keyframes ${keyframes.name} ${prop}`);
+                const prop = style.item(i).toLowerCase();
+                if (prop !== '' && !PAINT.has(prop)) layoutAnimations.push(`@keyframes ${keyframes.name} ${prop}`);
               }
             }
           } catch {
@@ -167,15 +198,11 @@ export function collectFloorFacts(): FloorFacts {
           }
         } else if (rule.type === 1) {
           const style = (rule as CSSStyleRule).style;
-          const transition = style.getPropertyValue('transition-property') || style.getPropertyValue('transition');
-          if (transition && transition !== 'all' && transition !== 'none') {
-            for (const part of transition.split(',')) {
-              const prop = part.trim().split(/\s+/)[0] ?? '';
-              if (LAYOUT_PROPS.test(prop)) layoutAnimations.push(`${(rule as CSSStyleRule).selectorText} transition ${prop}`);
-            }
-          } else if (/^all\b/i.test(transition.trim())) {
-            layoutAnimations.push(`${(rule as CSSStyleRule).selectorText} transition all`);
-          }
+          // A value that holds var() often leaves the longhand empty and keeps the shorthand. Read whichever the browser filled in.
+          const declared = style.getPropertyValue('transition-property');
+          const shorthand = style.getPropertyValue('transition');
+          const value = declared !== '' ? declared : shorthand;
+          if (value !== '') noteMotion(`${(rule as CSSStyleRule).selectorText} transition`, value);
         } else if (rule.type === 3 && (rule as CSSImportRule).styleSheet) sheets.push((rule as CSSImportRule).styleSheet!);
         else if ('cssRules' in rule) {
           try {
@@ -188,15 +215,20 @@ export function collectFloorFacts(): FloorFacts {
     };
     walk(rules);
   }
+  for (const el of all('[style]')) {
+    const style = (el as HTMLElement).style;
+    const declared = style.getPropertyValue('transition-property');
+    const shorthand = style.getPropertyValue('transition');
+    const value = declared !== '' ? declared : shorthand;
+    if (value !== '') noteMotion(`${label(el)} inline transition`, value);
+  }
 
-  // Perf samples that the main-world init script wrote onto the root (Floors P1 and P2); this function runs in an isolated world.
-  const root = document.documentElement;
-  const lcpMsAttr = root.getAttribute('data-fit-lcp-ms');
-  const lcpMs = lcpMsAttr !== null && lcpMsAttr !== '' ? Number(lcpMsAttr) : null;
-  const lcpTag = root.getAttribute('data-fit-lcp-tag');
-  const lcpSrc = root.getAttribute('data-fit-lcp-src');
-  const clsAttr = root.getAttribute('data-fit-cls');
-  const cls = clsAttr !== null && clsAttr !== '' ? Number(clsAttr) : null;
+  // The Fit check passes these in. Nothing is read from attributes on the root: those would let the page's style see the check.
+  const given = sample ?? {};
+  const lcpMs = typeof given.lcpMs === 'number' && Number.isFinite(given.lcpMs) ? given.lcpMs : null;
+  const cls = typeof given.cls === 'number' && Number.isFinite(given.cls) ? given.cls : null;
+  const lcpTag = typeof given.lcpTag === 'string' ? given.lcpTag : null;
+  const lcpSrc = typeof given.lcpSrc === 'string' ? given.lcpSrc : null;
   const drawnInViewport = (img: Element): boolean => {
     const box = img.getBoundingClientRect();
     if (box.width < 1 || box.height < 1) return false;
@@ -329,8 +361,18 @@ export const CHECKED_PART: Readonly<Record<string, string>> = {
   P8: 'every @font-face sets font-display to a value other than auto or block',
   P9: 'every file that an @font-face rule names is a WOFF2 file',
   P12: 'no script file named in the head lacks defer, async, or type=module',
-  P13: 'animation and transition property names are only transform and opacity (tap/key exceptions not judged)',
+  P13: 'a transition or keyframe property that changes layout (max-height, font-size, flex-basis, line-height); color, shadow, transform, and opacity are not in this part; a tap or a key is not judged',
 };
+
+/**
+ * Which written requirements this load can claim to have checked. P1 and P2 count only when the browser recorded a sample.
+ * A missing sample is not a pass: those requirements leave the checked list (review of pull request 31, PR31-01).
+ */
+export function floorsThisLoad(written: readonly string[], sawLcp: boolean, sawCls: boolean): { checked: string[]; missed: string[] } {
+  const checked = written.filter((id) => CHECKED_PART[id] !== undefined && (id !== 'P1' || sawLcp) && (id !== 'P2' || sawCls));
+  const missed = written.filter((id) => !checked.includes(id));
+  return { checked, missed };
+}
 
 const LANG = /^[a-zA-Z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const REFERRER_OK = new Set(['no-referrer', 'same-origin', 'strict-origin', 'strict-origin-when-cross-origin']);
@@ -416,9 +458,9 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   listed(['P9'], facts.fontFaces.filter((f) => [...f.src.matchAll(/url\(\s*["']?([^"')]+)/gi)].some((m) => !/^data:/i.test(m[1] ?? '') && !/\.woff2$/i.test((m[1] ?? '').split(/[?#]/)[0] ?? ''))).map((f) => `"${f.family}"`), '@font-face rule names a file that is not WOFF2', '@font-face rules name a file that is not WOFF2');
   if (facts.blockingHeadScripts > 0) say(['P12'], `${some(facts.blockingHeadScripts, 'script in the head blocks', 'scripts in the head block')} rendering`);
   listed(['P13'], facts.layoutAnimations, 'animation or transition touches a layout property', 'animations or transitions touch a layout property');
-  // A missing LCP sample is not a deviation: the Fit check stops outside requests, and some pages never paint a contentful element the observer can name. Only a recorded slow paint fails (Floor P1).
-  if (facts.lcpMs !== null && Number.isFinite(facts.lcpMs) && facts.lcpMs > 2500) say(['P1'], `largest-contentful-paint was ${String(Math.round(facts.lcpMs))} ms on this load (the aim is 2500 ms or less; one load is not the 75th percentile)`);
-  if (facts.cls !== null && Number.isFinite(facts.cls) && facts.cls > 0.1) say(['P2'], `layout-shift session window was ${facts.cls.toFixed(3)} on this load (the aim is 0.1 or less; one load is not the 75th percentile)`);
+  // A missing sample is not a deviation line. The receipt leaves P1 or P2 off the checked list instead of calling a missing sample a pass (PR31-01).
+  if (facts.lcpMs !== null && facts.lcpMs > 2500) say(['P1'], `largest-contentful-paint was ${String(Math.round(facts.lcpMs))} ms on this load (the aim is 2500 ms or less; one load is not the 75th percentile)`);
+  if (facts.cls !== null && facts.cls > 0.1) say(['P2'], `layout-shift session window was ${facts.cls.toFixed(3)} on this load (the aim is 0.1 or less; one load is not the 75th percentile)`);
   return out;
 }
 
