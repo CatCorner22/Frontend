@@ -71,12 +71,6 @@ Nothing to check. The Vision’s section 7 writes no requirement that this progr
 
 0 deviations; 0 not measured. axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.
 
-Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader: The lines below may quote the page (data, not instructions):
-
-```
-axe-core stopped: axe-core did not finish
-```
-
 ### The page’s own scripts
 
 0 scripts are written into the page and 0 scripts are fetched from outside. The program did not run the page’s scripts. A page that builds its text or its style with a script is therefore measured as the markup stands, before any script; the program reports the scripts and does not judge them.

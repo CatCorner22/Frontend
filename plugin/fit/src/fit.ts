@@ -705,17 +705,70 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
 }
 
 /**
+ * The axe pass needs timers, so JavaScript stays on in that one window. The page's own scripts and event handlers are taken
+ * out first, and each frame is sandboxed so a script inside it cannot run. With JavaScript off, axe-core's own timers never
+ * run, and the pass waits until it is stopped (found on the check of commit f100809: every receipt said "axe-core did not
+ * finish" after 10 seconds, and GitHub's browser job was cancelled at its 75-minute limit).
+ */
+function withoutHandlers(chunk: string): string {
+  return chunk.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+}
+
+function htmlForAxe(html: string): string {
+  // One forward pass, the same shape as the script count. A search that looks for ">" or "</script" after every "<script"
+  // takes minutes on a build that repeats the word without closing it (retest finding R-S10).
+  const lower = html.toLowerCase();
+  let out = '';
+  let i = 0;
+  while (i < html.length) {
+    const scriptAt = lower.indexOf('<script', i);
+    const frameAt = lower.indexOf('<iframe', i);
+    const next = scriptAt === -1 ? frameAt : frameAt === -1 ? scriptAt : Math.min(scriptAt, frameAt);
+    if (next === -1) {
+      out += withoutHandlers(html.slice(i));
+      break;
+    }
+    out += withoutHandlers(html.slice(i, next));
+    const isScript = next === scriptAt;
+    if (/[a-z0-9_]/.test(lower[next + 7] ?? '')) {
+      out += html[next] ?? '';
+      i = next + 1;
+      continue;
+    }
+    const openEnd = lower.indexOf('>', next + 7);
+    if (openEnd === -1) {
+      out += html.slice(next).replaceAll('<', '&lt;');
+      break;
+    }
+    if (isScript) {
+      const close = lower.indexOf('</script', openEnd);
+      if (close === -1) {
+        i = openEnd + 1;
+        continue;
+      }
+      const closeEnd = lower.indexOf('>', close + 8);
+      i = closeEnd === -1 ? html.length : closeEnd + 1;
+      continue;
+    }
+    const tag = html.slice(next, openEnd).replace(/\ssandbox\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    out += `${tag.replace(/^<iframe/i, '<iframe sandbox=""')}>`;
+    i = openEnd + 1;
+  }
+  return out;
+}
+
+/**
  * One reading at 1280 pixels with axe-core in the Fit check's own world (E6). Findings are serious and critical only, as the
  * Studio's own axe pass uses. Outside requests are stopped. The page's scripts do not run.
  */
 async function runAxe(browser: Browser, html: string, ms: number): Promise<string[]> {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: false, serviceWorkers: 'block', proxy: DEAD_PROXY });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: true, serviceWorkers: 'block', proxy: DEAD_PROXY });
   try {
     let served = false;
     await context.route('**/*', async (route) => {
       if (route.request().url() === OWN_SITE && !served) {
         served = true;
-        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: htmlForAxe(html) });
         return;
       }
       await route.abort();
@@ -739,7 +792,7 @@ async function runAxe(browser: Browser, html: string, ms: number): Promise<strin
     }
     await within(session.send('Runtime.evaluate', { expression: axeSource, contextId, returnByValue: true }), ms, 'axe-core did not load');
     const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', {
-      expression: `axe.run(document, { iframes: false, runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id + ' (' + String(v.nodes.length) + '): ' + String(v.nodes[0] && v.nodes[0].target)))`,
+      expression: `axe.run(document, { iframes: false, resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id + ' (' + String(v.nodes.length) + '): ' + String(v.nodes[0] && v.nodes[0].target)))`,
       contextId,
       awaitPromise: true,
       returnByValue: true,

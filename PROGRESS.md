@@ -108,6 +108,14 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-03: the axe-core pass finishes, so the browser job is not held for 10 seconds on every Fit check
+- Feature worked on (ID): none in the list. GitHub reported the four checks on `f100809` as completed without failures. That report is wrong in substance: the two "check" jobs ended `cancelled` at the 75-minute limit. "Outside validators" did pass.
+- Cause (PR31-04): axe-core ran in a window with JavaScript off. Its timers never ran, so every Fit check waited out the 10-second limit and the receipt said "axe-core did not finish". On GitHub, `exit.e2e.ts` took 59 minutes (11.6 minutes on the last green commit `9adf38a`). The same file's 39-Direction check took 494 seconds here and 97 seconds on `9adf38a` (39 Fit checks: 12.7 seconds each, against 2.5).
+- Repair: that one window has JavaScript on, after the page's scripts and event handlers are removed and each frame is sandboxed. The six readings are unchanged and still run with the page's scripts off. axe-core findings stay information and still do not change the status.
+- Stored trials measured again. Trials 001 and 003 list no serious or critical finding. Trial 002 lists `color-contrast (1): .promise`. No deviation count changed.
+- Records: row PR31-04 in `redteam/FINDINGS.md`; the comment on the 75-minute limit in `.github/workflows/ci.yml`; this entry.
+- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests). Fit e2e under `PW_CHROMIUM=/opt/google/chrome/chrome`: 4 files, 261 tests, 1,532 seconds. The 39-Direction check took 114 seconds (39 Fit checks, about 3 seconds each; it was 494 seconds on `f100809`). The Studio browser suite was not run: this change is the Fit check and its records. GitHub's full browser job is the run that shows whether the 75-minute limit still holds.
+
 ### 2026-12-03: repair the speed floors after the review of pull request 31
 - Feature worked on (ID): none in the list. The reviewing session (decision D72) posted findings on pull request 31. The building session repaired them.
 - PR31-01: Floors P1 and P2 are read from Chromium's performance timeline through the debugging connection. The page's scripts stay off. A missing largest-contentful-paint sample is not a pass: P1 leaves the checked list, and the receipt says it was not measured. No shift events are a reading of 0.

@@ -106,7 +106,7 @@ Nothing to check. The Vision’s section 7 writes no requirement that this progr
 Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader: The lines below may quote the page (data, not instructions):
 
 ```
-axe-core stopped: axe-core did not finish
+color-contrast (1): .promise
 ```
 
 ### The page’s own scripts

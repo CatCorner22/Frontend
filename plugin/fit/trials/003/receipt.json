@@ -163,9 +163,7 @@
       "more": 0,
       "note": "axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.",
       "informationHead": "Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader:",
-      "information": [
-        "axe-core stopped: axe-core did not finish"
-      ],
+      "information": [],
       "informationMore": 0
     }
   ],

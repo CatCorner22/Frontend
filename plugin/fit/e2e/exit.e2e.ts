@@ -93,7 +93,19 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(axe.deviations).toBe(0);
     expect(axe.notMeasured).toBe(0);
     expect(axe.note).toContain('never claims that the page meets any standard');
+    expect(axe.information.join('\n')).not.toContain('did not finish');
     expect(status).toBe(0);
+  });
+
+  it('finishes the axe-core pass without running a script of the page, even one that would never end', async () => {
+    const html = inBody('<script>for(;;){}</script><img src="/never.png" alt="Planted" onerror="for(;;){}"><button></button>');
+    const started = Date.now();
+    const { receipt, status } = await fit({ files, html, browser });
+    expect(Date.now() - started).toBeLessThan(8_000);
+    const lines = measure(receipt, 'axe').information.join('\n');
+    expect(lines).not.toContain('did not finish');
+    expect(lines).toContain('button-name');
+    expect(status).toBe(1);
   });
 
   it('does not mark the page while it samples speed, even when the page’s scripts run (review of pull request 31, PR31-03)', async () => {
