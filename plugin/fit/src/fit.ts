@@ -713,18 +713,18 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
  * JavaScript off. Leaving JavaScript off made every receipt say "axe-core did not finish" (finding PR31-04).
  * Finding PR31-05: a text filter that required a space before `on…=` left real handlers in the page (`<svg/onload=…>`,
  * `<img src="data:,"onerror=…>`), and those handlers ran.
- * What runs now. `htmlForAxe` drops `<script>` elements and writes `sandbox=""` onto each `<iframe` it can see in the
- * text. It does not see every frame, and it does not remove handlers. `DISARM_FOR_AXE` then walks the top document the
- * browser built. It removes `on…` attributes there. It removes an address attribute whose value starts with `javascript:`
- * after leading tab, line feed, form feed, carriage return, or space. An address attribute is one HTML or SVG uses as a
- * URL: href, src, srcset, imagesrcset, action, formaction, data, poster, cite, longdesc, background, codebase, classid,
- * archive, profile, ping, manifest, icon, and xlink:href. A label, an alt text, or an id that starts with the word
- * JavaScript stays, so the axe-core reading still sees it (review of pull request 35). It removes the content of a
- * refresh meta when that content matches `url=javascript:` with spaces allowed around the equals sign. It removes any
- * script element still in that document. It sets `sandbox=""` on each `iframe` and `frame` in that top document. It does
- * not walk inside a frame.
- * The empty sandbox is what the repair relies on for a handler inside a frame; the tests cover one such frame. JavaScript
- * is turned on after that walk.
+ * What runs now. `htmlForAxe` drops a `<script>` element it sees as its own tag. A `<script` inside an `<iframe` start tag,
+ * such as in `srcdoc`, stays in that attribute. The text pass writes `sandbox=""` on each `<iframe` it can see. It does
+ * not remove handlers. `DISARM_FOR_AXE` then walks what `querySelectorAll('*')` returns in the top document. That list
+ * does not include a shadow root or a document inside a frame. It removes `on…` attributes on that list. It removes an
+ * address attribute whose value starts with `javascript:` after leading tab, line feed, form feed, carriage return, or
+ * space. An address attribute is one HTML or SVG uses as a URL: href, src, srcset, imagesrcset, action, formaction,
+ * data, poster, cite, longdesc, background, codebase, classid, archive, profile, ping, manifest, icon, and xlink:href.
+ * A label, an alt text, or an id that starts with the word JavaScript stays (review of pull request 35). It removes the
+ * content of a refresh meta when that content matches `url=javascript:` with spaces allowed around the equals sign. It
+ * removes any script element still on that list. It sets `sandbox=""` on each `iframe` on that list. The HTML sandbox
+ * attribute applies to `iframe`, not to `frame`. The tests cover one iframe whose document calls the parent, one whose
+ * `srcdoc` holds a script, an open shadow root, and a closed shadow root. JavaScript is turned on after that walk.
  */
 const DISARM_FOR_AXE = `(() => {
   const javascriptAddress = (value) => String(value).replace(/^[\\t\\n\\f\\r ]+/, '').slice(0, 11).toLowerCase() === 'javascript:';
@@ -732,7 +732,7 @@ const DISARM_FOR_AXE = `(() => {
   const scripts = [];
   for (const el of document.querySelectorAll('*')) {
     if (el.localName === 'script') { scripts.push(el); continue; }
-    if (el.localName === 'iframe' || el.localName === 'frame') el.setAttribute('sandbox', '');
+    if (el.localName === 'iframe') el.setAttribute('sandbox', '');
     const refresh = el.localName === 'meta' && (el.getAttribute('http-equiv') || '').replace(/^[\\t\\n\\f\\r ]+/, '').slice(0, 7).toLowerCase() === 'refresh';
     for (const attr of [...el.attributes]) {
       const name = attr.name;
@@ -747,7 +747,7 @@ const DISARM_FOR_AXE = `(() => {
 function htmlForAxe(html: string): string {
   // One forward pass, the same shape as the script count. A search that looks for ">" or "</script" after every "<script"
   // takes minutes on a build that repeats the word without closing it (retest finding R-S10). Handlers are not stripped
-  // here. The later walk removes on… attributes from the top document the browser built. It does not walk inside a frame.
+  // here. The later walk is querySelectorAll on the top document. It does not enter a shadow root or a frame's document.
   const lower = html.toLowerCase();
   let out = '';
   let i = 0;
@@ -790,9 +790,10 @@ function htmlForAxe(html: string): string {
 
 /**
  * One reading at 1280 pixels with axe-core in the Fit check's own world (E6). Findings are serious and critical only, as the
- * Studio's own axe pass uses. Outside requests are stopped. In the top document, the page's own scripts and event handlers
- * do not run. A frame is given an empty sandbox; the tests cover one frame whose document calls the parent. JavaScript is
- * on in this window only so axe-core's timers can finish. The receipt says this reading is separate from the others.
+ * Studio's own axe pass uses. Outside requests are stopped. On the elements `querySelectorAll('*')` returns, the page's
+ * own scripts and event handlers do not run. That list does not include a shadow root or a document inside a frame. An
+ * iframe is given an empty sandbox. JavaScript is on in this window only so axe-core's timers can finish. The receipt
+ * says this reading is separate from the others.
  */
 async function runAxe(browser: Browser, html: string, ms: number): Promise<string[]> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: true, serviceWorkers: 'block', proxy: DEAD_PROXY });

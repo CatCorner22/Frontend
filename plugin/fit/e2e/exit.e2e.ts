@@ -110,9 +110,10 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
 
   it('does not let a hidden handler remove the page language before the axe-core reading (finding PR31-05)', async () => {
     // A failure is the handler having run: it removes lang, and axe-core then lists html-has-lang. button-name shows that
-    // axe-core finished and still saw the planted empty button. The frame case is stopped by sandboxing the frame, not by
-    // deleting the handler inside the frame's own document. The reference build's policy would block these handlers itself.
-    // The page under test has no such policy, so only this window stands between the handler and the reading.
+    // axe-core finished and still saw the planted empty button. The iframe case is stopped by sandboxing the iframe, not by
+    // deleting the handler inside the iframe's own document. A shadow root is not walked. The reference build's policy would
+    // block these handlers itself. The page under test has no such policy, so only this window stands between the handler and
+    // the reading.
     const open = once(reference, /<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
     const wipe = "document.documentElement.removeAttribute('lang')";
     const cases: [string, string][] = [
@@ -120,6 +121,9 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
       ['a closing quote before onerror', `<img alt="" src="data:,"onerror="${wipe}">`],
       ['a space before onload', `<svg onload="${wipe}"></svg>`],
       ['a frame whose document has a handler', `<iframe srcdoc="<svg onload=&quot;parent.${wipe}&quot;></svg>"></iframe>`],
+      ['a script inside an iframe', `<iframe srcdoc="<script>parent.${wipe}</script>"></iframe>`],
+      ['an open shadow root', `<div><template shadowrootmode="open"><svg onload="${wipe}"></svg></template></div>`],
+      ['a closed shadow root', `<div><template shadowrootmode="closed"><svg onload="${wipe}"></svg></template></div>`],
       ['a javascript: address that would load at once', `<meta http-equiv="refresh" content="0;url=javascript:${wipe}">`],
     ];
     for (const [name, fragment] of cases) {
