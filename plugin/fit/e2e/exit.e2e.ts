@@ -152,6 +152,22 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(markdown).toContain('The axe-core reading removes the page’s scripts');
   });
 
+  it('keeps a label that starts with the word JavaScript (review of pull request 35)', async () => {
+    // A failure is button-name or image-alt. The disarm treated the words as an address and removed the label or the alt.
+    // The reference button has its own words, so button-name here means the planted label was removed. html-has-lang means
+    // the javascript: address on the link ran.
+    const open = once(reference, /<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
+    const html = once(open, '</body>', '<button type="button" aria-labelledby="JavaScript:example"></button><span id="JavaScript:example">Run the example</span><img alt="JavaScript: a diagram" src="data:,"><a href="javascript:document.documentElement.removeAttribute(\'lang\')">The language link</a></body>');
+    const started = Date.now();
+    const { receipt } = await fit({ files, html, browser, loadTimeoutMs: 8_000 });
+    expect(Date.now() - started).toBeLessThan(8_000);
+    const lines = measure(receipt, 'axe').information.join('\n');
+    expect(lines).not.toContain('did not finish');
+    expect(lines).not.toContain('button-name');
+    expect(lines).not.toContain('image-alt');
+    expect(lines).not.toContain('html-has-lang');
+  });
+
   it('does not mark the page while it samples speed, even when the page’s scripts run (review of pull request 31, PR31-03)', async () => {
     const html = once(inHead('<style>html[data-fit-lcp-ms] .probe, html[data-fit-cls] .probe { color:#ff0000 }</style>'), '</body>', '<p class="probe">Probe one</p></body>');
     const { receipt } = await fit({ files, html, browser, runScripts: true });

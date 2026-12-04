@@ -715,15 +715,20 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
  * `<img src="data:,"onerror=…>`), and those handlers ran.
  * What runs now. `htmlForAxe` drops `<script>` elements and writes `sandbox=""` onto each `<iframe` it can see in the
  * text. It does not see every frame, and it does not remove handlers. `DISARM_FOR_AXE` then walks the top document the
- * browser built. It removes `on…` attributes there, removes an attribute whose value starts with `javascript:` after
- * leading tab, line feed, form feed, carriage return, or space, and removes the content of a refresh meta when that
- * content matches `url=javascript:` with spaces allowed around the equals sign. It removes any script element still in
- * that document. It sets `sandbox=""` on each `iframe` and `frame` in that top document. It does not walk inside a frame.
+ * browser built. It removes `on…` attributes there. It removes an address attribute whose value starts with `javascript:`
+ * after leading tab, line feed, form feed, carriage return, or space. An address attribute is one HTML or SVG uses as a
+ * URL: href, src, srcset, imagesrcset, action, formaction, data, poster, cite, longdesc, background, codebase, classid,
+ * archive, profile, ping, manifest, icon, and xlink:href. A label, an alt text, or an id that starts with the word
+ * JavaScript stays, so the axe-core reading still sees it (review of pull request 35). It removes the content of a
+ * refresh meta when that content matches `url=javascript:` with spaces allowed around the equals sign. It removes any
+ * script element still in that document. It sets `sandbox=""` on each `iframe` and `frame` in that top document. It does
+ * not walk inside a frame.
  * The empty sandbox is what the repair relies on for a handler inside a frame; the tests cover one such frame. JavaScript
  * is turned on after that walk.
  */
 const DISARM_FOR_AXE = `(() => {
   const javascriptAddress = (value) => String(value).replace(/^[\\t\\n\\f\\r ]+/, '').slice(0, 11).toLowerCase() === 'javascript:';
+  const addressName = (name) => /^(?:href|src|srcset|imagesrcset|action|formaction|data|poster|cite|longdesc|background|codebase|classid|archive|profile|ping|manifest|icon|xlink:href)$/i.test(name);
   const scripts = [];
   for (const el of document.querySelectorAll('*')) {
     if (el.localName === 'script') { scripts.push(el); continue; }
@@ -732,7 +737,7 @@ const DISARM_FOR_AXE = `(() => {
     for (const attr of [...el.attributes]) {
       const name = attr.name;
       if (name.length > 2 && name[0].toLowerCase() === 'o' && name[1].toLowerCase() === 'n' && /[a-z]/i.test(name[2])) el.removeAttribute(name);
-      else if (javascriptAddress(attr.value)) el.removeAttribute(name);
+      else if (addressName(name) && javascriptAddress(attr.value)) el.removeAttribute(name);
       else if (refresh && attr.name.toLowerCase() === 'content' && /url\\s*=\\s*javascript:/i.test(attr.value)) el.removeAttribute(name);
     }
   }
