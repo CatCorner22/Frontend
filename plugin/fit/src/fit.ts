@@ -714,8 +714,9 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
  * Finding PR31-05: a text filter that required a space before `on…=` left real handlers in the page (`<svg/onload=…>`,
  * `<img src="data:,"onerror=…>`), and those handlers ran.
  * What runs now. `htmlForAxe` drops a `<script>` element it sees as its own tag. A `<script` inside an `<iframe` start tag,
- * such as in `srcdoc`, stays in that attribute. The text pass writes `sandbox=""` on each `<iframe` it can see. It does
- * not remove handlers. `DISARM_FOR_AXE` then walks what `querySelectorAll('*')` returns in the top document. That list
+ * such as in `srcdoc`, stays in that attribute. The text pass writes `sandbox=""` on each `<iframe` it can see, and it
+ * removes an `on…` attribute it can see in the text, including after a slash or a closing quote. It does not remove that
+ * attribute from inside an `<iframe` start tag. `DISARM_FOR_AXE` then walks what `querySelectorAll('*')` returns in the top document. That list
  * does not include a shadow root or a document inside a frame. It removes `on…` attributes on that list. It removes an
  * address attribute whose value starts with `javascript:` after leading tab, line feed, form feed, carriage return, or
  * space. An address attribute is one HTML or SVG uses as a URL: href, src, srcset, imagesrcset, action, formaction,
@@ -725,6 +726,8 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
  * removes any script element still on that list. It sets `sandbox=""` on each `iframe` on that list. The HTML sandbox
  * attribute applies to `iframe`, not to `frame`. The tests cover one iframe whose document calls the parent, one whose
  * `srcdoc` holds a script, an open shadow root, and a closed shadow root. JavaScript is turned on after that walk.
+ * The page is also served with `AXE_POLICY`, which the browser enforces. The walk is what keeps a label that starts with
+ * the word JavaScript.
  */
 const DISARM_FOR_AXE = `(() => {
   const javascriptAddress = (value) => String(value).replace(/^[\\t\\n\\f\\r ]+/, '').slice(0, 11).toLowerCase() === 'javascript:';
@@ -744,10 +747,23 @@ const DISARM_FOR_AXE = `(() => {
   for (const el of scripts) el.remove();
 })()`;
 
+/** Removes an `on…` attribute the text shows after a space, a slash, or a quote. The later walk covers what this misses. */
+function withoutHandlers(chunk: string): string {
+  return chunk.replace(/(?<=[\s/"'])on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+}
+
+/**
+ * The rule the browser enforces on the page in the axe window (pull request 36): no script of the page, no plug-in, no
+ * frame navigation, no worker, no base address, and no form target. A policy the page writes can only add limits. axe-core
+ * runs in the program's own world, which this policy does not cover.
+ */
+const AXE_POLICY = "script-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'";
+
 function htmlForAxe(html: string): string {
   // One forward pass, the same shape as the script count. A search that looks for ">" or "</script" after every "<script"
-  // takes minutes on a build that repeats the word without closing it (retest finding R-S10). Handlers are not stripped
-  // here. The later walk is querySelectorAll on the top document. It does not enter a shadow root or a frame's document.
+  // takes minutes on a build that repeats the word without closing it (retest finding R-S10). `on…` attributes in the
+  // text are removed here. The later walk is querySelectorAll on the top document. It does not enter a shadow root or a
+  // frame's document.
   const lower = html.toLowerCase();
   let out = '';
   let i = 0;
@@ -756,10 +772,10 @@ function htmlForAxe(html: string): string {
     const frameAt = lower.indexOf('<iframe', i);
     const next = scriptAt === -1 ? frameAt : frameAt === -1 ? scriptAt : Math.min(scriptAt, frameAt);
     if (next === -1) {
-      out += html.slice(i);
+      out += withoutHandlers(html.slice(i));
       break;
     }
-    out += html.slice(i, next);
+    out += withoutHandlers(html.slice(i, next));
     const isScript = next === scriptAt;
     if (/[a-z0-9_]/.test(lower[next + 7] ?? '')) {
       out += html[next] ?? '';
@@ -792,9 +808,10 @@ function htmlForAxe(html: string): string {
  * One reading at 1280 pixels with axe-core in the Fit check's own world (E6). Findings are serious and critical only, as the
  * Studio's own axe pass uses. Outside requests are stopped. On the elements `querySelectorAll('*')` returns, the page's
  * own scripts and event handlers do not run. That list does not include a shadow root or a document inside a frame. An
- * iframe is given an empty sandbox. JavaScript is on in this window only so axe-core's timers can finish. The checker
- * runs in the top document. A frame's own world can be created later; running the checker there does not finish. The
- * receipt says this reading is separate from the others.
+ * iframe is given an empty sandbox. The response also carries `AXE_POLICY`. JavaScript is on in this window only so
+ * axe-core's timers can finish. The checker runs in the top document, the frame whose id was taken before the page
+ * loaded. A frame's own world can be created later; running the checker there does not finish. The receipt says this
+ * reading is separate from the others.
  */
 async function runAxe(browser: Browser, html: string, ms: number): Promise<string[]> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: true, serviceWorkers: 'block', proxy: DEAD_PROXY });
@@ -803,16 +820,19 @@ async function runAxe(browser: Browser, html: string, ms: number): Promise<strin
     await context.route('**/*', async (route) => {
       if (route.request().url() === OWN_SITE && !served) {
         served = true;
-        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: htmlForAxe(html) });
+        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'Content-Security-Policy': AXE_POLICY }, body: htmlForAxe(html) });
         return;
       }
       await route.abort();
     });
+    await context.routeWebSocket(() => true, (socket) => socket.close());
     await context.addInitScript(BEFORE_THE_PAGE);
     const page = await context.newPage();
     const session = await context.newCDPSession(page);
     await session.send('Runtime.enable');
     await session.send('Page.enable');
+    // Taken before the load. A frame the page creates must not replace it (finding PR31-06, and GitHub's check on 2eb164d).
+    const mainFrame = (await session.send('Page.getFrameTree')).frameTree.frame.id;
     // Off before the document is parsed, so a handler or a script cannot run during the load. The debugging connection can
     // still remove what the parser stored. JavaScript comes back only after that removal, which is what axe-core's timers need.
     await session.send('Emulation.setScriptExecutionDisabled', { value: true });
@@ -822,11 +842,9 @@ async function runAxe(browser: Browser, html: string, ms: number): Promise<strin
     if (disarmed.exceptionDetails) throw new Error('axe-core did not finish');
     await session.send('Runtime.evaluate', { expression: BEFORE_THE_PAGE, returnByValue: true });
     await session.send('Emulation.setScriptExecutionDisabled', { value: false });
-    // The root of the frame tree is the top document. A frame in the same process creates its own world after that, and the
-    // last world created would be the frame. axe-core in that world does not finish (GitHub's check on commit 2eb164d, the
-    // iframe case). Ask for the top document's world by its frame id, and keep that id where a later event cannot replace it.
-    const { frameTree } = await session.send('Page.getFrameTree');
-    const pinned = await session.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WORLD });
+    // The id taken before the load is the top document. A frame in the same process creates its own world after that.
+    // axe-core in that world does not finish. Keep this id where a later event cannot replace it.
+    const pinned = await session.send('Page.createIsolatedWorld', { frameId: mainFrame, worldName: WORLD });
     const axeContext = pinned.executionContextId;
     await within(session.send('Runtime.evaluate', { expression: axeSource, contextId: axeContext, returnByValue: true }), ms, 'axe-core did not load');
     const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', {
