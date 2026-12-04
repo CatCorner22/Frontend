@@ -705,18 +705,38 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
 }
 
 /**
- * The axe pass needs timers, so JavaScript stays on in that one window. The page's own scripts and event handlers are taken
- * out first, and each frame is sandboxed so a script inside it cannot run. With JavaScript off, axe-core's own timers never
- * run, and the pass waits until it is stopped (found on the check of commit f100809: every receipt said "axe-core did not
- * finish" after 10 seconds, and GitHub's browser job was cancelled at its 75-minute limit).
+ * axe-core needs timers, so this one window turns JavaScript on. It does that only after the page has been parsed with
+ * JavaScript off. Leaving JavaScript off made every receipt say "axe-core did not finish" (finding PR31-04).
+ * Finding PR31-05: a text filter that required a space before `on…=` left real handlers in the page (`<svg/onload=…>`,
+ * `<img src="data:,"onerror=…>`), and those handlers ran.
+ * What runs now. `htmlForAxe` drops `<script>` elements and writes `sandbox=""` onto each `<iframe` it can see in the
+ * text. It does not see every frame, and it does not remove handlers. `DISARM_FOR_AXE` then walks the top document the
+ * browser built. It removes `on…` attributes there, removes an attribute whose value starts with `javascript:` after
+ * leading space, removes a refresh whose address is `javascript:`, and removes any script element still in that
+ * document. It sets `sandbox=""` on each `iframe` and `frame` in that top document. It does not walk inside a frame.
+ * The sandbox is what keeps a handler inside the frame from running. JavaScript is turned on after that walk.
  */
-function withoutHandlers(chunk: string): string {
-  return chunk.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-}
+const DISARM_FOR_AXE = `(() => {
+  const javascriptAddress = (value) => String(value).replace(/^[\\t\\n\\f\\r ]+/, '').slice(0, 11).toLowerCase() === 'javascript:';
+  const scripts = [];
+  for (const el of document.querySelectorAll('*')) {
+    if (el.localName === 'script') { scripts.push(el); continue; }
+    if (el.localName === 'iframe' || el.localName === 'frame') el.setAttribute('sandbox', '');
+    const refresh = el.localName === 'meta' && (el.getAttribute('http-equiv') || '').replace(/^[\\t\\n\\f\\r ]+/, '').slice(0, 7).toLowerCase() === 'refresh';
+    for (const attr of [...el.attributes]) {
+      const name = attr.name;
+      if (name.length > 2 && name[0].toLowerCase() === 'o' && name[1].toLowerCase() === 'n' && /[a-z]/i.test(name[2])) el.removeAttribute(name);
+      else if (javascriptAddress(attr.value)) el.removeAttribute(name);
+      else if (refresh && attr.name.toLowerCase() === 'content' && /url\\s*=\\s*javascript:/i.test(attr.value)) el.removeAttribute(name);
+    }
+  }
+  for (const el of scripts) el.remove();
+})()`;
 
 function htmlForAxe(html: string): string {
   // One forward pass, the same shape as the script count. A search that looks for ">" or "</script" after every "<script"
-  // takes minutes on a build that repeats the word without closing it (retest finding R-S10).
+  // takes minutes on a build that repeats the word without closing it (retest finding R-S10). Handlers are not stripped
+  // here: the browser's parse is the list that is complete, and DISARM_FOR_AXE removes them from that parse.
   const lower = html.toLowerCase();
   let out = '';
   let i = 0;
@@ -725,10 +745,10 @@ function htmlForAxe(html: string): string {
     const frameAt = lower.indexOf('<iframe', i);
     const next = scriptAt === -1 ? frameAt : frameAt === -1 ? scriptAt : Math.min(scriptAt, frameAt);
     if (next === -1) {
-      out += withoutHandlers(html.slice(i));
+      out += html.slice(i);
       break;
     }
-    out += withoutHandlers(html.slice(i, next));
+    out += html.slice(i, next);
     const isScript = next === scriptAt;
     if (/[a-z0-9_]/.test(lower[next + 7] ?? '')) {
       out += html[next] ?? '';
@@ -759,7 +779,9 @@ function htmlForAxe(html: string): string {
 
 /**
  * One reading at 1280 pixels with axe-core in the Fit check's own world (E6). Findings are serious and critical only, as the
- * Studio's own axe pass uses. Outside requests are stopped. The page's scripts do not run.
+ * Studio's own axe pass uses. Outside requests are stopped. The page's own scripts and event handlers do not run.
+ * JavaScript is on in this window only so axe-core's timers can finish. The receipt sentence about scripts follows
+ * the `--run-scripts` switch; it is not a second measurement of this window.
  */
 async function runAxe(browser: Browser, html: string, ms: number): Promise<string[]> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: true, serviceWorkers: 'block', proxy: DEAD_PROXY });
@@ -783,8 +805,15 @@ async function runAxe(browser: Browser, html: string, ms: number): Promise<strin
     });
     await session.send('Runtime.enable');
     await session.send('Page.enable');
+    // Off before the document is parsed, so a handler or a script cannot run during the load. The debugging connection can
+    // still remove what the parser stored. JavaScript comes back only after that removal, which is what axe-core's timers need.
+    await session.send('Emulation.setScriptExecutionDisabled', { value: true });
     await session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH, worldName: WORLD });
     await within(page.goto(OWN_SITE, { waitUntil: 'load', timeout: ms }), ms + 1000, 'the page did not finish loading');
+    const disarmed = await within(session.send('Runtime.evaluate', { expression: DISARM_FOR_AXE, returnByValue: true }), ms, 'axe-core did not finish');
+    if (disarmed.exceptionDetails) throw new Error('axe-core did not finish');
+    await session.send('Runtime.evaluate', { expression: BEFORE_THE_PAGE, returnByValue: true });
+    await session.send('Emulation.setScriptExecutionDisabled', { value: false });
     if (contextId === undefined) {
       const { frameTree } = await session.send('Page.getFrameTree');
       const created = await session.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WORLD });
