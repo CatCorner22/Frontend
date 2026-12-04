@@ -792,8 +792,9 @@ function htmlForAxe(html: string): string {
  * One reading at 1280 pixels with axe-core in the Fit check's own world (E6). Findings are serious and critical only, as the
  * Studio's own axe pass uses. Outside requests are stopped. On the elements `querySelectorAll('*')` returns, the page's
  * own scripts and event handlers do not run. That list does not include a shadow root or a document inside a frame. An
- * iframe is given an empty sandbox. JavaScript is on in this window only so axe-core's timers can finish. The receipt
- * says this reading is separate from the others.
+ * iframe is given an empty sandbox. JavaScript is on in this window only so axe-core's timers can finish. The checker
+ * runs in the top document. A frame's own world can be created later; running the checker there does not finish. The
+ * receipt says this reading is separate from the others.
  */
 async function runAxe(browser: Browser, html: string, ms: number): Promise<string[]> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: true, serviceWorkers: 'block', proxy: DEAD_PROXY });
@@ -810,11 +811,6 @@ async function runAxe(browser: Browser, html: string, ms: number): Promise<strin
     await context.addInitScript(BEFORE_THE_PAGE);
     const page = await context.newPage();
     const session = await context.newCDPSession(page);
-    let contextId: number | undefined;
-    session.on('Runtime.executionContextCreated', ({ context: created }) => {
-      const aux = created.auxData as { frameId?: string } | undefined;
-      if (created.name === WORLD && aux?.frameId !== undefined) contextId = created.id;
-    });
     await session.send('Runtime.enable');
     await session.send('Page.enable');
     // Off before the document is parsed, so a handler or a script cannot run during the load. The debugging connection can
@@ -826,15 +822,16 @@ async function runAxe(browser: Browser, html: string, ms: number): Promise<strin
     if (disarmed.exceptionDetails) throw new Error('axe-core did not finish');
     await session.send('Runtime.evaluate', { expression: BEFORE_THE_PAGE, returnByValue: true });
     await session.send('Emulation.setScriptExecutionDisabled', { value: false });
-    if (contextId === undefined) {
-      const { frameTree } = await session.send('Page.getFrameTree');
-      const created = await session.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WORLD });
-      contextId = created.executionContextId;
-    }
-    await within(session.send('Runtime.evaluate', { expression: axeSource, contextId, returnByValue: true }), ms, 'axe-core did not load');
+    // The root of the frame tree is the top document. A frame in the same process creates its own world after that, and the
+    // last world created would be the frame. axe-core in that world does not finish (GitHub's check on commit 2eb164d, the
+    // iframe case). Ask for the top document's world by its frame id, and keep that id where a later event cannot replace it.
+    const { frameTree } = await session.send('Page.getFrameTree');
+    const pinned = await session.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WORLD });
+    const axeContext = pinned.executionContextId;
+    await within(session.send('Runtime.evaluate', { expression: axeSource, contextId: axeContext, returnByValue: true }), ms, 'axe-core did not load');
     const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', {
       expression: `axe.run(document, { iframes: false, resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id + ' (' + String(v.nodes.length) + '): ' + String(v.nodes[0] && v.nodes[0].target)))`,
-      contextId,
+      contextId: axeContext,
       awaitPromise: true,
       returnByValue: true,
     }), ms, 'axe-core did not finish');
