@@ -74,7 +74,7 @@ Not checked: none of the 48 Floor requirements that the Vision writes. The Visio
 
 ### The page’s own scripts
 
-0 scripts are written into the page and 0 scripts are fetched from outside. The program did not run the page’s scripts. A page that builds its text or its style with a script is therefore measured as the markup stands, before any script; the program reports the scripts and does not judge them.
+0 scripts are written into the page and 0 scripts are fetched from outside. The program did not run the page’s scripts. Every reading except the axe-core reading measures a page that builds its text or its style with a script as the markup stands, before any script. The axe-core reading removes the page’s scripts and event handlers in the top document. It does not enter a shadow root or a document inside a frame. It seals each iframe, a page embedded in this one, so the document inside it does not run, and only then turns JavaScript on so the checker can finish. It does not run the page’s scripts. The program reports the scripts and does not judge them.
 
 ## Judged by the model
 

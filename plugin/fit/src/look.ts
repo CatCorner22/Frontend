@@ -37,7 +37,7 @@ export interface LookInput {
   launch?: LaunchOptions;
   /** How long a window may take to load and answer, in milliseconds. */
   loadTimeoutMs?: number;
-  /** Run the page's own scripts, as a visitor's browser does. The default is true. */
+  /** Run the page's own scripts, as a visitor's browser does. Omitted means do not run them, which is also what the command-line program does unless the owner passes `--run-scripts`. */
   runScripts?: boolean;
   /**
    * The site's font files by file name (for example `fraunces-latin-wght-normal.woff2`). A built page is one file and ships no font,
