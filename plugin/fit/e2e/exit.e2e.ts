@@ -133,6 +133,7 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
       expect(lines, name).toContain('button-name');
       expect(receipt.scriptsRan, name).toBe(false);
       expect(markdown, name).toContain('The program did not run the page’s scripts.');
+      expect(markdown, name).toContain('The axe-core reading removes the page’s scripts');
     }
   });
 
@@ -148,6 +149,7 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(lines).toContain('button-name');
     expect(receipt.scriptsRan).toBe(false);
     expect(markdown).toContain('The program did not run the page’s scripts.');
+    expect(markdown).toContain('The axe-core reading removes the page’s scripts');
   });
 
   it('does not mark the page while it samples speed, even when the page’s scripts run (review of pull request 31, PR31-03)', async () => {

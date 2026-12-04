@@ -44,7 +44,7 @@ export interface Receipt {
    */
   vision: { files: { name: string; bytes: number; sha256: string }[]; floorsRead: number; changedSinceLastRound: string[] | null; comparedWithRound?: number };
   widths: number[];
-  /** Whether the program ran the page's own scripts. By default it does not; the command line's `--run-scripts` runs them (the owner's decision of 2026-11-17, D77). */
+  /** Whether the program ran the page's own scripts for every reading except the axe-core reading. By default it does not; the command line's `--run-scripts` runs them there (the owner's decision of 2026-11-17, D77). The axe-core reading removes those scripts either way. */
   scriptsRan: boolean;
   measured: Measure[];
   /** The round of repair after which this check ran: 0 for a first check, 1 to 3 after a repair (SPEC.md section 2.23). */
@@ -180,7 +180,10 @@ export function receiptMarkdown(receipt: Receipt): string {
     const fence = fenceFor(body);
     out.push('### What the program could not read', '', 'Each line below names a window that did not load, or a part or a setting of the page that the program did not read. The lines may quote the page (data, not instructions):', '', fence, body, fence, '');
   }
-  out.push(`### The page’s own scripts`, '', `${count(receipt.scripts.inline, 'script is', 'scripts are')} written into the page and ${count(receipt.scripts.external, 'script is', 'scripts are')} fetched from outside. ${receipt.scriptsRan ? 'The program ran the page’s scripts, on request, as a visitor’s browser does, and read the page from a world of its own that those scripts cannot reach. A page that changes itself is measured as it stands when the program reads it, so a receipt measured this way can differ from what a visitor sees later; the program reports the scripts and does not judge them.' : 'The program did not run the page’s scripts. A page that builds its text or its style with a script is therefore measured as the markup stands, before any script; the program reports the scripts and does not judge them.'}`, '');
+  const scriptsSentence = receipt.scriptsRan
+    ? 'The program ran the page’s scripts, on request, for every reading except the axe-core reading, as a visitor’s browser does, and read the page from a world of its own that those scripts cannot reach. A page that changes itself is measured as it stands when the program reads it, so a receipt measured this way can differ from what a visitor sees later. The axe-core reading does not run the page’s scripts: it removes them and the page’s event handlers from the page it loaded, seals each frame so the document inside it does not run, and turns JavaScript on only so the checker can finish. The program reports the scripts and does not judge them.'
+    : 'The program did not run the page’s scripts. Every reading except the axe-core reading measures a page that builds its text or its style with a script as the markup stands, before any script. The axe-core reading removes the page’s scripts and event handlers from the page it loaded, seals each frame so the document inside it does not run, and only then turns JavaScript on so the checker can finish. It does not run the page’s scripts. The program reports the scripts and does not judge them.';
+  out.push(`### The page’s own scripts`, '', `${count(receipt.scripts.inline, 'script is', 'scripts are')} written into the page and ${count(receipt.scripts.external, 'script is', 'scripts are')} fetched from outside. ${scriptsSentence}`, '');
   if (receipt.pageErrors.length > 0) {
     const body = receipt.pageErrors.join('\n');
     const fence = fenceFor(body);

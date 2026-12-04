@@ -28,7 +28,11 @@ export interface FitInput {
   launch?: LaunchOptions;
   /** How long a window may take to load and answer, in milliseconds. */
   loadTimeoutMs?: number;
-  /** Run the page's own scripts, as a visitor's browser does. The default is true. With false, the program reads the markup as it stands, before any script. */
+  /**
+   * Run the page's own scripts for every reading except the axe-core reading, as a visitor's browser does. Omitted means
+   * do not run them, which is also what the command-line program does unless the owner passes `--run-scripts`. The axe-core
+   * reading does not use this switch.
+   */
   runScripts?: boolean;
   /** The round of repair after which this check runs: 0 (the default) for a first check, 1 to 3 after a repair. Above 3 the program refuses. */
   repairRound?: number;
@@ -712,9 +716,11 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
  * What runs now. `htmlForAxe` drops `<script>` elements and writes `sandbox=""` onto each `<iframe` it can see in the
  * text. It does not see every frame, and it does not remove handlers. `DISARM_FOR_AXE` then walks the top document the
  * browser built. It removes `on…` attributes there, removes an attribute whose value starts with `javascript:` after
- * leading space, removes a refresh whose address is `javascript:`, and removes any script element still in that
- * document. It sets `sandbox=""` on each `iframe` and `frame` in that top document. It does not walk inside a frame.
- * The sandbox is what keeps a handler inside the frame from running. JavaScript is turned on after that walk.
+ * leading tab, line feed, form feed, carriage return, or space, and removes the content of a refresh meta when that
+ * content matches `url=javascript:` with spaces allowed around the equals sign. It removes any script element still in
+ * that document. It sets `sandbox=""` on each `iframe` and `frame` in that top document. It does not walk inside a frame.
+ * The empty sandbox is what the repair relies on for a handler inside a frame; the tests cover one such frame. JavaScript
+ * is turned on after that walk.
  */
 const DISARM_FOR_AXE = `(() => {
   const javascriptAddress = (value) => String(value).replace(/^[\\t\\n\\f\\r ]+/, '').slice(0, 11).toLowerCase() === 'javascript:';
@@ -736,7 +742,7 @@ const DISARM_FOR_AXE = `(() => {
 function htmlForAxe(html: string): string {
   // One forward pass, the same shape as the script count. A search that looks for ">" or "</script" after every "<script"
   // takes minutes on a build that repeats the word without closing it (retest finding R-S10). Handlers are not stripped
-  // here: the browser's parse is the list that is complete, and DISARM_FOR_AXE removes them from that parse.
+  // here. The later walk removes on… attributes from the top document the browser built. It does not walk inside a frame.
   const lower = html.toLowerCase();
   let out = '';
   let i = 0;
@@ -779,9 +785,9 @@ function htmlForAxe(html: string): string {
 
 /**
  * One reading at 1280 pixels with axe-core in the Fit check's own world (E6). Findings are serious and critical only, as the
- * Studio's own axe pass uses. Outside requests are stopped. The page's own scripts and event handlers do not run.
- * JavaScript is on in this window only so axe-core's timers can finish. The receipt sentence about scripts follows
- * the `--run-scripts` switch; it is not a second measurement of this window.
+ * Studio's own axe pass uses. Outside requests are stopped. In the top document, the page's own scripts and event handlers
+ * do not run. A frame is given an empty sandbox; the tests cover one frame whose document calls the parent. JavaScript is
+ * on in this window only so axe-core's timers can finish. The receipt says this reading is separate from the others.
  */
 async function runAxe(browser: Browser, html: string, ms: number): Promise<string[]> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: true, serviceWorkers: 'block', proxy: DEAD_PROXY });
