@@ -706,13 +706,23 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
 
 /**
  * The axe pass needs timers, so JavaScript stays on in that one window. The page's own scripts and event handlers are taken
- * out first, and each frame is sandboxed so a script inside it cannot run. With JavaScript off, axe-core's own timers never
+ * out first, and each frame is sandboxed so a script inside it cannot run; the browser then enforces AXE_POLICY (below), which
+ * stops whatever the text filter misses. With JavaScript off, axe-core's own timers never
  * run, and the pass waits until it is stopped (found on the check of commit f100809: every receipt said "axe-core did not
  * finish" after 10 seconds, and GitHub's browser job was cancelled at its 75-minute limit).
  */
 function withoutHandlers(chunk: string): string {
-  return chunk.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  return chunk.replace(/(?<=[\s/"'])on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 }
+
+/**
+ * The rule that the browser itself enforces on the page in the axe window: no script of the page runs, whether a script block, an
+ * event handler, or a "javascript:" address, however it is written, and no plug-in, frame, or worker loads. The text filter above
+ * misses handlers that HTML accepts after a slash or a closing quote (review of pull request 31, PR31-05); this rule does not depend
+ * on how the page is written. A policy that the page writes itself can only add limits to it, never remove them. axe-core runs in
+ * the program's own world, which the debugging connection creates, and the page's policy does not apply there.
+ */
+const AXE_POLICY = "script-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'";
 
 function htmlForAxe(html: string): string {
   // One forward pass, the same shape as the script count. A search that looks for ">" or "</script" after every "<script"
@@ -768,28 +778,28 @@ async function runAxe(browser: Browser, html: string, ms: number): Promise<strin
     await context.route('**/*', async (route) => {
       if (route.request().url() === OWN_SITE && !served) {
         served = true;
-        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: htmlForAxe(html) });
+        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'Content-Security-Policy': AXE_POLICY }, body: htmlForAxe(html) });
         return;
       }
       await route.abort();
     });
+    await context.routeWebSocket(() => true, (socket) => socket.close());
     await context.addInitScript(BEFORE_THE_PAGE);
     const page = await context.newPage();
     const session = await context.newCDPSession(page);
+    // Only the world of the page itself counts. The program's world exists in every frame too; axe-core in a frame's world read
+    // the frame's empty or error page, so it reported nothing, or never finished in a sandboxed frame (PR31-06).
     let contextId: number | undefined;
+    await session.send('Page.enable');
+    const mainFrame = (await session.send('Page.getFrameTree')).frameTree.frame.id;
     session.on('Runtime.executionContextCreated', ({ context: created }) => {
       const aux = created.auxData as { frameId?: string } | undefined;
-      if (created.name === WORLD && aux?.frameId !== undefined) contextId = created.id;
+      if (created.name === WORLD && aux?.frameId === mainFrame) contextId = created.id;
     });
     await session.send('Runtime.enable');
-    await session.send('Page.enable');
     await session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH, worldName: WORLD });
     await within(page.goto(OWN_SITE, { waitUntil: 'load', timeout: ms }), ms + 1000, 'the page did not finish loading');
-    if (contextId === undefined) {
-      const { frameTree } = await session.send('Page.getFrameTree');
-      const created = await session.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WORLD });
-      contextId = created.executionContextId;
-    }
+    contextId ??= (await session.send('Page.createIsolatedWorld', { frameId: mainFrame, worldName: WORLD })).executionContextId;
     await within(session.send('Runtime.evaluate', { expression: axeSource, contextId, returnByValue: true }), ms, 'axe-core did not load');
     const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', {
       expression: `axe.run(document, { iframes: false, resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id + ' (' + String(v.nodes.length) + '): ' + String(v.nodes[0] && v.nodes[0].target)))`,
