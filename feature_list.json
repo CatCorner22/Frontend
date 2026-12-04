@@ -446,7 +446,7 @@
       "passes": true
     },
     {
-      "id": "F035",
+      "id": "F039",
       "description": "The Fit check reads every page at a third window width, 768 pixels; and a stored flawed build, made from a clean build and a list of planted defects, is the exit test of milestone M7: every planted defect is found, and no line of the receipt is a false blocker.",
       "spec_section": "SPEC.md section 2.23",
       "steps": [

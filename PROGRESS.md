@@ -108,6 +108,17 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-04: no script of the page runs in the axe-core window, and axe-core reads the page, not a frame of it
+- Feature worked on (ID): none in the list. Pull request 31 merged (`761e2b7`) with finding PR31-05 open. The owner chose that the audit session repair it as the building session (decision D91).
+- PR31-05: event handlers written after a slash or a closing quote (`<svg/onload=…>`, `<img src="data:,"onerror=…>`) passed the text filter and ran in the axe window. Repair: that window serves the page with a Content-Security-Policy that the browser enforces (`script-src 'none'`; no plug-in, frame, worker, base address, or form target), and closes WebSockets as the readings do. The text filter also removes a handler after a slash or a quote. The six readings are unchanged.
+- PR31-06 (found while repairing): axe-core ran in the program's world of the page's last frame. A page with `<iframe src=…>` got an empty axe list; a page with an empty `<iframe>` got "axe-core did not finish". Repair: only the main frame's world counts.
+- PR31-07 (found while repairing): the reference build carries its own policy, which stops every script, so the test "finishes the axe-core pass without running a script of the page" could not see a script run. Both script tests now plant on the reference build without its policy.
+- Evidence that the tests catch the defects: on `761e2b7`, the PR31-05 and PR31-06 tests fail. With the frame repair alone (no policy, old filter), the PR31-05 test fails with `button-name (4)`. With the policy alone (old filter), it passes. With the full repair, all three axe tests pass.
+- `feature_list.json`: the second F035 (768-pixel width and the stored exit build) is now F039 (decision D90, the owner's approval). Nothing else in the file changed.
+- Records: rows PR31-05, PR31-06, PR31-07 in `redteam/FINDINGS.md`; decisions D90 and D91; `docs/owner-instructions.md`; this entry.
+- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests); `node scripts/audit-deps.mjs`; `npm run e2e` under `PW_CHROMIUM=/opt/pw-browsers/chromium`: 7 files, 592 tests, 3,748 seconds.
+- Not done: the `reviewer` helper and the three red-team reviewers (decision D55: the builder asks the owner first).
+
 ### 2026-12-03: the axe-core pass finishes, so the browser job is not held for 10 seconds on every Fit check
 - Feature worked on (ID): none in the list. GitHub reported the four checks on `f100809` as completed without failures. That report is wrong in substance: the two "check" jobs ended `cancelled` at the 75-minute limit. "Outside validators" did pass.
 - Cause (PR31-04): axe-core ran in a window with JavaScript off. Its timers never ran, so every Fit check waited out the 10-second limit and the receipt said "axe-core did not finish". On GitHub, `exit.e2e.ts` took 59 minutes (11.6 minutes on the last green commit `9adf38a`). The same file's 39-Direction check took 494 seconds here and 97 seconds on `9adf38a` (39 Fit checks: 12.7 seconds each, against 2.5).

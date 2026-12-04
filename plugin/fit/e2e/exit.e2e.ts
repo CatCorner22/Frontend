@@ -39,6 +39,12 @@ const once = (text: string, from: string | RegExp, to: string): string => {
 };
 const inHead = (extra: string): string => once(reference, '</head>', `${extra}</head>`);
 const inBody = (extra: string): string => once(reference, '</body>', `${extra}</body>`);
+/**
+ * The reference build without its own Content-Security-Policy, with `extra` in its body. The policy of the reference build already
+ * stops every script, so a test of the program's own protection against scripts must plant its defect on a page without it; a
+ * built page seldom carries such a policy (found while repairing PR31-05).
+ */
+const unguarded = (extra: string): string => once(inBody(extra), /<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
 
 describe('M7 exit test: the reference build shows no deviation (no false blocker)', () => {
   it('shows no deviation in any measure, with every Floor written, and status 0', async () => {
@@ -98,7 +104,7 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
   });
 
   it('finishes the axe-core pass without running a script of the page, even one that would never end', async () => {
-    const html = inBody('<script>for(;;){}</script><img src="/never.png" alt="Planted" onerror="for(;;){}"><button></button>');
+    const html = unguarded('<script>for(;;){}</script><img src="/never.png" alt="Planted" onerror="for(;;){}"><button></button>');
     const started = Date.now();
     const { receipt, status } = await fit({ files, html, browser });
     expect(Date.now() - started).toBeLessThan(8_000);
@@ -106,6 +112,37 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(lines).not.toContain('did not finish');
     expect(lines).toContain('button-name');
     expect(status).toBe(1);
+  });
+
+  it('runs no event handler of the page in the axe-core pass, however the handler is written (review of pull request 31, PR31-05)', async () => {
+    // Each handler, if it ran, would add a button without a name, and axe-core would then report "button-name". HTML accepts a
+    // slash, a closing quote, or nothing at all between attributes, so a filter that looks for a space before "on" misses these.
+    const add = 'document.body.append(document.createElement(`button`))';
+    const forms = [
+      `<svg/onload="${add}"></svg>`,
+      `<img alt="" src="data:,"onerror="${add}">`,
+      `<details/open/ontoggle="${add}"><summary>Planted</summary></details>`,
+      `<iframe/onload="${add}" title="Planted"></iframe>`,
+      `<object data="javascript:parent.${add}"></object>`,
+    ];
+    // The control: an input without a label proves that axe-core ran and read the page.
+    const html = unguarded(`${forms.join('')}<input type="text">`);
+    const { receipt } = await fit({ files, html, browser });
+    const lines = measure(receipt, 'axe').information.join('\n');
+    expect(lines).toContain('label');
+    expect(lines).not.toContain('button-name');
+    expect(lines).not.toContain('did not finish');
+  });
+
+  it('runs axe-core on the page itself, not inside a frame of the page (PR31-06)', async () => {
+    // The program's own world exists in every frame. If axe-core ran in a frame's world, it read the frame's empty or error page:
+    // it reported nothing at all for a frame with an address, and it never finished in a sandboxed empty frame.
+    for (const frame of ['<iframe title="Map" src="https://maps.example.com/embed"></iframe>', '<iframe title="Planted"></iframe>']) {
+      const { receipt } = await fit({ files, html: inBody(`${frame}<input type="text">`), browser });
+      const lines = measure(receipt, 'axe').information.join('\n');
+      expect(lines, frame).toContain('label');
+      expect(lines, frame).not.toContain('did not finish');
+    }
   });
 
   it('does not mark the page while it samples speed, even when the page’s scripts run (review of pull request 31, PR31-03)', async () => {
