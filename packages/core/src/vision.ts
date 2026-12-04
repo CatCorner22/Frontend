@@ -374,6 +374,8 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   }
   if (project.params.numerals !== 'mono') out.push(`- \`--font-mono\` in \`tokens.css\` names ${FONTS['jetbrains-mono'].label} for text in a typewriter face. This design sets no such text. If you set some, ship that typeface the same way (\`@fontsource-variable/jetbrains-mono\`, licence ${FONTS['jetbrains-mono'].license}).`);
   out.push('');
+  // Named values that tokens.css holds for builders and for theme.css, which the sample website never reads (T6-12 / E5).
+  out.push('Some names in `tokens.css` are for the built site or for `theme.css`, not for the sample website: `--card-surface`, `--btn-fill`, `--btn-label`, `--marker-ink`, `--on-accent`, `--accent-soft`, `--action`, `--on-action`, `--space-20`, `--space-24`, `--space-32`, `--text-4xl`, `--ease-in-out`, and `--font-mono`. Use them when you build; the sample page does not draw with them.', '');
 
   out.push('## 6. What was checked, and what a person must still check', '');
   if (project.a11y === 'off') out.push('Contrast checks are off for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.');

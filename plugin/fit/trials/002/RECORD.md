@@ -20,6 +20,7 @@ Deviations that the program counted on each page. Trial 001's helper had the sev
 | Content | 0 | 0 |
 | Width | 0 | 0 |
 | Floors | 0 | 0 |
+| axe-core | 0 | 0 |
 
 - **Colors: 20 deviations on the plain-words page (12 when this line was first written; the program has since learned to read more paints, and the table above holds today's count).** The helper chose its own dark green (`#1f4d3a`), its own tints and grays, and its own page color; none is a value of the Prescription. The Prescription's green is another green.
 - **Typefaces: 2 deviations, which are a difference of name.** The helper wrote "Fraunces" and "Public Sans", as the owner's words name them. The Prescription's names are "Fraunces Variable" and "Public Sans Variable". The program compares names; it does not compare what the browser draws. Neither font was loaded on the page, so a viewer sees fallback fonts unless the fonts are installed.
@@ -86,3 +87,8 @@ The receipt was measured again by the program. One count changed: the Corner rad
 ## The typeface for numerals and one sentence changed (2026-11-22, decision D83)
 
 The stored files in `files/` were written again, because a test keeps them equal to what the core writes today. Two things changed in them, and nothing else: (1) the design value `--font-numeric` is the body typeface, a real list of typefaces, where it was the keyword `inherit` (the owner's decision D83); with it the fingerprint of the design values changed from `7776d35d` to `0fabf790` in all seven files; (2) `VISION.md` says "each carries the fingerprint stated above" where it said "below". The helper's page (`index.html`) is as the helper built it. The receipt was measured again: its fingerprint and the SHA-256 of the Vision files are new, and no count changed.
+
+## axe-core in the receipt (2026-12-02, decision D88 / E6)
+
+The receipt was measured again. A new measure, "axe-core", lists serious and critical findings as information and never changes the status. Both pages show 0 deviations in that measure (findings stay under "What the program could not read" / information). The table above gained the axe-core row; no other count changed.
+

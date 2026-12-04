@@ -40,10 +40,24 @@ export interface FloorFacts {
   highPriorityImages: number;
   fontFaces: { family: string; src: string; display: string }[];
   blockingHeadScripts: number;
+  /** Images in the first screen (or the LCP image) that use loading="lazy" (Floor P5). */
+  lazyFirstScreen: string[];
+  /** When the LCP element is an image without a src in the markup (Floor P6); null when none. */
+  lcpImageBad: string | null;
+  /** Animation or transition rules that touch layout properties (Floor P13). */
+  layoutAnimations: string[];
+  /** Lab largest-contentful-paint startTime in ms on this load, or null when none was recorded (Floor P1). */
+  lcpMs: number | null;
+  /** Lab layout-shift session-window sum on this load, or null when none was recorded (Floor P2). */
+  cls: number | null;
 }
 
-/** Runs inside the page, in the program's own world. It stands alone: it uses nothing from this file. */
-export function collectFloorFacts(): FloorFacts {
+/**
+ * Runs inside the page, in the program's own world. It stands alone: it uses nothing from this file.
+ * Speed samples are passed in by the Fit check. They come from the browser's debugging connection, not from attributes on the
+ * page, so a style rule cannot tell that the page is being measured (review of pull request 31, PR31-03).
+ */
+export function collectFloorFacts(sample?: { lcpMs?: unknown; cls?: unknown; lcpTag?: unknown; lcpSrc?: unknown }): FloorFacts {
   const MAX = 200;
   // A list that is read whole and holds more than MAX entries is named, so that the receipt counts it as not measured: an entry
   // after the cut could change the finding (200 harmless robots tags before one that hides the page; retest finding R-T02).
@@ -126,6 +140,36 @@ export function collectFloorFacts(): FloorFacts {
   };
 
   const fontFaces: FloorFacts['fontFaces'] = [];
+  const layoutAnimations: string[] = [];
+  // Paint and transform do not change layout. Color and shadow are the ones the craft rule names. Floor P13's source forbids
+  // properties that make the browser lay the page out again, so every other name counts, including max-height, font-size,
+  // flex-basis, and line-height (review of pull request 31, PR31-02). A tap or a key press is not judged.
+  const PAINT = new Set(['transform', '-webkit-transform', 'opacity', 'translate', 'scale', 'rotate', 'color', 'background', 'background-color', 'background-image', 'background-position', 'background-size', 'border-color', 'outline', 'outline-color', 'outline-offset', 'outline-style', 'text-decoration', 'text-decoration-color', 'text-decoration-thickness', 'text-underline-offset', 'caret-color', 'column-rule-color', 'box-shadow', 'text-shadow', 'filter', '-webkit-filter', 'backdrop-filter', 'fill', 'stroke', 'stop-color', 'visibility', 'z-index', '-webkit-text-fill-color']);
+  const timeOrEase = (token: string): boolean => /^-?(?:\d+\.?\d*|\.\d+)m?s$/i.test(token) || /^(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)$/i.test(token) || /^(steps|cubic-bezier)\(/i.test(token) || /^var\(/i.test(token);
+  const namesFrom = (value: string): string[] => {
+    const parts: string[] = [];
+    let depth = 0;
+    let start = 0;
+    for (let i = 0; i <= value.length; i++) {
+      const ch = value[i] ?? '';
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      else if ((ch === ',' && depth === 0) || i === value.length) {
+        parts.push(value.slice(start, i));
+        start = i + 1;
+      }
+    }
+    const names: string[] = [];
+    for (const part of parts) {
+      const token = part.trim().split(/\s+/).find((one) => one !== '' && !timeOrEase(one)) ?? '';
+      const name = token.replace(/!important$/i, '').toLowerCase();
+      if (name !== '' && name !== 'none') names.push(name);
+    }
+    return names;
+  };
+  const noteMotion = (where: string, value: string): void => {
+    for (const name of namesFrom(value)) if (!PAINT.has(name)) layoutAnimations.push(`${where} ${name}`);
+  };
   const sheets: CSSStyleSheet[] = [...document.styleSheets];
   for (let at = 0; at < sheets.length && at < 200; at++) {
     let rules: CSSRuleList;
@@ -139,6 +183,26 @@ export function collectFloorFacts(): FloorFacts {
         if (rule.type === 5) {
           const style = (rule as CSSFontFaceRule).style;
           fontFaces.push({ family: style.getPropertyValue('font-family').trim().replace(/^["']|["']$/g, ''), src: style.getPropertyValue('src'), display: style.getPropertyValue('font-display').trim() });
+        } else if (rule.type === 7) {
+          const keyframes = rule as CSSKeyframesRule;
+          try {
+            for (const frame of keyframes.cssRules) {
+              const style = (frame as CSSKeyframeRule).style;
+              for (let i = 0; i < style.length; i++) {
+                const prop = style.item(i).toLowerCase();
+                if (prop !== '' && !PAINT.has(prop)) layoutAnimations.push(`@keyframes ${keyframes.name} ${prop}`);
+              }
+            }
+          } catch {
+            // Unreadable keyframes hold nothing the page can use either.
+          }
+        } else if (rule.type === 1) {
+          const style = (rule as CSSStyleRule).style;
+          // A value that holds var() often leaves the longhand empty and keeps the shorthand. Read whichever the browser filled in.
+          const declared = style.getPropertyValue('transition-property');
+          const shorthand = style.getPropertyValue('transition');
+          const value = declared !== '' ? declared : shorthand;
+          if (value !== '') noteMotion(`${(rule as CSSStyleRule).selectorText} transition`, value);
         } else if (rule.type === 3 && (rule as CSSImportRule).styleSheet) sheets.push((rule as CSSImportRule).styleSheet!);
         else if ('cssRules' in rule) {
           try {
@@ -150,6 +214,54 @@ export function collectFloorFacts(): FloorFacts {
       }
     };
     walk(rules);
+  }
+  for (const el of all('[style]')) {
+    const style = (el as HTMLElement).style;
+    const declared = style.getPropertyValue('transition-property');
+    const shorthand = style.getPropertyValue('transition');
+    const value = declared !== '' ? declared : shorthand;
+    if (value !== '') noteMotion(`${label(el)} inline transition`, value);
+  }
+
+  // The Fit check passes these in. Nothing is read from attributes on the root: those would let the page's style see the check.
+  const given = sample ?? {};
+  const lcpMs = typeof given.lcpMs === 'number' && Number.isFinite(given.lcpMs) ? given.lcpMs : null;
+  const cls = typeof given.cls === 'number' && Number.isFinite(given.cls) ? given.cls : null;
+  const lcpTag = typeof given.lcpTag === 'string' ? given.lcpTag : null;
+  const lcpSrc = typeof given.lcpSrc === 'string' ? given.lcpSrc : null;
+  const drawnInViewport = (img: Element): boolean => {
+    const box = img.getBoundingClientRect();
+    if (box.width < 1 || box.height < 1) return false;
+    const style = getComputedStyle(img);
+    if (style.display === 'none' || style.visibility === 'hidden' || Number.parseFloat(style.opacity) === 0) return false;
+    return box.top < window.innerHeight && box.bottom > 0;
+  };
+  const lazyFirstScreen: string[] = [];
+  for (const img of all('img')) {
+    if (attr(img, 'loading').toLowerCase() !== 'lazy') continue;
+    const isLcp = lcpTag === 'IMG' && lcpSrc !== null && (attr(img, 'src') === lcpSrc || (img as HTMLImageElement).currentSrc === lcpSrc);
+    // A lazy image that is not drawn (display:none, zero box) is not in the first screen (Codex review of pull request 31).
+    if (drawnInViewport(img) || isLcp) lazyFirstScreen.push(label(img));
+  }
+  // Floor P6: an LCP image must be discoverable from the markup (src, srcset, or a picture source). A data-src-only image, or an
+  // image with no address in the markup, fails when it is the LCP element or a large drawn image in the first screen.
+  let lcpImageBad: string | null = null;
+  const discoverableImage = (img: Element): boolean => {
+    if ((img.getAttribute('src') ?? '').trim() !== '') return true;
+    if ((img.getAttribute('srcset') ?? '').trim() !== '') return true;
+    const picture = img.closest('picture');
+    if (picture === null) return false;
+    return [...picture.querySelectorAll('source')].some((source) => (source.getAttribute('srcset') ?? '').trim() !== '' || (source.getAttribute('src') ?? '').trim() !== '');
+  };
+  const badLcpCandidate = (img: Element): boolean => !discoverableImage(img);
+  if (lcpTag === 'IMG') {
+    const match = all('img').find((img) => (img as HTMLImageElement).currentSrc === (lcpSrc ?? '') || (img.getAttribute('src') ?? '') === (lcpSrc ?? ''));
+    if (match && badLcpCandidate(match)) lcpImageBad = label(match);
+    else if ((lcpSrc ?? '') === '') lcpImageBad = 'LCP image';
+  }
+  if (lcpImageBad === null) {
+    const firstScreenBad = all('img').find((img) => badLcpCandidate(img) && drawnInViewport(img) && img.getBoundingClientRect().height >= 200);
+    if (firstScreenBad) lcpImageBad = label(firstScreenBad);
   }
 
   return {
@@ -184,6 +296,11 @@ export function collectFloorFacts(): FloorFacts {
     highPriorityImages: all('img').filter((i) => attr(i, 'fetchpriority').toLowerCase() === 'high').length,
     fontFaces: capped('fontFaces', fontFaces),
     blockingHeadScripts: all('head script[src]').filter((s) => !s.hasAttribute('defer') && !s.hasAttribute('async') && attr(s, 'type').toLowerCase() !== 'module').length,
+    lazyFirstScreen: lazyFirstScreen.slice(0, MAX),
+    lcpImageBad,
+    layoutAnimations: capped('layoutAnimations', layoutAnimations),
+    lcpMs,
+    cls,
   };
 }
 
@@ -235,12 +352,27 @@ export const CHECKED_PART: Readonly<Record<string, string>> = {
   Q11: 'no link is empty or reads "click here", "read more", "learn more", or "here"',
   Q12: 'every image has an alt attribute',
   Q13: 'the html element has a lang value of a valid form',
+  P1: 'lab largest-contentful-paint startTime on one load with outside requests stopped (not the 75th percentile)',
+  P2: 'lab layout-shift session window on one load with outside requests stopped (not the 75th percentile)',
   P4: 'every image, video, and iframe states its size',
+  P5: 'no image in the first screen (and no LCP image) uses loading="lazy"',
+  P6: 'when the LCP element is an image, it has a src, srcset, or picture source in the markup (request order not checked: outside requests are stopped)',
   P7: 'at most two images carry fetchpriority="high"',
   P8: 'every @font-face sets font-display to a value other than auto or block',
   P9: 'every file that an @font-face rule names is a WOFF2 file',
   P12: 'no script file named in the head lacks defer, async, or type=module',
+  P13: 'a transition or keyframe property that changes layout (max-height, font-size, flex-basis, line-height); color, shadow, transform, and opacity are not in this part; a tap or a key is not judged',
 };
+
+/**
+ * Which written requirements this load can claim to have checked. P1 and P2 count only when the browser recorded a sample.
+ * A missing sample is not a pass: those requirements leave the checked list (review of pull request 31, PR31-01).
+ */
+export function floorsThisLoad(written: readonly string[], sawLcp: boolean, sawCls: boolean): { checked: string[]; missed: string[] } {
+  const checked = written.filter((id) => CHECKED_PART[id] !== undefined && (id !== 'P1' || sawLcp) && (id !== 'P2' || sawCls));
+  const missed = written.filter((id) => !checked.includes(id));
+  return { checked, missed };
+}
 
 const LANG = /^[a-zA-Z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const REFERRER_OK = new Set(['no-referrer', 'same-origin', 'strict-origin', 'strict-origin-when-cross-origin']);
@@ -319,10 +451,16 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   listed(['Q11'], facts.genericLinks, 'link has generic words', 'links have generic words');
   listed(['Q11'], facts.controlsWithoutName.filter((c) => c.startsWith('a')), 'link is empty', 'links are empty');
   listed(['P4'], facts.unsized, 'image, video, or iframe does not state its size', 'images, videos, or iframes do not state their size');
+  listed(['P5'], facts.lazyFirstScreen, 'image in the first screen (or the LCP image) uses loading="lazy"', 'images in the first screen (or the LCP image) use loading="lazy"');
+  if (facts.lcpImageBad !== null) say(['P6'], `an image in the first screen (or the LCP image) has no address in the markup (${facts.lcpImageBad})`);
   if (facts.highPriorityImages > 2) say(['P7'], `${String(facts.highPriorityImages)} images carry fetchpriority="high"`);
   listed(['P8'], facts.fontFaces.filter((f) => f.display === '' || f.display === 'auto' || f.display === 'block').map((f) => `"${f.family}"`), '@font-face rule leaves font-display at auto or block', '@font-face rules leave font-display at auto or block');
   listed(['P9'], facts.fontFaces.filter((f) => [...f.src.matchAll(/url\(\s*["']?([^"')]+)/gi)].some((m) => !/^data:/i.test(m[1] ?? '') && !/\.woff2$/i.test((m[1] ?? '').split(/[?#]/)[0] ?? ''))).map((f) => `"${f.family}"`), '@font-face rule names a file that is not WOFF2', '@font-face rules name a file that is not WOFF2');
   if (facts.blockingHeadScripts > 0) say(['P12'], `${some(facts.blockingHeadScripts, 'script in the head blocks', 'scripts in the head block')} rendering`);
+  listed(['P13'], facts.layoutAnimations, 'animation or transition touches a layout property', 'animations or transitions touch a layout property');
+  // A missing sample is not a deviation line. The receipt leaves P1 or P2 off the checked list instead of calling a missing sample a pass (PR31-01).
+  if (facts.lcpMs !== null && facts.lcpMs > 2500) say(['P1'], `largest-contentful-paint was ${String(Math.round(facts.lcpMs))} ms on this load (the aim is 2500 ms or less; one load is not the 75th percentile)`);
+  if (facts.cls !== null && facts.cls > 0.1) say(['P2'], `layout-shift session window was ${facts.cls.toFixed(3)} on this load (the aim is 0.1 or less; one load is not the 75th percentile)`);
   return out;
 }
 
@@ -346,5 +484,10 @@ export function checkedFacts(raw: unknown): FloorFacts {
     fieldsWithoutMaxlength: strs(r['fieldsWithoutMaxlength']), anchorsWithoutHref: strs(r['anchorsWithoutHref']), unsized: strs(r['unsized']), highPriorityImages: num(r['highPriorityImages']),
     fontFaces: Array.isArray(r['fontFaces']) ? r['fontFaces'].slice(0, 200).filter(isObject).map((f) => ({ family: str(f['family']), src: str(f['src']), display: str(f['display']) })) : [],
     blockingHeadScripts: num(r['blockingHeadScripts']),
+    lazyFirstScreen: strs(r['lazyFirstScreen']),
+    lcpImageBad: typeof r['lcpImageBad'] === 'string' ? str(r['lcpImageBad']) : null,
+    layoutAnimations: strs(r['layoutAnimations']),
+    lcpMs: typeof r['lcpMs'] === 'number' && Number.isFinite(r['lcpMs']) ? r['lcpMs'] : null,
+    cls: typeof r['cls'] === 'number' && Number.isFinite(r['cls']) ? r['cls'] : null,
   };
 }

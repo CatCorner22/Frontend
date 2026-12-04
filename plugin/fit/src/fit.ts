@@ -3,12 +3,17 @@
 // The page is untrusted. The program reads it from a world of its own, which no script of the page can reach; the window has no
 // network; and every text that comes from the page is made visible and bounded before it enters the receipt.
 import { createHash } from 'node:crypto';
-import { chromium, type Browser, type LaunchOptions, type Page } from 'playwright';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { chromium, type Browser, type CDPSession, type LaunchOptions, type Page } from 'playwright';
 import { contrastRatio, hexOf, over, parseRgba, type Rgba } from './color.ts';
 import { collect, mediaConditions, readBrief, type Collected } from './collect.ts';
-import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, floorsThisLoad, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
 import { FitError, READ_FILES, readDesignValues, type DesignValues } from './vision.ts';
 import { JUDGED_MAX, MAX_REPAIR_ROUNDS, STILL_NEEDS_A_PERSON, receiptMarkdown, shown, type Measure, type Receipt, readingsOf } from './receipt.ts';
+
+const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const AXE_NOTE = 'axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.';
 
 export { FitError } from './vision.ts';
 export type { Receipt } from './receipt.ts';
@@ -166,6 +171,84 @@ async function readInOwnWorld<T>(page: Page, read: () => T): Promise<T> {
   }
 }
 
+/** One event from Chromium's performance timeline. Times are seconds since the epoch. */
+type LabEvent = {
+  frameId: string;
+  type: string;
+  time: number;
+  lcpDetails?: { renderTime: number; loadTime: number; nodeId?: number };
+  layoutShiftDetails?: { value: number; hadRecentInput: boolean };
+};
+
+/** The largest burst of layout shifts: a gap under 1 s, a window no longer than 5 s (Floor P2). */
+function sessionWindow(shifts: readonly { t: number; v: number }[]): number {
+  let best = 0;
+  let windowSum = 0;
+  let windowStart = 0;
+  let lastT = 0;
+  for (const shift of shifts) {
+    if (windowSum === 0) {
+      windowStart = shift.t;
+      lastT = shift.t;
+      windowSum = shift.v;
+    } else if (shift.t - lastT > 1000 || shift.t - windowStart > 5000) {
+      best = Math.max(best, windowSum);
+      windowStart = shift.t;
+      lastT = shift.t;
+      windowSum = shift.v;
+    } else {
+      windowSum += shift.v;
+      lastT = shift.t;
+    }
+  }
+  return Math.max(best, windowSum);
+}
+
+/** The element Chromium named for the largest contentful paint, read through the debugging connection. It writes nothing onto the page. */
+async function lcpIdentity(session: CDPSession, backendNodeId: number): Promise<{ tag: string; src: string }> {
+  try {
+    const resolved = await session.send('DOM.resolveNode', { backendNodeId });
+    const objectId = resolved.object.objectId;
+    if (objectId === undefined) return { tag: '', src: '' };
+    const called = await session.send('Runtime.callFunctionOn', {
+      objectId,
+      functionDeclaration: 'function(){ return { tag: this.tagName || "", src: (this.currentSrc || (this.getAttribute && this.getAttribute("src")) || "") }; }',
+      returnByValue: true,
+    });
+    await session.send('Runtime.releaseObject', { objectId }).catch(() => undefined);
+    const value = called.result.value as { tag?: unknown; src?: unknown } | undefined;
+    return { tag: typeof value?.tag === 'string' ? value.tag : '', src: typeof value?.src === 'string' ? value.src : '' };
+  } catch {
+    return { tag: '', src: '' };
+  }
+}
+
+/**
+ * Lab samples for Floors P1 and P2. The page's scripts are off unless the owner asks, so a script in the page cannot record these.
+ * Chromium's performance timeline still does, and the numbers never land on an attribute the page can style (review of pull request 31).
+ */
+async function speedSample(session: CDPSession, timeline: readonly LabEvent[], on: boolean, frameId: string, origin: number): Promise<{ lcpMs: number | null; cls: number | null; lcpTag: string | null; lcpSrc: string | null }> {
+  if (!on || !Number.isFinite(origin)) return { lcpMs: null, cls: null, lcpTag: null, lcpSrc: null };
+  const mine = timeline.filter((event) => event.frameId === frameId);
+  const shifts = mine
+    .filter((event) => event.type === 'layout-shift' && event.layoutShiftDetails !== undefined && !event.layoutShiftDetails.hadRecentInput)
+    .map((event) => ({ t: event.time * 1000 - origin, v: event.layoutShiftDetails?.value ?? 0 }))
+    .filter((shift) => Number.isFinite(shift.t) && Number.isFinite(shift.v))
+    .sort((a, b) => a.t - b.t);
+  const paints = mine.filter((event) => event.type === 'largest-contentful-paint' && event.lcpDetails !== undefined);
+  const last = paints[paints.length - 1];
+  const details = last?.lcpDetails;
+  const stamp = details === undefined ? null : details.renderTime > 0 ? details.renderTime : details.loadTime > 0 ? details.loadTime : last?.time ?? null;
+  const lcpMs = stamp === null ? null : stamp * 1000 - origin;
+  const identity = details?.nodeId === undefined ? { tag: '', src: '' } : await lcpIdentity(session, details.nodeId);
+  return {
+    lcpMs: lcpMs !== null && Number.isFinite(lcpMs) && lcpMs >= 0 ? lcpMs : null,
+    cls: sessionWindow(shifts),
+    lcpTag: identity.tag === '' ? null : identity.tag,
+    lcpSrc: identity.src === '' ? null : identity.src.slice(0, 500),
+  };
+}
+
 /**
  * Opens the build in one window, as the site would serve it, and reads it: once with reduced motion, or, with motion allowed, after
  * the page's own animations have ended and again two seconds later. The build is served at the stand-in address of the site, so that
@@ -218,6 +301,18 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
     await session.send('Runtime.enable');
     await session.send('Page.enable');
     await session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH, worldName: WORLD });
+    // Record paint and shift before the page loads. A script in the page cannot do this while scripts are off (PR31-01).
+    const timeline: LabEvent[] = [];
+    let timelineOn = false;
+    session.on('PerformanceTimeline.timelineEventAdded', (payload) => {
+      timeline.push(payload.event);
+    });
+    try {
+      await session.send('PerformanceTimeline.enable', { eventTypes: ['largest-contentful-paint', 'layout-shift'] });
+      timelineOn = true;
+    } catch {
+      timelineOn = false;
+    }
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     // Every place that the main frame went. The page may leave during its own loading, before the program could listen for it, so
@@ -231,12 +326,19 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
       await within(page.goto(OWN_SITE, { waitUntil: 'load', timeout: ms }), ms + 1000, 'the page did not finish loading');
       loaded = true;
       const { frameTree } = await session.send('Page.getFrameTree');
+      const originId = worlds.get(frameTree.frame.id);
+      let origin = Number.NaN;
+      if (timelineOn && originId !== undefined) {
+        const originRead = await session.send('Runtime.evaluate', { expression: 'performance.timeOrigin', contextId: originId, returnByValue: true });
+        if (typeof originRead.result.value === 'number') origin = originRead.result.value;
+      }
       const read = async (label: string): Promise<Pass> => {
         const left = away();
         if (left !== '') return fail(label, `the page replaced itself: it went to ${left}`);
         const contextId = worlds.get(frameTree.frame.id);
         if (contextId === undefined || worldsAfterLoad > 0) return fail(label, 'the page replaced itself: its document was opened again');
-        const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(), media: (${mediaConditions.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
+        const speed = await speedSample(session, timeline, timelineOn, frameTree.frame.id, origin);
+        const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(${JSON.stringify(speed)}), media: (${mediaConditions.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
         if (exceptionDetails) return fail(label, 'the program could not read the page');
         const value = result.value as { collected: Collected; floors: unknown; media: unknown; replaced: boolean };
         if (value.replaced) return fail(label, 'the page replaced itself: a script wrote a new document over it');
@@ -371,7 +473,17 @@ function sameAsGround(texts: Collected['texts'], wanted: string): boolean {
     if (places === null) continue;
     // Opacity and a gradient of one color do not set a text apart from its ground: the colors alone decide there.
     const ratio = contrastOf(text) ?? (text.nominal ? contrastOf({ ...text, layers: text.nominal }) : null);
-    if (ratio !== null && ratio < SAME_COLOR_RATIO) unseen++;
+    // A multi-stop gradient leaves no single ground for a ratio, but an opaque stop in the text's own color still hides the letters
+    // (RC-01). A translucent wash (atmosphere, outline button glow) may share the text's hue at low alpha without hiding it: only
+    // nearly opaque stops count (Ember Noir / Evening Formal false alarms).
+    const unseenGround = (ratio !== null && ratio < SAME_COLOR_RATIO)
+      || (ratio === null && (text.groundStops ?? []).some((stop) => {
+        const parsed = parseRgba(stop);
+        if (!parsed || parsed.a < 0.9) return false;
+        const against = contrastOf({ foreground: text.foreground, layers: [`rgb(${String(parsed.r)}, ${String(parsed.g)}, ${String(parsed.b)})`] });
+        return against !== null && against < SAME_COLOR_RATIO;
+      }));
+    if (unseenGround) unseen++;
     else for (const at of places) readable.add(at);
   }
   return unseen > 0 && readable.size < line.length;
@@ -396,7 +508,7 @@ function contrastOf(text: Pick<Collected['texts'][number], 'foreground' | 'layer
   return contrastRatio(fg.a < 1 ? over(fg, behind) : fg, behind);
 }
 
-function measures(design: DesignValues, passes: Pass[], mockupBrief: { business: string; headline: string; primaryAction: string }, source: { inline: number; external: number }, written: readonly string[], edition: number | null, unrun = '', mockupMedia: readonly string[] = [], mockupUnread: ReadonlySet<string> = new Set()): { measured: Measure[]; pageErrors: string[]; scripts: Receipt['scripts']; loadFailures: Receipt['loadFailures']; floorsNotChecked: string[] } {
+function measures(design: DesignValues, passes: Pass[], mockupBrief: { business: string; headline: string; primaryAction: string }, source: { inline: number; external: number }, written: readonly string[], edition: number | null, unrun = '', mockupMedia: readonly string[] = [], mockupUnread: ReadonlySet<string> = new Set(), axeInfo: readonly string[] = []): { measured: Measure[]; pageErrors: string[]; scripts: Receipt['scripts']; loadFailures: Receipt['loadFailures']; floorsNotChecked: string[] } {
   const good = passes.filter((p): p is Extract<Pass, { collected: Collected }> => 'collected' in p);
   const loadFailures = passes.flatMap((p) => ('failure' in p ? [{ width: p.width, reason: bounded(`${p.label}: ${p.failure}`) }] : []));
   // An animation with an end that has not ended at the last reading: the page may still change after the program stops (finding G-S04).
@@ -556,14 +668,20 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
   // draft of S5 asked for the opposite order of two tags), so the program checks none of its requirements and says so (findings G-U01, G-T27).
   const otherEdition = written.length > 0 && edition !== FLOORS_EDITION;
   if (otherEdition) floorLines.clear();
-  const partly = otherEdition ? [] : written.filter((id) => CHECKED_PART[id] !== undefined);
-  const floorsNotChecked = otherEdition ? [...written] : written.filter((id) => CHECKED_PART[id] === undefined);
+  // P1 and P2 stay off the checked list when no sample was recorded. A missing sample is not a pass (review of pull request 31).
+  const sawLcp = good.some((p) => p.floors.lcpMs !== null);
+  const sawCls = good.some((p) => p.floors.cls !== null);
+  const sampled = otherEdition ? { checked: [] as string[], missed: [...written] } : floorsThisLoad(written, sawLcp, sawCls);
+  const partly = sampled.checked;
+  const floorsNotChecked = sampled.missed;
+  const unsampled = otherEdition ? [] : (['P1', 'P2'] as const).filter((id) => written.includes(id) && ((id === 'P1' && !sawLcp) || (id === 'P2' && !sawCls)));
+  const sampleNote = unsampled.length === 0 ? '' : ` ${unsampled.join(' and ')} ${unsampled.length === 1 ? 'was' : 'were'} not measured: the browser recorded no sample for ${unsampled.length === 1 ? 'it' : 'them'} on this load, so ${unsampled.length === 1 ? 'it is' : 'they are'} not in the checked list.`;
   const floorsNote = written.length === 0
     ? 'The Vision’s section 7 writes no requirement that this program reads.'
     : otherEdition
     ? `The Vision’s section 7 writes ${String(written.length)} requirements in ${edition === null ? 'an edition without a number (an older Vision)' : `edition ${String(edition)}`} of the Floors; this program reads edition ${String(FLOORS_EDITION)}, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.`
-    : `The Vision’s section 7 writes ${String(written.length)} requirements. The program checked a part of ${String(partly.length)} of them (${partly.join(', ')}); each deviation line names its requirement, and the list below says which part of each the program checked. Passing that part does not show that the page meets the requirement: the rest of each, and all of ${floorsNotChecked.join(', ')}, stay with a person.`;
-  const contrastNote = `The ratio of each text to its background by the WCAG 2.x formula. ${binding ? 'The Vision writes Floor A1, so a ratio below its least is a deviation.' : written.includes('A1') ? 'The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the usual least.' : 'The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the usual least.'}${unreadable > 0 ? ` ${readingsOf(unreadable, unreadTexts.size)} could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: ${whyUnread}.${binding ? (sum(unexcusedLabels) > 0 ? ` ${String(sum(unexcusedLabels))} of these texts ${sum(unexcusedLabels) === 1 ? 'is' : 'are'} not unread in the Vision’s Mockup, so the page counts as not measured (status 1): the Vision requires contrast, and a text that the Mockup shows readably must be readable to the program too.` : ' Each of these texts is unread in the Vision’s Mockup too, so they do not change the status.') : ''}` : ''}`;
+    : `The Vision’s section 7 writes ${String(written.length)} requirements. The program checked a part of ${String(partly.length)} of them (${partly.join(', ')}); each deviation line names its requirement, and the list below says which part of each the program checked. Passing that part does not show that the page meets the requirement: the rest of each, and all of ${floorsNotChecked.join(', ')}, stay with a person.${sampleNote}`;
+  const contrastNote = `The ratio of each text to its background by the WCAG 2.x formula. ${binding ? 'The Vision writes Floor A1, so a ratio below its least is a deviation.' : written.includes('A1') ? 'The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the usual least.' : 'The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the usual least.'}${unreadable > 0 ? ` ${readingsOf(unreadable, unreadTexts.size)} could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: ${whyUnread}.${binding ? (sum(unexcusedLabels) > 0 ? ` ${String(sum(unexcusedLabels))} of these texts ${sum(unexcusedLabels) === 1 ? 'is' : 'are'} not among the texts that the Mockup leaves unread, so the page counts as not measured (status 1): the Vision requires contrast, and a text the Mockup does not leave unread must be readable to the program too.` : ' Each of these texts is among the texts that the Mockup leaves unread, so they do not change the status.') : ''}` : ''}`;
   const pageErrors = [...new Set(good.flatMap((p) => p.errors.map((e) => [...shown(e)].slice(0, 200).join(''))))].sort().slice(0, 5);
   const most = (pick: (c: Collected) => number): number => Math.max(0, ...good.map((p) => pick(p.collected)));
   return {
@@ -579,9 +697,112 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
       measureOf('content', 'Content: the three required texts of the Brief are where a person can read them', 'The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent, and inside the window; a text under a clip-path or a mask is not measured.', contentLines, failed + contentUnsure),
       measureOf('width', 'Width: the page is not wider than its window', 'Measured in each reading; sideways scrolling, and text cut off at the window’s edge where a person cannot reach it, are deviations.', widthLines, failed),
       { ...measureOf('floors', 'Floors: the part of each requirement that a program can check', `${floorsNote}${!otherEdition && written.length > 0 && floorsCut > 0 ? ' The page held more entries than the program reads in at least one list (200 of each: titles, descriptions, robots tags, viewport tags, referrer tags, headings, forms, font rules); an entry after the first 200 was not read, so the Floors count as not measured once.' : ''}`, [...floorLines], failed + (otherEdition ? 1 : written.length > 0 ? floorsCut : 0), partly.map((id) => `${id}: ${CHECKED_PART[id] ?? ''}`), 'What the program checked of each requirement, and no more than this:'), ...(written.length === 0 ? { nothingToCheck: true } : {}), ...(otherEdition ? { noneCheckedOf: written.length } : {}) },
+      // axe-core findings are information only: they never change the status (hard rule 8; decision D88 / E6).
+      measureOf('axe', 'axe-core: barriers the program saw (information)', AXE_NOTE, [], 0, [...axeInfo], 'Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader:'),
     ],
     floorsNotChecked,
   };
+}
+
+/**
+ * The axe pass needs timers, so JavaScript stays on in that one window. The page's own scripts and event handlers are taken
+ * out first, and each frame is sandboxed so a script inside it cannot run. With JavaScript off, axe-core's own timers never
+ * run, and the pass waits until it is stopped (found on the check of commit f100809: every receipt said "axe-core did not
+ * finish" after 10 seconds, and GitHub's browser job was cancelled at its 75-minute limit).
+ */
+function withoutHandlers(chunk: string): string {
+  return chunk.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+}
+
+function htmlForAxe(html: string): string {
+  // One forward pass, the same shape as the script count. A search that looks for ">" or "</script" after every "<script"
+  // takes minutes on a build that repeats the word without closing it (retest finding R-S10).
+  const lower = html.toLowerCase();
+  let out = '';
+  let i = 0;
+  while (i < html.length) {
+    const scriptAt = lower.indexOf('<script', i);
+    const frameAt = lower.indexOf('<iframe', i);
+    const next = scriptAt === -1 ? frameAt : frameAt === -1 ? scriptAt : Math.min(scriptAt, frameAt);
+    if (next === -1) {
+      out += withoutHandlers(html.slice(i));
+      break;
+    }
+    out += withoutHandlers(html.slice(i, next));
+    const isScript = next === scriptAt;
+    if (/[a-z0-9_]/.test(lower[next + 7] ?? '')) {
+      out += html[next] ?? '';
+      i = next + 1;
+      continue;
+    }
+    const openEnd = lower.indexOf('>', next + 7);
+    if (openEnd === -1) {
+      out += html.slice(next).replaceAll('<', '&lt;');
+      break;
+    }
+    if (isScript) {
+      const close = lower.indexOf('</script', openEnd);
+      if (close === -1) {
+        i = openEnd + 1;
+        continue;
+      }
+      const closeEnd = lower.indexOf('>', close + 8);
+      i = closeEnd === -1 ? html.length : closeEnd + 1;
+      continue;
+    }
+    const tag = html.slice(next, openEnd).replace(/\ssandbox\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    out += `${tag.replace(/^<iframe/i, '<iframe sandbox=""')}>`;
+    i = openEnd + 1;
+  }
+  return out;
+}
+
+/**
+ * One reading at 1280 pixels with axe-core in the Fit check's own world (E6). Findings are serious and critical only, as the
+ * Studio's own axe pass uses. Outside requests are stopped. The page's scripts do not run.
+ */
+async function runAxe(browser: Browser, html: string, ms: number): Promise<string[]> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, javaScriptEnabled: true, serviceWorkers: 'block', proxy: DEAD_PROXY });
+  try {
+    let served = false;
+    await context.route('**/*', async (route) => {
+      if (route.request().url() === OWN_SITE && !served) {
+        served = true;
+        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: htmlForAxe(html) });
+        return;
+      }
+      await route.abort();
+    });
+    await context.addInitScript(BEFORE_THE_PAGE);
+    const page = await context.newPage();
+    const session = await context.newCDPSession(page);
+    let contextId: number | undefined;
+    session.on('Runtime.executionContextCreated', ({ context: created }) => {
+      const aux = created.auxData as { frameId?: string } | undefined;
+      if (created.name === WORLD && aux?.frameId !== undefined) contextId = created.id;
+    });
+    await session.send('Runtime.enable');
+    await session.send('Page.enable');
+    await session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH, worldName: WORLD });
+    await within(page.goto(OWN_SITE, { waitUntil: 'load', timeout: ms }), ms + 1000, 'the page did not finish loading');
+    if (contextId === undefined) {
+      const { frameTree } = await session.send('Page.getFrameTree');
+      const created = await session.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WORLD });
+      contextId = created.executionContextId;
+    }
+    await within(session.send('Runtime.evaluate', { expression: axeSource, contextId, returnByValue: true }), ms, 'axe-core did not load');
+    const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', {
+      expression: `axe.run(document, { iframes: false, resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }).then((r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id + ' (' + String(v.nodes.length) + '): ' + String(v.nodes[0] && v.nodes[0].target)))`,
+      contextId,
+      awaitPromise: true,
+      returnByValue: true,
+    }), ms, 'axe-core did not finish');
+    if (exceptionDetails) return [`axe-core stopped: ${exceptionDetails.text ?? 'unknown error'}`];
+    const lines = Array.isArray(result.value) ? result.value.filter((line): line is string => typeof line === 'string').map((line) => bounded(line, 200)) : [];
+    return lines.slice(0, 40);
+  } finally {
+    await context.close();
+  }
 }
 
 const count = (n: number): string => `${String(n)} ${n === 1 ? 'element' : 'elements'}`;
@@ -600,13 +821,15 @@ export async function fit(input: FitInput): Promise<FitResult> {
     // The six windows (three widths, each with reduced motion and with motion allowed) are read side by side; their order in the receipt is fixed, so the same inputs give the same receipt.
     const passes: Pass[] = (await Promise.all(READINGS.map((reading) => readAt(browser, input.html, reading, ms, runScripts)))).flat();
     const brief = await readMockupBrief(browser, input.files['mockup.html'] ?? '', ms);
+    const axeInfo = await runAxe(browser, input.html, ms).catch((error: unknown) => [`axe-core stopped: ${error instanceof Error ? error.message : String(error)}`]);
     const visionMd = input.files['VISION.md'] ?? '';
     const written = writtenFloorIds(visionMd);
-    const { measured, pageErrors, scripts, loadFailures, floorsNotChecked } = measures(design, passes, brief, scriptsInSource(input.html), written, statedEdition(visionMd), runScripts ? '' : unrunParts(input.html), brief.media, new Set(brief.texts.filter((text) => contrastOf(text) === null).map((text) => collapse(/"(.*)"$/.exec(text.where)?.[1] ?? text.where))));
+    const { measured, pageErrors, scripts, loadFailures, floorsNotChecked } = measures(design, passes, brief, scriptsInSource(input.html), written, statedEdition(visionMd), runScripts ? '' : unrunParts(input.html), brief.media, new Set(brief.texts.filter((text) => contrastOf(text) === null).map((text) => collapse(/"(.*)"$/.exec(text.where)?.[1] ?? text.where))), axeInfo);
     // "Not measured" is never "no deviation": anything not measured in a measure that counts gives status 1 (decision D71, A1-07).
     // Contrast counts when the Vision writes Floor A1: a ratio below its least is then a deviation. A text whose contrast could not
     // be read does not change the status (the Mockup itself holds such texts); the receipt and the command line name the count.
-    const counted = measured.filter((m) => m.id !== 'contrast');
+    // axe-core findings are information only and never change the status (E6 / hard rule 8).
+    const counted = measured.filter((m) => m.id !== 'contrast' && m.id !== 'axe');
     const contrast = measured.find((m) => m.id === 'contrast');
     const status = counted.some((m) => m.deviations > 0 || m.notMeasured > 0) || ((contrast?.title ?? '').startsWith('Contrast: required') && ((contrast?.deviations ?? 0) > 0 || (contrast?.texts?.unexcused ?? 0) > 0)) || loadFailures.length > 0 ? 1 : 0;
     const judged = (input.judged ?? []).map((line) => bounded(line.replace(/\s+/g, ' ').trim())).filter((line) => line !== '');

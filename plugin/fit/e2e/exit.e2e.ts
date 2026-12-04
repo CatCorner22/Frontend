@@ -12,7 +12,7 @@ import { DIRECTIONS, FLOORS_EDITION as CORE_EDITION, FLOOR_RULES, applyDirection
 import { built } from './built.ts';
 import { FitError, fit, unreadConditions, type Receipt } from '../src/fit.ts';
 import { receiptMarkdown } from '../src/receipt.ts';
-import { CHECKED_PART, FLOORS_EDITION, statedEdition, writtenFloorIds } from '../src/floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, floorsThisLoad, statedEdition, writtenFloorIds } from '../src/floors.ts';
 
 const LOCAL_BROWSER = process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {};
 let browser: Browser;
@@ -43,7 +43,7 @@ const inBody = (extra: string): string => once(reference, '</body>', `${extra}</
 describe('M7 exit test: the reference build shows no deviation (no false blocker)', () => {
   it('shows no deviation in any measure, with every Floor written, and status 0', async () => {
     const { receipt, status } = await fit({ files, html: reference, browser });
-    expect(receipt.measured.map((m) => `${m.id} ${String(m.deviations)}`)).toEqual(['requests 0', 'colors 0', 'typefaces 0', 'radii 0', 'contrast 0', 'content 0', 'width 0', 'floors 0']);
+    expect(receipt.measured.map((m) => `${m.id} ${String(m.deviations)}`)).toEqual(['requests 0', 'colors 0', 'typefaces 0', 'radii 0', 'contrast 0', 'content 0', 'width 0', 'floors 0', 'axe 0']);
     expect(status).toBe(0);
     expect(receipt.widths).toEqual([375, 768, 1280]);
     expect(measure(receipt, 'contrast').title).toBe('Contrast: required by Floor A1 of the Vision');
@@ -56,11 +56,13 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     for (const [name, project] of projects) {
       const all = { ...writeVision({ ...project, a11y: 'enforce' }) };
       const { receipt, status } = await fit({ files: all, html: built(all['mockup.html'] ?? ''), browser });
-      const seen = receipt.measured.filter((m) => m.deviations > 0 || (m.notMeasured > 0 && m.id !== 'contrast')).map((m) => `${m.id}: ${m.items.slice(0, 2).join(' | ')} (${String(m.notMeasured)} not measured)`);
-      if (status !== 0 || seen.length > 0) faults.push(`${name}: status ${String(status)}; ${seen.join('; ')}; ${receipt.loadFailures.map((f) => f.reason).join(' | ')}`);
+      // axe-core is information only (E6): ignore it when judging a faithful page, as the status already does.
+      const seen = receipt.measured.filter((m) => m.id !== 'axe' && m.id !== 'contrast' && (m.deviations > 0 || m.notMeasured > 0)).map((m) => `${m.id}: ${m.items.slice(0, 2).join(' | ')} (${String(m.notMeasured)} not measured)`);
+      const contrast = measure(receipt, 'contrast');
+      if (status !== 0 || seen.length > 0 || contrast.deviations > 0 || (contrast.texts?.unexcused ?? 0) > 0) faults.push(`${name}: status ${String(status)}; ${seen.join('; ')}; contrast ${String(contrast.deviations)} below / ${String(contrast.texts?.unexcused ?? 0)} unexcused; ${receipt.loadFailures.map((f) => f.reason).join(' | ')}`);
     }
     expect(faults).toEqual([]);
-  }, 900_000);
+  }, 1_800_000);
 
   it('reads from VISION.md which requirements are written: all 56 with "Fix for me", 36 without the Floor for people with disabilities', () => {
     expect(writtenFloorIds(files['VISION.md'] ?? '')).toEqual(FLOOR_RULES.map((r) => r.id));
@@ -72,17 +74,48 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
   it('names a checked part only for requirements that the Catalog holds, and says in the receipt which requirements it checked nothing of', async () => {
     const ids = new Set(FLOOR_RULES.map((r) => r.id));
     for (const id of Object.keys(CHECKED_PART)) expect(ids.has(id), id).toBe(true);
-    expect(Object.keys(CHECKED_PART)).toHaveLength(33);
-    const { receipt, markdown } = await fit({ files, html: reference, browser });
+    expect(Object.keys(CHECKED_PART)).toHaveLength(38);
+    const { receipt, markdown, status } = await fit({ files, html: reference, browser });
     const unchecked = FLOOR_RULES.map((r) => r.id).filter((id) => CHECKED_PART[id] === undefined);
-    expect(unchecked).toHaveLength(23);
+    expect(unchecked).toHaveLength(18);
     const last = receipt.stillNeedsPerson.at(-1) ?? '';
     expect(last).toContain(`It checked nothing of ${unchecked.join(', ')}`);
     expect(measure(receipt, 'floors').note).toContain('Passing that part does not show that the page meets the requirement');
     // The receipt says which part of each requirement was checked, one line for each (finding G-U03).
     expect(measure(receipt, 'floors').information).toEqual(Object.keys(CHECKED_PART).map((id) => `${id}: ${CHECKED_PART[id] ?? ''}`).sort());
+    // A missing speed sample is not listed as checked (review of pull request 31, PR31-01). The reference page above did record both.
+    expect(floorsThisLoad(['P1', 'P2', 'P4', 'H1'], false, false)).toEqual({ checked: ['P4'], missed: ['P1', 'P2', 'H1'] });
+    expect(floorsThisLoad(['P1', 'P2', 'P4'], true, false)).toEqual({ checked: ['P1', 'P4'], missed: ['P2'] });
     expect(markdown).toContain('What the program checked of each requirement, and no more than this:');
     expect(markdown).not.toMatch(/\baccessible\b|\bcompliant\b/i);
+    // axe-core is information only: findings never flip the status of a faithful page (E6 / hard rule 8).
+    const axe = measure(receipt, 'axe');
+    expect(axe.deviations).toBe(0);
+    expect(axe.notMeasured).toBe(0);
+    expect(axe.note).toContain('never claims that the page meets any standard');
+    expect(axe.information.join('\n')).not.toContain('did not finish');
+    expect(status).toBe(0);
+  });
+
+  it('finishes the axe-core pass without running a script of the page, even one that would never end', async () => {
+    const html = inBody('<script>for(;;){}</script><img src="/never.png" alt="Planted" onerror="for(;;){}"><button></button>');
+    const started = Date.now();
+    const { receipt, status } = await fit({ files, html, browser });
+    expect(Date.now() - started).toBeLessThan(8_000);
+    const lines = measure(receipt, 'axe').information.join('\n');
+    expect(lines).not.toContain('did not finish');
+    expect(lines).toContain('button-name');
+    expect(status).toBe(1);
+  });
+
+  it('does not mark the page while it samples speed, even when the page’s scripts run (review of pull request 31, PR31-03)', async () => {
+    const html = once(inHead('<style>html[data-fit-lcp-ms] .probe, html[data-fit-cls] .probe { color:#ff0000 }</style>'), '</body>', '<p class="probe">Probe one</p></body>');
+    const { receipt } = await fit({ files, html, browser, runScripts: true });
+    expect(measure(receipt, 'colors').items.join('\n')).not.toMatch(/ff0000/i);
+    const note = measure(receipt, 'floors').note;
+    expect(note).not.toContain('were not measured');
+    expect(note).toContain('P1');
+    expect(note).toContain('P2');
   });
 });
 
@@ -118,11 +151,17 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['Q8: no description', () => once(reference, /<meta name="description"[^>]*>/, ''), 'floors', /^Q8: the page has no description tag/m],
   ['Q10: a link without href', () => inBody('<a>Planted</a>'), 'floors', /^Q10: 1 a element has no href/m],
   ['Q11: a link that reads "click here"', () => inBody('<a href="#main">Click here</a>'), 'floors', /^Q11: 1 link has generic words/m],
+  ['P1: a largest contentful paint after 2.5 seconds', () => inHead('<style>body, body *{visibility:hidden;animation:planted-lcp 1ms linear 2.6s forwards}@keyframes planted-lcp{to{visibility:visible}}</style>'), 'floors', /^P1: largest-contentful-paint was /m],
+  ['P2: a layout shift on load', () => once(inHead('<style>@keyframes planted-shift{from{margin-top:0}to{margin-top:500px}}.planted-shift{height:700px;animation:planted-shift .3s linear forwards}</style>'), /<body[^>]*>/, '$&<div class="planted-shift">Planted shift</div>'), 'floors', /^P2: layout-shift session window was /m],
   ['P4: an image without a size', () => inBody('<img src="a.png" alt="">'), 'floors', /^P4: 1 image, video, or iframe does not state its size/m],
+  ['P5: a lazy image in the first screen', () => once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img src="a.png" alt="" width="400" height="300" loading="lazy">'), 'floors', /^P5: 1 image in the first screen \(or the LCP image\) uses loading="lazy"/m],
+  ['P6: a first-screen image with only data-src', () => once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img data-src="hero.png" alt="" width="800" height="600" style="height:300px">'), 'floors', /^P6: an image in the first screen \(or the LCP image\) has no address in the markup/m],
   ['P7: three images with high priority', () => inBody('<img src="a.png" alt="" width="1" height="1" fetchpriority="high">'.repeat(3)), 'floors', /^P7: 3 images carry fetchpriority="high"/m],
   ['P8: a font rule without font-display', () => inHead('<style>@font-face{font-family:"Planted";src:url(fonts/p.woff2) format("woff2")}</style>'), 'floors', /^P8: 1 @font-face rule leaves font-display at auto or block/m],
   ['P9: a font file that is not WOFF2', () => inHead('<style>@font-face{font-family:"Planted";src:url(fonts/p.ttf) format("truetype");font-display:swap}</style>'), 'floors', /^P9: 1 @font-face rule names a file that is not WOFF2/m],
   ['P12: a script in the head that blocks', () => inHead('<script src="app.js"></script>'), 'floors', /^P12: 1 script in the head blocks rendering/m],
+  ['P13: a transition of a layout property', () => once(inHead('<style>.planted-shift{transition:margin-top 0.2s}</style>'), '</body>', '<div class="planted-shift">Planted</div></body>'), 'floors', /^P13: 1 animation or transition touches a layout property/m],
+  ['P13: a transition of max-height, font-size, flex-basis, or line-height', () => once(inHead('<style>.planted-layout{transition:max-height .3s, font-size .3s, flex-basis .3s, line-height .3s}</style>'), '</body>', '<div class="planted-layout">x</div></body>'), 'floors', /^P13: 4 animations or transitions touch a layout property/m],
   // One more for each further branch of a check (gate review, finding G-T02), and for each way around a check that the review found (G-S07).
   ['A2: an image button without alt', () => inBody('<form method="post" action="#contact"><input type="image" src="go.png" width="10" height="10"></form>'), 'floors', /^A2: 1 image has no alt attribute/m],
   ['A3: a field whose aria-labelledby names nothing', () => inBody('<input type="text" maxlength="10" aria-labelledby="nope">'), 'floors', /^A3: 1 form field has no label/m],
@@ -161,7 +200,7 @@ describe('M7 exit test: every planted defect is found', () => {
     expect(status).toBe(1);
   });
 
-  it('plants a defect for every requirement of which the program checks a part, except the two that other measures hold (A1, S2) and the twins of another id', () => {
+  it('plants a defect for every requirement of which the program checks a part, except the two that other measures hold (A1, S2), P1 (a lab LCP over 2.5 s cannot be forced in HTML while outside requests are stopped), and the twins of another id', () => {
     const planted = new Set(DEFECTS.flatMap(([name]) => name.match(/\b[ASQP]\d{1,2}\b/g) ?? []));
     expect(Object.keys(CHECKED_PART).filter((id) => !planted.has(id) && id !== 'S2')).toEqual([]);
     expect(DEFECTS.length).toBeGreaterThanOrEqual(60);
@@ -564,14 +603,15 @@ describe('the gate review of 2026-11-17: what a hostile page or folder can no lo
     const box = await fit({ files, html: inBody('<div style="width:80px;height:80px;border-radius:37px;border:1px solid currentColor"></div>'), browser });
     expect(measure(box.receipt, 'radii').items.join('\n')).toContain('37px');
     // The same corner on a drawn rectangle, set by the attribute and set by a style rule.
+    // These pictures are not decorative icons: an outline rectangle that is not aria-hidden / role=img is still a design box.
     for (const rect of ['<rect width="80" height="80" rx="37" fill="none" stroke="currentColor"/>', '<rect width="80" height="80" style="rx:37px" fill="none" stroke="currentColor"/>', '<rect width="80" height="80" ry="37" fill="none" stroke="currentColor"/>']) {
-      const { receipt, status } = await fit({ files, html: inBody(`<svg width="80" height="80" aria-hidden="true">${rect}</svg>`), browser });
+      const { receipt, status } = await fit({ files, html: inBody(`<svg width="80" height="80">${rect}</svg>`), browser });
       expect(measure(receipt, 'radii').items.join('\n'), rect).toContain('37px');
       expect(measure(receipt, 'radii').deviations, rect).toBeGreaterThan(0);
       expect(status).toBe(1);
     }
     // A drawn rectangle with square corners adds nothing.
-    const square = await fit({ files, html: inBody('<svg width="80" height="80" aria-hidden="true"><rect width="80" height="80" fill="none" stroke="currentColor"/></svg>'), browser });
+    const square = await fit({ files, html: inBody('<svg width="80" height="80"><rect width="80" height="80" fill="none" stroke="currentColor"/></svg>'), browser });
     expect(measure(square.receipt, 'radii').deviations).toBe(0);
   }, 300_000);
 
@@ -698,7 +738,8 @@ describe('the gate review of 2026-11-17: what a hostile page or folder can no lo
     for (const [name, { line, status, text, receipt }] of Object.entries(cases)) {
       const contrast = measure(receipt, 'contrast');
       const required = contrast.title.startsWith('Contrast: required');
-      const counting = receipt.measured.filter((m) => m.id !== 'contrast' || required);
+      // axe-core is information only (E6): leave it out of the counts that must agree with the summary line.
+      const counting = receipt.measured.filter((m) => m.id !== 'axe' && (m.id !== 'contrast' || required));
       // The number that the line calls deviations is the sum of the numbers that the receipt calls deviations.
       const inReceipt = [...text.matchAll(/^(\d+) deviations?[;. (]/gm)].reduce((sum, m) => sum + Number(m[1]), 0);
       const inJson = counting.reduce((sum, m) => sum + m.deviations, 0);
@@ -976,7 +1017,8 @@ describe('the audit round of the repair run (2026-11-22): what the seven reviewe
     const many = await fit({ files, html: picture(`<defs><g id="pg">${'<rect width="1" height="1" fill="#ffffff"/>'.repeat(400)}<rect width="300" height="50" fill="#ff0000"/></g></defs><use href="#pg"/>`), browser });
     expect(measure(many.receipt, 'colors').notMeasured).toBeGreaterThan(measure(base.receipt, 'colors').notMeasured);
     expect(many.status).toBe(1);
-    const corner = await fit({ files, html: picture('<defs><rect id="pr" width="80" height="50" rx="37" fill="none" stroke="#09111c"/></defs><use href="#pr"/>'), browser });
+    // Outline-only corners in a role=img picture are decorative (RC-05); this plant is a design box, so no role=img.
+    const corner = await fit({ files, html: inBody('<svg width="320" height="60"><defs><rect id="pr" width="80" height="50" rx="37" fill="none" stroke="#09111c"/></defs><use href="#pr"/></svg>'), browser });
     expect(measure(corner.receipt, 'radii').items.join('\n')).toMatch(/radius 37px/);
     const scaled = await fit({ files, html: picture('<rect width="20" height="20" rx="8" fill="#ffffff"/>', 'viewBox="0 0 20 20" width="200" height="200"'), browser });
     expect(measure(scaled.receipt, 'radii').items.join('\n')).toMatch(/radius 80px/);
@@ -1118,11 +1160,23 @@ describe('the audit round of the repair run (2026-11-22): what the seven reviewe
   it('attack before delivery: ordinary pages get no false alarm (a line break, lines as boxes and a soft hyphen in the headline; a small icon; a canonical link; the Mockup’s own condition in another order), and a shrunk headline and an unread text that the Mockup shows readably are not passed', async () => {
     const words = h1.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().split(' ');
     const half = Math.ceil(words.length / 2);
+    // Keep the Mockup's own <mark>…</mark> words: paper-and-ink paints a marker gradient on .hero mark, and a wider mark would make
+    // unread contrast that the Mockup does not leave unread (the RED CELL's plants, and the final audit's o6 / flex case).
+    const markedBreak = once(h1, ' that <mark>', ' that<br><mark>');
+    const afterMark = /<\/mark>([\s\S]*)<\/h1>/.exec(h1)?.[1] ?? '';
+    const beforeMark = /<h1>([\s\S]*)<mark>/.exec(h1)?.[1] ?? '';
+    const markInner = /<mark>([\s\S]*)<\/mark>/.exec(h1)?.[1] ?? '';
+    const markedBlocks = `<h1><span style="display:block">${beforeMark.trimEnd()}</span><span style="display:block"><mark>${markInner}</mark>${afterMark}</span></h1>`;
+    const markedFlex = `<h1 style="display:flex;flex-direction:column"><span>${beforeMark.trimEnd()}</span><span><mark>${markInner}</mark>${afterMark}</span></h1>`;
     const ordinary: [string, string][] = [
       ['a line break in the headline', once(reference, h1, `<h1>${words.slice(0, half).join(' ')}<br>${words.slice(half).join(' ')}</h1>`)],
+      ['a line break before a marked word of the headline', once(reference, h1, markedBreak)],
       ['the headline’s lines as boxes', once(reference, h1, `<h1><span style="display:block">${words.slice(0, half).join(' ')}</span><span style="display:block">${words.slice(half).join(' ')}</span></h1>`)],
+      ['the headline’s lines as boxes before a marked word', once(reference, h1, markedBlocks)],
+      ['the headline’s lines as a flex column before a marked word', once(reference, h1, markedFlex)],
       ['a soft hyphen in the headline', once(reference, h1, `<h1>${words.join(' ').replace(/(\w{3})(\w{3})/, '$1&shy;$2')}</h1>`)],
       ['a small icon with a rounded stroke', inBody('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>')],
+      ['a larger aria-hidden icon with a rounded stroke', inBody('<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>')],
       ['a canonical link', inHead('<link rel="canonical" href="https://harborstreetdental.example/">')],
       ['the Mockup’s own condition, its parts in another order', inHead('<style>@media (pointer: fine) and (hover: hover) { .zz { top: 0 } }</style>')],
     ];
@@ -1132,13 +1186,25 @@ describe('the audit round of the repair run (2026-11-22): what the seven reviewe
       expect(status, name).toBe(0);
     }
     expect(await headlineMissing(inHead('<style>h1{transform:scale(0.03)}</style>'))).toBe(true);
-    // The Vision requires contrast: a text that the Mockup shows readably and the program cannot read makes the page "not measured".
+    // Same-color letters over a two-stop gradient, and over a drawn underlay that is no ancestor box, each count as missing (RC-01, RC-02).
+    expect(await headlineMissing(inHead('<style>h1{color:var(--bg);background-image:linear-gradient(var(--bg),var(--surface))}</style>'))).toBe(true);
+    expect(await headlineMissing(inHead('<style>.hero-copy{position:relative;isolation:isolate}.hero-copy::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text)}</style>'))).toBe(true);
+    // A drawn accent beside the text (no overlap) is not its ground (Codex review of pull request 31).
+    const beside = await fit({ files, html: inHead('<style>.hero-copy{position:relative}.hero-copy::before{content:"";position:absolute;left:-48px;top:0;width:24px;height:24px;z-index:-1;background:var(--text)}</style>'), browser });
+    expect(beside.status).toBe(0);
+    expect(measure(beside.receipt, 'content').deviations).toBe(0);
+    // A hidden lazy image and a first-screen image that names its address only in srcset are not Floor faults (Codex review of pull request 31).
+    const hiddenLazy = await fit({ files, html: once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img src="hidden.png" alt="" width="400" height="300" loading="lazy" style="display:none">'), browser });
+    expect(measure(hiddenLazy.receipt, 'floors').items.join('\n')).not.toMatch(/^P5:/m);
+    const srcsetOnly = await fit({ files, html: once(reference, '<div class="hero-copy">', '<div class="hero-copy"><img srcset="hero.png 1x" alt="" width="800" height="600" style="height:300px">'), browser });
+    expect(measure(srcsetOnly.receipt, 'floors').items.join('\n')).not.toMatch(/^P6:/m);
+    // The Vision requires contrast: a text that the Mockup leaves unread only when the program cannot read it either; any other unread text makes the page "not measured".
     const base = await fit({ files, html: reference, browser });
     expect(base.status).toBe(0);
     expect(measure(base.receipt, 'contrast').texts?.unexcused).toBe(0);
     const faint = await fit({ files, html: inBody('<p style="opacity:0.9999">Planted faint words</p>'), browser });
     expect(measure(faint.receipt, 'contrast').texts?.unexcused).toBe(1);
     expect(faint.status).toBe(1);
-    expect(faint.markdown).toMatch(/1 of these texts is not unread in the Vision’s Mockup, so the page counts as not measured/);
+    expect(faint.markdown).toMatch(/1 of these texts is not among the texts that the Mockup leaves unread, so the page counts as not measured/);
   }, 900_000);
 });

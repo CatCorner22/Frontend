@@ -271,6 +271,8 @@ Basis: the judgment of the assistant that wrote the Studio; no outside source wa
 - Public Sans: CSS family `Public Sans Variable`, licence OFL-1.1. The npm package `@fontsource-variable/public-sans` holds the font files; ship them with the site, and load no font from another site.
 - `--font-mono` in `tokens.css` names JetBrains Mono for text in a typewriter face. This design sets no such text. If you set some, ship that typeface the same way (`@fontsource-variable/jetbrains-mono`, licence OFL-1.1).
 
+Some names in `tokens.css` are for the built site or for `theme.css`, not for the sample website: `--card-surface`, `--btn-fill`, `--btn-label`, `--marker-ink`, `--on-accent`, `--accent-soft`, `--action`, `--on-action`, `--space-20`, `--space-24`, `--space-32`, `--text-4xl`, `--ease-in-out`, and `--font-mono`. Use them when you build; the sample page does not draw with them.
+
 ## 6. What was checked, and what a person must still check
 
 The Studio measured 18 color pairs of this design by the WCAG 2 contrast formula (the web’s common measure of how far two colors stand apart), on the colors as they are written to the page.

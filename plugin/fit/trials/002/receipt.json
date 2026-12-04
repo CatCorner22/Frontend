@@ -8,8 +8,8 @@
     "files": [
       {
         "name": "VISION.md",
-        "bytes": 17465,
-        "sha256": "47270c9ec5667a64dcf4371fc7c8a4a1d5c805e3c028611bcf131a78d3a5ab09"
+        "bytes": 17844,
+        "sha256": "3976b10c59ccfbc031cc43070695a86f515cd08d5ad6550db58d5969146e18f7"
       },
       {
         "name": "tokens.css",
@@ -180,6 +180,20 @@
       "information": [],
       "informationMore": 0,
       "nothingToCheck": true
+    },
+    {
+      "id": "axe",
+      "title": "axe-core: barriers the program saw (information)",
+      "deviations": 0,
+      "notMeasured": 0,
+      "items": [],
+      "more": 0,
+      "note": "axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.",
+      "informationHead": "Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader:",
+      "information": [
+        "color-contrast (1): .promise"
+      ],
+      "informationMore": 0
     }
   ],
   "repairRound": 0,

@@ -36,7 +36,7 @@ const measure = (receipt: Receipt, id: string) => {
 };
 const deviationsOf = (receipt: Receipt): Record<string, number> => Object.fromEntries(SIX.map((id) => [id, measure(receipt, id).deviations]));
 const NONE = { requests: 0, colors: 0, typefaces: 0, radii: 0, content: 0, width: 0 };
-const measureTitles = ['Requests: the page asks for nothing from another site', 'Colors: every color that the page draws is a color of the Vision', 'Typefaces: every text names a typeface of the Vision', 'Corner radii: every drawn box uses a radius of the Vision', 'Contrast: measured, not required', 'Content: the three required texts of the Brief are where a person can read them', 'Width: the page is not wider than its window', 'Floors: the part of each requirement that a program can check'];
+const measureTitles = ['Requests: the page asks for nothing from another site', 'Colors: every color that the page draws is a color of the Vision', 'Typefaces: every text names a typeface of the Vision', 'Corner radii: every drawn box uses a radius of the Vision', 'Contrast: measured, not required', 'Content: the three required texts of the Brief are where a person can read them', 'Width: the page is not wider than its window', 'Floors: the part of each requirement that a program can check', 'axe-core: barriers the program saw (information)'];
 const replaceOnce = (text: string, from: string, to: string): string => {
   expect(text.split(from).length - 1, `"${from}" must stand in the page at least once to be damaged`).toBeGreaterThanOrEqual(1);
   return text.replace(from, to);
@@ -54,7 +54,7 @@ describe('Fit check: the reference build', () => {
       const seen = deviationsOf(receipt);
       if (measure(receipt, 'floors').deviations > 0) faults.push(`${name}: ${measure(receipt, 'floors').items.join(' | ')}`);
       if (status !== 0 || JSON.stringify(seen) !== JSON.stringify(NONE)) faults.push(`${name}: status ${String(status)}, ${JSON.stringify(seen)}, ${SIX.flatMap((id) => measure(receipt, id).items.slice(0, 2)).join(' | ')}`);
-      if (receipt.measured.some((m) => m.notMeasured > 0 && m.id !== 'contrast')) faults.push(`${name}: something was not measured`);
+      if (receipt.measured.some((m) => m.notMeasured > 0 && m.id !== 'contrast' && m.id !== 'axe')) faults.push(`${name}: something was not measured`);
       if (measure(receipt, 'requests').information.length > 0) faults.push(`${name}: the Mockup names something that it does not ship`);
     }
     expect(faults).toEqual([]);
@@ -161,8 +161,9 @@ describe('Fit check: refusals and faults of the build', () => {
     expect(status).toBe(1);
     // Each width is read with reduced motion and with motion allowed (campaign A2, decision D71): all four readings fail, two per width.
     expect(receipt.loadFailures.map((f) => f.width).sort((a, b) => a - b)).toEqual([375, 375, 768, 768, 1280, 1280]);
-    // "Not measured" is never "no deviation": every measure says that both windows were not measured, and the status is 1.
-    for (const m of receipt.measured) expect(m.notMeasured, m.id).toBeGreaterThanOrEqual(2);
+    // "Not measured" is never "no deviation": every measure that counts says that both windows were not measured, and the status is 1.
+    // axe-core is information only (E6): it does not mark widths "not measured".
+    for (const m of receipt.measured) if (m.id !== 'axe') expect(m.notMeasured, m.id).toBeGreaterThanOrEqual(2);
   }, 60_000);
 
   it('records an error that the page throws while it loads, and still measures', async () => {
