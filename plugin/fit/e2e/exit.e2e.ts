@@ -110,10 +110,13 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
 
   it('does not let a hidden handler remove the page language before the axe-core reading (finding PR31-05)', async () => {
     // A failure is the handler having run: it removes lang, and axe-core then lists html-has-lang. button-name shows that
-    // axe-core finished and still saw the planted empty button. The iframe case is stopped by sandboxing the iframe, not by
-    // deleting the handler inside the iframe's own document. A shadow root is not walked. The reference build's policy would
-    // block these handlers itself. The page under test has no such policy, so only this window stands between the handler and
-    // the reading.
+    // axe-core finished and still saw the planted empty button. "did not finish" is the 8-second limit inside the check.
+    // The clock bound is 20 seconds. GitHub's check on commit a23fc9a took 10.8 seconds for the iframe case (10,864 ms and
+    // 10,818 ms on the two runs), so 8 seconds was below a finished check. The separate test still uses 8 seconds for a
+    // handler that would never end, and that test passed on the same runs. The iframe case is stopped by sandboxing the
+    // iframe, not by deleting the handler inside the iframe's own document. A shadow root is not walked. The reference
+    // build's policy would block these handlers itself. The page under test has no such policy, so only this window stands
+    // between the handler and the reading.
     const open = once(reference, /<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
     const wipe = "document.documentElement.removeAttribute('lang')";
     const cases: [string, string][] = [
@@ -130,9 +133,9 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
       const html = once(open, '</body>', `${fragment}<button></button></body>`);
       const started = Date.now();
       const { receipt, markdown } = await fit({ files, html, browser, loadTimeoutMs: 8_000 });
-      expect(Date.now() - started, name).toBeLessThan(8_000);
       const lines = measure(receipt, 'axe').information.join('\n');
       expect(lines, name).not.toContain('did not finish');
+      expect(Date.now() - started, name).toBeLessThan(20_000);
       expect(lines, name).not.toContain('html-has-lang');
       expect(lines, name).toContain('button-name');
       expect(receipt.scriptsRan, name).toBe(false);
