@@ -108,6 +108,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-07: three unused color functions removed (dead-code finding)
+- Feature worked on (ID): none in the list. A dead-code scan found that only the unit tests called `isInGamut`, `contrastOver`, and `contrastOnWash` in `packages/core/src/color.ts`.
+- Cause: since findings T2-01 and T3-01, every contrast check measures the colors as written to the page, with `contrastOverEmitted` and `contrastOnWashEmitted`. The two older functions measured the ideal colors, and nothing in the engine, the Studio, or the Fitter called them. `toGamut` uses the private `inGamut` directly, so nothing called `isInGamut` either.
+- Repair: the three functions are gone. The notes on the two `…Emitted` functions now say what each measures instead of pointing to the removed ones. The gamut test now checks the mapping with `toGamut` alone. The translucent test keeps its `hexOver` check and drops the lines for the removed functions.
+- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests). The browser suites were not run: no screen, Mockup, or saving code changed. The three red-team reviewers were not run: decision D55 says the builder asks the owner before a helper.
+
 ### 2026-12-04: a handler written without a space no longer runs in the axe-core window (finding PR31-05)
 - Feature worked on (ID): none in the list. The owner squash-merged pull request 31, then said "Repair please" for the review posted on that pull request the same morning.
 - Cause (PR31-05): the axe window removed handlers by a text filter that requires a space before `on…=`. A slash or a closing quote is also a legal place for an attribute, so `<svg/onload=…>` and `<img src="data:,"onerror=…>` ran. The receipt still said the program did not run the page's scripts. The axe list is information only, so the status did not change. A handler that never ends held that window for its whole time limit.
