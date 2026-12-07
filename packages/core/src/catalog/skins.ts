@@ -93,24 +93,3 @@ export function skinParams(direction: Direction, skin: Skin): DesignParams {
 export function skinsOf(direction: Direction): Skin[] {
   return (direction.skins ?? []).map((id) => findSkin(id)).filter((skin): skin is Skin => skin !== undefined);
 }
-
-/**
- * True when a Direction may offer a Skin: the Skin's color must show, and the Skin's text must be true of what is drawn
- * (review of 2026-11-14, findings DT-01 and U5-03). A unit test holds every listed pair to this rule.
- * - The Direction paints its main color on something large (a button, a band). A "quiet" Direction uses it for small marks
- *   only, so another color would change almost nothing a person can see.
- * - The main color is vivid enough to be told from gray, unless the Skin sets how vivid it is.
- * - Red-orange turns brown when dark, so "Ember" needs a main color that is neither dark nor dull.
- * - "Indigo dye" is a quiet blue only on a light page with a main color that is not light.
- * - A fade needs a page that can carry the Skin's second color.
- */
-export function skinFits(direction: Direction, skin: Skin): boolean {
-  const p = direction.params;
-  if (p.colorStrategy === 'quiet') return false;
-  if (skin.accentChroma === undefined && p.accentChroma < 0.1) return false;
-  if (skin.id === 'ember' && (p.accentLightness < 0.45 || p.accentChroma < 0.13)) return false;
-  if (skin.id === 'indigo' && (p.theme !== 'light' || p.accentLightness > 0.55)) return false;
-  if (skin.accent2Hue !== null && p.colorStrategy !== 'duo' && p.colorStrategy !== 'single-accent') return false;
-  return true;
-}
-

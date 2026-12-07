@@ -112,27 +112,6 @@ function asToken(name: string, value: string): TokenValue | null {
   return null;
 }
 
-/** The CSS value that a token of `tokensJson` stands for: the way back, used to prove that the two files agree. */
-export function cssValueOfToken(token: { $type: string; $value: unknown }): string {
-  const value = token.$value as Record<string, unknown> & unknown[];
-  switch (token.$type) {
-    case 'color': {
-      const color = token.$value as { components: number[]; alpha?: number; hex: string };
-      if (color.alpha === undefined) return color.hex;
-      return `rgb(${[1, 3, 5].map((at) => parseInt(color.hex.slice(at, at + 2), 16)).join(' ')} / ${color.alpha})`;
-    }
-    case 'dimension':
-    case 'duration':
-      return `${String(value['value'])}${String(value['unit'])}`;
-    case 'cubicBezier':
-      return `cubic-bezier(${(token.$value as number[]).join(', ')})`;
-    case 'fontFamily':
-      return (token.$value as string[]).map((family) => (/\s/.test(family) ? `"${family}"` : family)).join(', ');
-    default:
-      return String(token.$value);
-  }
-}
-
 const GROUP_OF: Record<string, string> = { color: 'color', dimension: 'dimension', duration: 'duration', cubicBezier: 'curve', number: 'number', fontFamily: 'typeface' };
 const GROUP_WORDS: Record<string, string> = {
   color: 'Colors, as they are drawn: red, green, and blue as shares of 1, with the six digits as a fallback.',
