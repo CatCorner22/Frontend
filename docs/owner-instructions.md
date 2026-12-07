@@ -34,5 +34,6 @@
 | 2026-11-16 | "I defer to you on the questions.  Please pick the most long-term solution so we can scale, change, etc.  Also, how far from completion are we?" | D63 |
 | 2026-11-16 | "yes" (to: "If you want me to start on M6 now, say so and I will write its requirement first."), and later "3" (to the builder's three choices about the outside validators: the third, on GitHub only). | `SPEC.md` section 2.9; D64 |
 | 2026-12-04 | "Approved" (to the audit session's recommended option 1: this session repairs PR31-05 as the building session), and later, in a question box, "Renumber entry 2 (Recommended)" (the second feature numbered F035 becomes F039). | D91; D90 |
+| 2026-12-07 | Supplied Kimi's volume (260 pages): "please review ... For the parts that you like, please ingest and use. For the other parts, tell me what's wrong and...better yet, make V2 of the attached." Then, in four question boxes: "Frontend Focus only (Recommended)", "6 helpers in parallel (Recommended)", "Markdown in repo + PDF (Recommended)", "Knowledge base only (Recommended)". | D92 |
 
 **Entries with no owner statement behind them.** D8, D9, D10, D11, D15, D20, D21, D25, D27, D28 (replaced by D53), D35, D36, D37. (The owner approved D24, D29, D30, D31, and D32 on 2026-11-15: D55.) `DECISIONS.md` marks each as "Recorded" or "Pending the owner".

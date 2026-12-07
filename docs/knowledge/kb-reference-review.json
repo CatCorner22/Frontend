@@ -1,0 +1,714 @@
+{
+ "part": "reference-volume-review",
+ "generated": "2026-12-07",
+ "entries": [
+  {
+   "id": "aria-disabled-needs-a-guard",
+   "topic": "states",
+   "principle": "aria-disabled only announces \"disabled\"; the page must still block the action",
+   "claim": "aria-disabled=\"true\" tells assistive technology that a control is perceivable but disabled. It changes neither focus nor behaviour: the control stays in the tab order and still fires its action on click, Enter or Space unless the page's script ignores the activation. WAI-ARIA 1.2 says that \"aria-disabled and proper scripting can successfully disable an element with role link\" and that fully disabling a host-language equivalent \"can be problematic\". CSS pointer-events: none stops mouse clicks but not keyboard activation. The native disabled attribute on a native button or input blocks activation and removes the control from the tab order. A related misuse: aria-busy marks a region that is being changed, and while it is true \"assistive technologies MAY ignore changes to content owned by that element\", so aria-busy on a button whose label changes to \"Saving…\" can hide that change.",
+   "mechanism": "ARIA attributes change what the accessibility tree reports, not what the browser does. A designer chooses aria-disabled to keep a control discoverable (a keyboard or screen-reader user can reach it and learn why it is unavailable); the guard against activation must then be written by hand.",
+   "effects": {
+    "cognitiveLoad": "lowers when a disabled control stays discoverable and says why it is unavailable (inference; not measured)",
+    "satisfaction": "lowers sharply when a \"disabled\" button still acts (a second payment, a second message); inference, not measured",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "When the control need not stay discoverable, use the native disabled attribute on a native button or input.",
+    "When it must stay discoverable, use aria-disabled=\"true\" and make the handler return early for click, Enter and Space while the state is set.",
+    "During a save, keep focus on the button, guard against a second press, and announce progress in a separate role=\"status\" region that exists before the text changes; do not put aria-busy on the button.",
+    "Show the disabled state by more than colour, and say why the control is unavailable (inactive controls are exempt from the contrast criteria 1.4.3 and 1.4.11, so a dim control alone may be hard to read)."
+   ],
+   "antiPatterns": [
+    "aria-disabled on a button whose handler still submits the form.",
+    "pointer-events: none as the only way to disable a control.",
+    "The disabled attribute on a div with role=\"button\" (the attribute does nothing there).",
+    "aria-busy on a button to announce \"Saving…\"."
+   ],
+   "howToCheck": {
+    "machine": "For every element with aria-disabled=\"true\": dispatch a click, and focus it and press Enter and Space; record any navigation, form submission or change of state. Any change is a defect.",
+    "human": "With the keyboard only, reach each disabled-looking control, try to activate it, and listen to what a screen reader announces."
+   },
+   "evidence": {
+    "grade": "A",
+    "kind": "law-or-standard",
+    "strengthNote": "The WAI-ARIA 1.2 definitions of aria-disabled and aria-busy were read on w3.org on 2026-12-07 by two research helpers, and the builder re-read the two quoted sentences the same day. The specification states meaning and the need for scripting; it reports no user study. MDN's reference (read the same day) states the focus and pointer-events points in plain words. The advice to prefer native disabled unless the control must stay discoverable, and to announce progress in a separate status region, is common practice, not part of the standard (grade C for that part)."
+   },
+   "sources": [
+    {
+     "citation": "W3C (2023). Accessible Rich Internet Applications (WAI-ARIA) 1.2, state aria-disabled. W3C Recommendation.",
+     "url": "https://www.w3.org/TR/wai-aria-1.2/#aria-disabled",
+     "verified": "read-page"
+    },
+    {
+     "citation": "W3C (2023). Accessible Rich Internet Applications (WAI-ARIA) 1.2, state aria-busy. W3C Recommendation.",
+     "url": "https://www.w3.org/TR/wai-aria-1.2/#aria-busy",
+     "verified": "read-page"
+    },
+    {
+     "citation": "MDN Web Docs. ARIA: aria-disabled attribute (\"aria-disabled does not change the focusability of such elements\"; \"pointer-events: none; prevents mouse clicks, but does not prevent the element from being activated via the keyboard\").",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "WAI-ARIA 1.2 marks aria-disabled as deprecated on some roles; button is among the roles that keep it. The browser behaviour (no built-in guard) follows from the specification's note and from MDN; this record did not test it in a browser. Whether to keep a disabled control focusable is a design choice, not a WCAG requirement. The Mockup holds no script (hard rule 6), so this applies to pages that a builder makes from a Vision, not to the Mockup. The owner's audit rubric reached the same finding on its own (docs/sources/2026-12-07-audit-rubric.md, section 1.1).",
+   "appliesTo": [
+    "states",
+    "buttons",
+    "forms",
+    "overlays",
+    "fit-check"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "design-tokens-format-2025-10",
+   "topic": "tokens",
+   "principle": "The Design Tokens format has a stable version, 2025.10; it is a community group report, not a W3C Standard",
+   "claim": "On 28 October 2025 the W3C Design Tokens Community Group announced \"the first stable version\" of the Design Tokens Specification (2025.10), a vendor-neutral format for exchanging design decisions between tools. The announcement lists theming and multi-brand support, CSS Color Module 4 colour spaces including Display P3 and OKLCH, aliases and component-level references, and generation of platform code from one token file. A W3C Community Group's report is not a W3C Standard.",
+   "mechanism": "A shared file format lets one token file feed design tools and code generators without hand copying, which removes one source of drift between the design and the build.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Write the Vision's tokens.json against the 2025.10 version and name that version in VISION.md.",
+    "Keep values that the format cannot type (for example clamp() sizes) under $extensions, as decision D60 already does."
+   ],
+   "antiPatterns": [
+    "Calling the format a W3C Standard.",
+    "Calling the format a draft after October 2025 without naming the version that was read."
+   ],
+   "howToCheck": {
+    "machine": "Validate tokens.json against the 2025.10 schema or a tool that implements it (for example Style Dictionary or Terrazzo), once such a validator has passed the licence and maintenance check of hard rule 7.",
+    "human": "Open the specification's 2025.10 page and compare the colour and dimension token shapes with those in packages/core/src/vision.ts."
+   },
+   "evidence": {
+    "grade": "C",
+    "kind": "expert-opinion",
+    "strengthNote": "The announcement on w3.org (posted 28 October 2025) was read in full on 2026-12-07 by a research helper, and the builder re-read its title, date and the words \"first stable version\" the same day. The specification text (designtokens.org/tr/2025.10/) did not open from this machine, so its details were not re-read. \"Not a W3C Standard\" follows from the group being a W3C Community Group; the announcement does not say it in one sentence. The format's type file on the main branch of the group's repository was read in full."
+   },
+   "sources": [
+    {
+     "citation": "Deloumeau-Prigent, K. (2025, October 28). Design Tokens specification reaches first stable version. W3C Design Tokens Community Group.",
+     "url": "https://www.w3.org/community/design-tokens/2025/10/28/design-tokens-specification-reaches-first-stable-version/",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Design Tokens Community Group. Design Tokens Specification 2025.10 (named in the announcement; not opened).",
+     "url": "https://www.designtokens.org/tr/2025.10/",
+     "verified": "from-memory-unverified"
+    },
+    {
+     "citation": "Design Tokens Community Group. Format, \"Types\" (technical-reports/format/types.md, main branch): a dimension \"MUST be an object containing a numeric value ... and unit of measurement\".",
+     "url": "https://raw.githubusercontent.com/design-tokens/community-group/main/technical-reports/format/types.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Decision D60 (2026-11-15) calls the format \"a draft of a community group\". Kimi's volume shows a dimension token as the string \"16px\"; the format's type file (main branch, read by a helper and re-read by the builder on 2026-12-07) requires an object with a numeric value and a unit, which packages/core/src/vision.ts already writes. The main branch may differ from the tagged 2025.10 text, which was not opened. Milestone M6's validator step stays open until a validator runs. The list of tools that support the format comes from the group itself.",
+   "appliesTo": [
+    "vision-export",
+    "tokens"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "screenshot-baselines-same-environment",
+   "topic": "verification",
+   "principle": "Screenshot comparisons are only fair on the machine setup that made the baseline",
+   "claim": "Playwright's documentation states that browser rendering can vary with the host operating system, its version and settings, the hardware, the power source, headless mode and other factors, and that consistent screenshots require running the tests in the same environment where the baseline screenshots were generated.",
+   "mechanism": "Font rasterisation, anti-aliasing and GPU paths differ between machines, so identical CSS can produce pixels that differ slightly; a pixel comparison reports these differences as failures.",
+   "effects": {
+    "cognitiveLoad": "not applicable — a record about test tools",
+    "satisfaction": "not applicable",
+    "perceivedIntuitiveness": "not applicable"
+   },
+   "designMoves": [
+    "Store with each baseline picture the browser build and operating system that made it.",
+    "Make and compare baselines on one fixed environment (for this repo: the browser named by PW_CHROMIUM, or GitHub's check run)."
+   ],
+   "antiPatterns": [
+    "Regenerating every baseline on a new machine to make a red visual test green (forbidden by hard rule 3)."
+   ],
+   "howToCheck": {
+    "machine": "Record the browser version and platform in the test output next to each screenshot comparison.",
+    "human": "When a visual test fails after a machine change, compare one failing picture by eye before changing any baseline."
+   },
+   "evidence": {
+    "grade": "C",
+    "kind": "expert-opinion",
+    "strengthNote": "The source of playwright.dev/docs/test-snapshots (microsoft/playwright, docs/src/test-snapshots-js.md, line 20) was read in full on 2026-12-07. It is the tool maker's own statement, not a measured study."
+   },
+   "sources": [
+    {
+     "citation": "Microsoft. Playwright documentation: Visual comparisons (docs/src/test-snapshots-js.md).",
+     "url": "https://raw.githubusercontent.com/microsoft/playwright/main/docs/src/test-snapshots-js.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Engineering knowledge about the test tool, not about design. The text does not say how large the differences are; tolerance settings (maxDiffPixels, threshold) trade sensitivity against false alarms.",
+   "appliesTo": [
+    "e2e-tests",
+    "fit-check",
+    "baselines"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "browser-storage-can-be-cleared",
+   "topic": "frustration-recovery",
+   "principle": "What a page keeps in the browser can be deleted by the browser; say so and give a way out",
+   "claim": "Data that a page stores in the browser (localStorage, IndexedDB, the Cache API) is best-effort by default: when the disk runs short, Chromium and Firefox delete whole origins, least recently used first; Safari with tracking prevention deletes all script-written data of an origin that the person has not interacted with in seven days of browser use. A page can ask for persistent storage with navigator.storage.persist(); Chromium grants or refuses silently by site engagement, Firefox asks the person.",
+   "mechanism": "Browsers treat site data as a cache that they may reclaim, and they delete all of an origin's data at once to avoid inconsistency. A person who reads 'Saved' believes the work is safe; the browser's rules are invisible to them.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "raises when the page states where work is kept and offers a file; a silent loss is a severe negative peak",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Name the scope of a save in the status text (for example 'Saved in this browser, on this computer').",
+    "Offer a download of the work as a file, and say that the file is the copy that survives a cleared browser.",
+    "Call navigator.storage.persist() once, and tell the person whether the browser agreed.",
+    "On Safari, remind the person to download their work after each session."
+   ],
+   "antiPatterns": [
+    "Calling browser storage a backup.",
+    "A status text 'Saved' with no word on where.",
+    "Keeping work that matters only in browser storage, with no export."
+   ],
+   "howToCheck": {
+    "machine": "Assert that the status text names the place of the save; assert that an export control exists; call navigator.storage.persisted() and record the answer.",
+    "human": "Clear the site's data in the browser settings, reopen the page, and restore from the downloaded file."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "Documentation of browser behavior, read in full on 2026-12-07: MDN's page on storage quotas and eviction (last modified 2026-01-05) and the StorageManager.persist() page; Google's web.dev article 'Storage for the web' (last updated 2024-09-23), which dates the Safari seven-day cap to Safari 13.1 and iOS 13.4 and says it does not apply to installed home-screen web apps. These are reference and vendor documents, not a standard: the WHATWG Storage Standard was not reachable from this session. Behavior can change with any browser release."
+   },
+   "sources": [
+    {
+     "citation": "MDN Web Docs. Storage quotas and eviction criteria (last modified 2026-01-05).",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria",
+     "verified": "read-page"
+    },
+    {
+     "citation": "MDN Web Docs. StorageManager: persist() method.",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist",
+     "verified": "read-page"
+    },
+    {
+     "citation": "web.dev (Google). Storage for the web (last updated 2024-09-23).",
+     "url": "https://web.dev/articles/storage-for-the-web",
+     "verified": "read-page"
+    },
+    {
+     "citation": "web.dev (Google). Persistent storage.",
+     "url": "https://web.dev/articles/persistent-storage",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "MDN and web.dev say that eviction of regularly visited sites is rare in Chromium; the risk is highest on Safari and on full disks. Persistent storage does not protect against the person clearing site data. Whether persist() works inside a sandboxed frame (such as the private claude.ai page) was not checked. Only Chromium has been tested in this repository.",
+   "appliesTo": [
+    "states",
+    "forms"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "localstorage-is-small-and-blocking",
+   "topic": "performance",
+   "principle": "localStorage suits small settings, not large or growing records",
+   "claim": "localStorage holds strings only, is synchronous (it blocks the page's main thread while it reads or writes), is limited to about 5 MiB per origin, and throws a QuotaExceededError when full. IndexedDB is asynchronous and allows far more data, but it is also best-effort storage.",
+   "mechanism": "Each read and write waits for the disk on the thread that draws the page, and the small fixed quota is shared by every key of the origin, so a list that grows without limit eventually fails to save.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "lowers when a save fails for lack of room or the page stalls during large writes",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Keep localStorage for small settings and small documents; wrap every write in try/catch and handle QuotaExceededError with a visible message.",
+    "Bound any list kept in localStorage, or let the person remove entries and see how much room is left.",
+    "Use IndexedDB for large or growing data, knowing that it is equally subject to eviction."
+   ],
+   "antiPatterns": [
+    "An unbounded history stored in localStorage.",
+    "A write without a try/catch."
+   ],
+   "howToCheck": {
+    "machine": "Fill storage to the quota and assert that the page reports the failed save and keeps the work on screen.",
+    "human": "Use the page until storage is full; confirm the message is clear and nothing is lost silently."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "Read in full on 2026-12-07: MDN ('Browsers can store up to 5 MiB of local storage, and 5 MiB of session storage per origin. Once this limit is reached, browsers throw a QuotaExceededError') and web.dev ('LocalStorage should be avoided because it is synchronous and will block the main thread. It is limited to about 5MB and can contain only strings'). The repository's own measurement found about 5.2 million characters filled the real storage in its test browser (docs/knowledge/sources/browser-storage-across-reload-measurements.md). The HTML standard's Web Storage section was not reachable."
+   },
+   "sources": [
+    {
+     "citation": "MDN Web Docs. Storage quotas and eviction criteria, section Web Storage (last modified 2026-01-05).",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria",
+     "verified": "read-page"
+    },
+    {
+     "citation": "web.dev (Google). Storage for the web (last updated 2024-09-23).",
+     "url": "https://web.dev/articles/storage-for-the-web",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "The blocking cost of small writes is usually negligible; the advice matters for large or frequent writes. Characters and bytes differ (strings are stored as UTF-16 in some browsers), so '5 MiB' is approximate in characters.",
+   "appliesTo": [
+    "performance",
+    "states"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "automated-checks-assist-only",
+   "topic": "verification",
+   "principle": "An automated accessibility check finds part of the problems; a person must check the rest",
+   "claim": "The W3C's guidance on evaluation tools says that tools \"cannot check all accessibility aspects automatically\", that \"human judgement is required\", and that \"web accessibility evaluation tools can not determine accessibility, they can only assist in doing so\". The maker of axe-core, the engine behind many automated scanners, states in its README that axe-core finds \"on average 57% of WCAG issues automatically\" and reports some elements as \"incomplete\" for a person to decide. A scan with no violations therefore does not show that a page meets WCAG.",
+   "mechanism": "Many success criteria depend on meaning (is the alternative text right, is the focus order logical, does the error message help), which a program cannot judge from the page's code and pixels.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Report scan results as findings, never as a pass or a statement of conformance (hard rule 8).",
+    "Pair every scan with the list of what a person must still check: keyboard order, screen-reader reading, zoom, and the meaning of texts.",
+    "Record violations and \"incomplete\" items separately."
+   ],
+   "antiPatterns": [
+    "\"0 violations, so the page is accessible.\"",
+    "A release gate that treats an empty scan as proof."
+   ],
+   "howToCheck": {
+    "machine": "Run the scan and record violations and \"incomplete\" items separately; never turn the result into a pass mark.",
+    "human": "Do the keyboard, zoom and screen-reader passes that a scan cannot do."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "The W3C page was read on w3.org on 2026-12-07, and the builder re-read the quoted sentence the same day; it is guidance from the standards body's outreach group, not a normative standard. The 57% figure is the vendor's own statement in the axe-core 4.14.0 README (read from node_modules on 2026-12-07); the README does not say how it was measured, so it is the vendor's claim (grade C on its own), not a measurement this repository can repeat."
+   },
+   "sources": [
+    {
+     "citation": "W3C Web Accessibility Initiative. Selecting Web Accessibility Evaluation Tools.",
+     "url": "https://www.w3.org/WAI/test-evaluate/tools/selecting/",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Deque Systems. axe-core 4.14.0 README (package file node_modules/axe-core/README.md).",
+     "url": "https://github.com/dequelabs/axe-core",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "The 57% counts issues by volume, not success criteria; other summaries say automation covers a much smaller share of criteria. Use the number only with the vendor's name attached. Tools are still useful: they find many failures quickly and repeatably. This record supports the Honest receipt's three columns and the rule that axe-core findings never change the Fit check's status (decision D91).",
+   "appliesTo": [
+    "fit-check",
+    "receipt",
+    "floors",
+    "wording-of-claims"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "focus-ring-survives-forced-colors",
+   "topic": "focus",
+   "principle": "Draw the focus ring with outline, because forced-colors mode deletes box-shadow",
+   "claim": "When a person turns on a forced-colors setting (for example Windows contrast themes), the browser computes box-shadow and text-shadow to none and replaces colors, including outline-color, with system colors. A focus ring drawn only with box-shadow, together with outline: none, therefore disappears for exactly the people who chose high contrast; a ring drawn with outline stays visible in a system color.",
+   "mechanism": "Forced-colors mode replaces the author's colours with a small set of system colours and removes shadows, so that text and controls keep the contrast that the person chose. A ring drawn as a shadow is removed with the other shadows; an outline is kept and recoloured.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Draw the focus indicator with outline (and outline-offset), for example 2px solid in the focus colour.",
+    "If a shadow ring is wanted for looks, add outline: 2px solid transparent as well; forced colors turns the transparent outline visible."
+   ],
+   "antiPatterns": [
+    "outline: none with a box-shadow ring and nothing else."
+   ],
+   "howToCheck": {
+    "machine": "For every focusable element, read the computed outline-style on :focus-visible; flag \"none\" when the only indicator is box-shadow. Emulate forced-colors: active (Chromium can emulate it) and compare the focused and unfocused screenshots.",
+    "human": "Turn on a contrast theme in the operating system and tab through the page."
+   },
+   "evidence": {
+    "grade": "A",
+    "kind": "law-or-standard",
+    "strengthNote": "Specification text (CSS Color Adjustment Module Level 1, a W3C Candidate Recommendation) read in full on 2026-12-07; MDN states the same. How many visitors use forced colors was not measured here. The builder re-read the quoted sentence on w3.org the same day."
+   },
+   "sources": [
+    {
+     "citation": "W3C. CSS Color Adjustment Module Level 1, section on forced color mode: 'box-shadow and text-shadow compute to none'.",
+     "url": "https://www.w3.org/TR/css-color-adjust-1/",
+     "verified": "read-page"
+    },
+    {
+     "citation": "MDN Web Docs. forced-colors media feature: 'box-shadow is forced to none'.",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "If a design must use a shadow ring for looks, it can add outline: 2px solid transparent, which becomes visible when colors are forced. Testing forced colors needs a real browser setting; an automated contrast check does not see it.",
+   "appliesTo": [
+    "focus",
+    "states",
+    "craft-rules"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "percentage-radius-makes-ellipse",
+   "topic": "shape",
+   "principle": "A pill needs a large length radius; 50% makes an ellipse",
+   "claim": "Percentage values in border-radius refer to the box's width for the horizontal radius and to its height for the vertical radius, so border-radius: 50% on a box that is wider than it is tall draws an ellipse, not a capsule. A capsule (stadium) shape comes from a length larger than half the height, such as 9999px: browsers must shrink radii that overlap until they fit, which leaves half-circles at both ends.",
+   "mechanism": "Each corner has a horizontal and a vertical radius; a percentage resolves against the box's width for one and its height for the other, so on a wide box the two radii differ and the corner is elliptical. A length larger than the box allows is scaled down by one factor for all corners, so both radii become half the height and the ends become half-circles.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "For a pill (stadium) shape, set a length radius such as 9999px.",
+    "Keep 50% for circles on square boxes (avatars, icon buttons)."
+   ],
+   "antiPatterns": [
+    "border-radius: 50% on a wide button that is meant to look like a pill."
+   ],
+   "howToCheck": {
+    "machine": "For elements whose computed border-radius is a percentage, compare width and height; flag 50% where width differs from height.",
+    "human": "Look at the button at the widths 375, 768 and 1280: are the ends half-circles?"
+   },
+   "evidence": {
+    "grade": "A",
+    "kind": "law-or-standard",
+    "strengthNote": "Specification text (CSS Backgrounds and Borders Level 3, sections 4.2 and 4.5) read in full on 2026-12-07. The builder re-read the quoted sentence on w3.org the same day."
+   },
+   "sources": [
+    {
+     "citation": "W3C. CSS Backgrounds and Borders Module Level 3, 4.2 'Percentages for the horizontal radius refer to the width of the border box'; 4.5 'Overlapping Curves'.",
+     "url": "https://www.w3.org/TR/css-backgrounds-3/",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "50% is correct for a circle on a square box (icon button, avatar). This record is about geometry, not about whether round shapes are liked (see curvature-preference, folklore-rounded-buttons-click-more).",
+   "appliesTo": [
+    "shape",
+    "radius",
+    "tokens",
+    "buttons"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "custom-properties-not-in-media-queries",
+   "topic": "tokens",
+   "principle": "A custom property cannot set a breakpoint",
+   "claim": "var() is valid only inside property values; it cannot appear in selectors, property names, or media-query conditions. A token file that defines breakpoints as custom properties (--bp-md: 768px) therefore cannot drive @media (min-width: var(--bp-md)); the breakpoint value must be written into each media query or produced by a build step.",
+   "mechanism": "A media query is evaluated for the whole document before any element's custom properties exist, so there is no element whose variable the condition could read.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Write breakpoint values directly into each media query, or generate the queries from the token file in a build step.",
+    "Keep breakpoints in tokens.json as documentation, and say that tokens.css cannot drive them."
+   ],
+   "antiPatterns": [
+    "@media (min-width: var(--bp-md)) — the browser drops the rule."
+   ],
+   "howToCheck": {
+    "machine": "Search the style sheets for var( inside @media or @container conditions.",
+    "human": "Resize the window across each breakpoint and watch the layout change."
+   },
+   "evidence": {
+    "grade": "A",
+    "kind": "law-or-standard",
+    "strengthNote": "Specification text (CSS Custom Properties for Cascading Variables Level 1) and MDN read on 2026-12-07. The builder re-read the quoted sentence on w3.org the same day."
+   },
+   "sources": [
+    {
+     "citation": "W3C. CSS Custom Properties for Cascading Variables Module Level 1: 'The var() function can not be used as property names, selectors, or anything else besides property values.'",
+     "url": "https://www.w3.org/TR/css-variables-1/",
+     "verified": "read-page"
+    },
+    {
+     "citation": "MDN Web Docs. var(): 'cannot be used in property names, selectors or anything else besides property values'.",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/var",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Container queries and future custom media (@custom-media, a draft) do not change this for today's browsers; check support before relying on any draft feature.",
+   "appliesTo": [
+    "tokens",
+    "breakpoints",
+    "vision-export",
+    "fitter"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "native-modal-dialog",
+   "topic": "overlays",
+   "principle": "Build an 'Are you sure?' question on the native dialog element",
+   "claim": "A <dialog> opened with showModal() makes the rest of the page inert, moves focus into the dialog, closes on Escape, and is exposed to assistive technology as a modal dialog (implicit aria-modal=true). The keyboard behavior that the ARIA Authoring Practices describe for a modal dialog (Tab and Shift+Tab stay inside; focus moves inside on open) then comes from the browser instead of hand-written focus-trap code. The author still chooses initial focus (autofocus) and returns focus to the control that opened the dialog.",
+   "mechanism": "The browser holds one top layer and an inert flag for the rest of the page; showModal() puts the dialog in the top layer and makes everything else inert, so focus and pointer input cannot leave it.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Open an \"Are you sure?\" question with dialog.showModal(), not with a div.",
+    "Set initial focus with autofocus on the least destructive choice, and return focus to the control that opened the dialog when it closes.",
+    "Ask only before an action that cannot be undone (see undo-and-forgiveness)."
+   ],
+   "antiPatterns": [
+    "A div styled as a dialog with hand-written focus-trap code.",
+    "dialog.show() (not modal) for a question that must be answered."
+   ],
+   "howToCheck": {
+    "machine": "Open the dialog; press Tab repeatedly and assert that focus never leaves it; press Escape and assert that it closes and that focus returns to the opener.",
+    "human": "Use the dialog with the keyboard only and with a screen reader."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "MDN (documentation of the HTML standard) and the W3C ARIA Authoring Practices Guide modal dialog pattern (a W3C note, not a standard) were read on 2026-12-07. The WHATWG HTML standard itself was not reachable, so this record is graded B, not A."
+   },
+   "sources": [
+    {
+     "citation": "MDN Web Docs. <dialog>: The Dialog element (accessibility section).",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog",
+     "verified": "read-page"
+    },
+    {
+     "citation": "W3C WAI. ARIA Authoring Practices Guide, Dialog (Modal) Pattern.",
+     "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "A Mockup carries no script (hard rule 6), so the Studio can only show the dialog open; the Fitter's build must open it. A confirmation question is for actions that cannot be undone (see undo-and-forgiveness).",
+   "appliesTo": [
+    "overlays",
+    "confirm",
+    "dialog",
+    "fitter"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "status-messages-announced",
+   "topic": "overlays",
+   "principle": "A notice after an action must reach a screen reader without moving focus",
+   "claim": "WCAG 2.2 success criterion 4.1.3 Status Messages (Level AA) requires that a status message (a change that reports success, results, waiting, progress, or errors, without changing context) can be programmatically determined through role or properties, so assistive technology can present it without the message receiving focus. In practice this means role=status (or aria-live=polite) for a routine notice and role=alert for an urgent one, present in the page before the text changes.",
+   "mechanism": "A screen reader reads where focus is. A notice that appears elsewhere is missed unless it sits in a live region, which the screen reader watches and reads out when its text changes.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Put the notice in an element with role=\"status\" (routine) or role=\"alert\" (urgent) that exists in the page before its text changes.",
+    "Do not move focus to a routine notice.",
+    "Do not remove a notice on a fixed short timer; let the person dismiss it."
+   ],
+   "antiPatterns": [
+    "Inserting a new element that carries role=\"status\" and its text at the same moment (some screen readers miss it).",
+    "A toast that vanishes after three seconds with the only copy of an error."
+   ],
+   "howToCheck": {
+    "machine": "After the action, assert that the message text sits inside an element with role=\"status\", role=\"alert\" or aria-live, and that the element existed before the action.",
+    "human": "Do the action with a screen reader on and listen."
+   },
+   "evidence": {
+    "grade": "A",
+    "kind": "law-or-standard",
+    "strengthNote": "Normative text and the glossary definition of 'status message' read in WCAG 2.2 on 2026-12-07. The practical advice (role=status, region present beforehand) is common practice and was not checked against screen-reader tests here. The builder re-read the criterion's number, name and level (4.1.3 Status Messages, AA) on w3.org the same day."
+   },
+   "sources": [
+    {
+     "citation": "W3C. Web Content Accessibility Guidelines (WCAG) 2.2, Success Criterion 4.1.3 Status Messages (Level AA), and the definition of 'status message'.",
+     "url": "https://www.w3.org/TR/WCAG22/",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "The criterion says nothing about how long a notice stays; the Overlay 'notice' record covers timing. Whether a notice that removes itself falls under 2.2.1 Timing Adjustable is a judgement this record does not settle.",
+   "appliesTo": [
+    "overlays",
+    "notice",
+    "feedback",
+    "fitter"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "alert-fatigue-override",
+   "topic": "attention",
+   "principle": "When most alerts need no action, people learn to ignore or override all of them",
+   "claim": "In hospitals, most alarms from patient monitors need no action, and clinicians respond by silencing, ignoring or overriding them. One study of five intensive care units counted 2,558,760 alarms in 31 days. A review of 17 studies found that doctors overrode 49 to 96 percent of drug-safety alerts. The Joint Commission's database recorded 98 alarm-related adverse events from January 2009 to June 2012, 80 of them deaths, and named alarm fatigue as the most common contributing factor. The remedies that patient-safety bodies recommend are fewer and more specific alerts, sorted by severity, with only the most severe ones allowed to interrupt.",
+   "mechanism": "An alert is a request for attention. Each alert that turns out to need nothing teaches the person that the next one probably needs nothing too, so the response becomes automatic dismissal. Human-engineering standards for aircraft handle this by giving each alert a class (warning: act now; caution: act soon; advisory: note) and letting only warnings interrupt.",
+   "effects": {
+    "cognitiveLoad": "raises: every needless alert costs a decision",
+    "satisfaction": "lowers: repeated needless interruptions frustrate (see interruptions-cost-stress)",
+    "perceivedIntuitiveness": "unknown: not measured in the cited studies"
+   },
+   "designMoves": [
+    "Ask 'Are you sure?' only before an action that cannot be undone; for everything else, act and offer Undo (see undo-and-forgiveness).",
+    "Give each notice one severity class and let only the highest class interrupt the visitor.",
+    "Word each alert so that it names what happened and what to do; a vague alert trains dismissal.",
+    "Show a must-see message where the visitor is already looking, in the page's own style, not in an advertisement-like box (see banner-blindness)."
+   ],
+   "antiPatterns": [
+    "A confirmation question before routine, reversible actions.",
+    "Several notices on one screen with the same visual weight.",
+    "Alerts that repeat after the visitor has dismissed them."
+   ],
+   "howToCheck": {
+    "machine": "Count confirmation dialogs per flow and flag any attached to an action that has an undo path. Count simultaneous notices per view and flag more than one interrupting element.",
+    "human": "Walk through the main task and note each interruption. For each, ask: would the visitor lose something real if it were not there?"
+   },
+   "evidence": {
+    "grade": "A-",
+    "kind": "peer-reviewed-observational",
+    "strengthNote": "Drew et al. (2014, PLoS ONE): 461 adults in five ICUs at one hospital over 31 days; 88.8% of 12,671 annotated arrhythmia alarms were false positives. van der Sijs et al. (2006, JAMIA): a review of 17 studies of drug-safety alerts. Joint Commission Sentinel Event Alert 50 (April 2013): voluntary reports, which the alert itself says are not an epidemiological data set. Reviews give 72 to 99 percent of monitor alarms as false or needing no action, depending on definitions. All seen only as search-engine summaries in this session. The transfer from clinical monitors to web pages is an inference: no study of alert fatigue on websites was checked."
+   },
+   "sources": [
+    {
+     "citation": "Drew, B. J., Harris, P., Zègre-Hemsey, J. K., et al. (2014). Insights into the problem of alarm fatigue with physiologic monitor devices: A comprehensive observational study of consecutive intensive care unit patients. PLoS ONE, 9(10), e110274.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4206416",
+     "verified": "search-snippet"
+    },
+    {
+     "citation": "van der Sijs, H., Aarts, J., Vulto, A., & Berg, M. (2006). Overriding of drug safety alerts in computerized physician order entry. Journal of the American Medical Informatics Association, 13(2), 138-147.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1447540",
+     "verified": "search-snippet"
+    },
+    {
+     "citation": "The Joint Commission (2013). Sentinel Event Alert, Issue 50: Medical device alarm safety in hospitals. 8 April 2013.",
+     "url": "https://digitalassets.jointcommission.org/api/public/content/f65e5c9df2b94000a99445e0a7877007",
+     "verified": "search-snippet"
+    },
+    {
+     "citation": "AHRQ Patient Safety Network. Alert fatigue (primer).",
+     "url": "https://psnet.ahrq.gov/primer/alert-fatigue",
+     "verified": "search-snippet"
+    },
+    {
+     "citation": "US Department of Defense. MIL-STD-411F, Aircrew Station Alerting Systems (10 March 1997; Validation Notice 1, 23 August 2019). Defines warning, caution and advisory classes.",
+     "url": null,
+     "verified": "search-snippet"
+    }
+   ],
+   "caveats": "The studies concern hospital monitors and prescribing systems, where a missed alert can kill; a website's stakes are lower, and so is the evidence that the same learning happens at the same speed. The figures for false alarms vary widely with the definition of 'false' and 'actionable'. Some interruptions are wanted, such as a warning before a payment. This record extends interruptions-cost-stress and supports the Overlays 'Are you sure?' question and 'Notice after an action'.",
+   "appliesTo": [
+    "states",
+    "forms",
+    "emphasis",
+    "copy"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "disclosed-defaults-still-work",
+   "topic": "choice-architecture",
+   "principle": "Telling people that an option is pre-selected does not stop the pre-selection from working",
+   "claim": "In an experiment on advance medical directives, people were defaulted into one option and told so, either before or after choosing, and allowed to change. The default kept most of its effect. Later experiments, as a 2022 review reports, found mostly no loss of effectiveness when defaults were disclosed. Honesty about a default therefore costs little, which removes the business excuse for hiding one.",
+   "mechanism": "Defaults work mostly through effort, implied recommendation and inertia, not through concealment. Disclosure removes the deception without removing the effort saved.",
+   "effects": {
+    "cognitiveLoad": "lowers: the visitor can accept a stated, sensible default without deliberating",
+    "satisfaction": "unknown: not measured in the cited studies",
+    "perceivedIntuitiveness": "unknown: not measured in the cited studies"
+   },
+   "designMoves": [
+    "Pre-select only the option that serves the visitor, and say in plain words that it is pre-selected and why.",
+    "Before publishing a default, ask: could we tell the visitor exactly what this does and why, and still defend it? (Thaler and Sunstein's publicity test.)"
+   ],
+   "antiPatterns": [
+    "A pre-selected paid add-on or data-sharing option.",
+    "A default that would not survive being explained to the visitor."
+   ],
+   "howToCheck": {
+    "machine": "Flag pre-checked optional checkboxes and pre-selected paid options (see deceptive-patterns-work-then-backfire).",
+    "human": "For each default, write one sentence explaining it to the visitor. If the sentence would embarrass the site's owner, change the default."
+   },
+   "evidence": {
+    "grade": "A-",
+    "kind": "peer-reviewed-experiment",
+    "strengthNote": "Loewenstein, Bryce, Hagmann and Rajpal (2015) ran an online experiment on end-of-life choices; disclosure before or after the choice did not significantly reduce the default's effect. A 2022 review in Frontiers in Psychology cites null effects of transparency in Steffel et al. (2016) and Bruns et al. (2018). All seen only as search-engine summaries in this session; sample sizes not confirmed. The ethical publicity test itself is a normative principle, not an empirical finding."
+   },
+   "sources": [
+    {
+     "citation": "Loewenstein, G., Bryce, C., Hagmann, D., & Rajpal, S. (2015). Warning: You are about to be nudged. Behavioral Science & Policy, 1(1), 35-42.",
+     "url": "https://www.cmu.edu/dietrich/sds/docs/loewenstein/WarningAboutNudged.pdf",
+     "verified": "search-snippet"
+    },
+    {
+     "citation": "Bruns, H., Kantorowicz-Reznichenko, E., Klement, K., Luistro Jonsson, M., & Rahali, B. (2018). Can nudges be transparent and yet effective? Journal of Economic Psychology, 65, 41-59. (Known here through a 2022 review.)",
+     "url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2022.981497/full",
+     "verified": "search-snippet"
+    }
+   ],
+   "caveats": "The experiments concern one-off choices (medical directives, donations, contributions), not repeated use of a website. The finding says that disclosure does not break a default; it does not say that manipulative designs stop working when disclosed, which is unproven. This record extends defaults-are-powerful and deceptive-patterns-work-then-backfire. Bruns et al. (2018): author list and pages recalled, not confirmed.",
+   "appliesTo": [
+    "forms",
+    "copy",
+    "onboarding"
+   ],
+   "reviewBy": "2027-12-07"
+  },
+  {
+   "id": "coga-supplemental-objectives",
+   "topic": "cognitive-accessibility",
+   "principle": "Design for cognitive and learning disabilities with the W3C's eight objectives; they go beyond WCAG and are not a conformance test",
+   "claim": "The W3C note 'Making Content Usable for People with Cognitive and Learning Disabilities' (COGA) groups its advice under eight objectives: help users understand what things are and how to use them; find what they need; use clear and understandable content; avoid mistakes and know how to correct them; help users focus; ensure processes do not rely on memory; provide help and support; support adaptation and personalization. Its patterns include: controls and content do not move unexpectedly (4.5.1), let users control when content moves or changes (4.9.1), use clear words (4.4.1), provide a summary of long documents (4.4.8), provide alternatives for numerical concepts (4.4.13), limit interruptions (4.6.1). The note states that its guidance is supplemental to WCAG and not required for WCAG conformance, and that users with cognitive and learning disabilities \"are less likely to have a formal diagnosis of a disability than individuals with physical and sensory difficulties\".",
+   "mechanism": "Cognitive and learning disabilities affect memory, attention, language, reasoning and the handling of numbers. A page that moves, interrupts, uses rare words or asks a person to remember things across steps adds to the very load these people cannot carry; the patterns remove that load.",
+   "effects": {
+    "cognitiveLoad": "lowers (the patterns aim at it; the note reports no measurement)",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Keep controls and content in place unless the person moves them (pattern 4.5.1).",
+    "Let the person control when content moves or changes (4.9.1).",
+    "Use clear, common words (4.4.1); summarise long texts (4.4.8).",
+    "Limit interruptions (4.6.1); never ask the person to remember something from an earlier step.",
+    "Offer adaptations as choices; never ask for a diagnosis."
+   ],
+   "antiPatterns": [
+    "Calling a page \"COGA compliant\" (the note is not a conformance standard).",
+    "Auto-advancing carousels and content that rearranges itself."
+   ],
+   "howToCheck": {
+    "machine": "Flag content that moves or changes without a person's action (auto-advancing elements, timers); flag steps that require information shown only on an earlier step.",
+    "human": "Walk the main task as a first-time visitor who is tired or distracted; note every point where you must remember, decide under time pressure, or guess a word's meaning."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "Read in full on w3.org on 2026-12-07: W3C Working Group Note of 29 April 2021, written by the Cognitive and Learning Disabilities Accessibility Task Force. It is consensus guidance from the standards body, informed by research and user input, but it is informative, not a standard, and its patterns are not individually tested; hence B, not A. The builder re-read on w3.org on 2026-12-07 the eight objective names, the six pattern numbers and names, and the two quoted sentences."
+   },
+   "sources": [
+    {
+     "citation": "W3C (2021). Making Content Usable for People with Cognitive and Learning Disabilities. W3C Working Group Note, 29 April 2021. Editors: L. Seeman-Horwitz, R. Bradley Montgomery, S. Lee, R. Ran.",
+     "url": "https://www.w3.org/TR/coga-usable/",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Never cite COGA as proof of conformance or as a measured effect. A pattern helps some people and can hinder others (a reminder can support memory or cause anxiety); offer adaptations, do not impose them. Do not ask for a diagnosis to give an adaptation: the note itself says many affected users have none.",
+   "appliesTo": [
+    "floors",
+    "craft-rules",
+    "studio-own-design",
+    "overlays",
+    "brief",
+    "states"
+   ],
+   "reviewBy": "2027-12-07"
+  }
+ ]
+}

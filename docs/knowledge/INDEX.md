@@ -40,3 +40,10 @@ Four AI assistants wrote 76 records on 2026-11-14, one research task each (decis
 - `kb-japanese-design.json`: 16 records on Japanese design (the ideas behind the minimal look, where the popular lists come from, the counter-evidence of dense Japanese web pages). Tags: look, japanese-design.
 
 Ingested: 2026-11-14.
+
+## Review of a reference volume (2026-12-07)
+
+- **[Kimi's volume "The Complete Frontend UI/UX Reference & North Star Manual"](sources/kimi-reference-volume.md)** — A 260-page reference written by an AI model; about a third serves Frontend Focus, and it carries errors in standards facts, CSS facts and research citations, each corrected in `docs/reference/ui-ux-reference-v2.md`. Tags: reference, accessibility, css, components, research-claims, review. Ingested: 2026-12-07.
+- `kb-reference-review.json`: 14 records drawn from the review (decision D92). Six research helpers proposed them; the builder merged duplicates (four records on `aria-disabled` became one, two on automated checks became one) and re-read the key sentences of the W3C sources. Eleven rest on pages read in full; two (`alert-fatigue-override`, `disclosed-defaults-still-work`) rest only on search summaries, as their sources say; one source of `design-tokens-format-2025-10` was not opened. Each record carries a review date (`reviewBy`, 2027-12-07), a field the older data files lack. `alert-fatigue-override` uses the evidence kind `peer-reviewed-observational`, which the older files do not use. The review also added two sources, two design moves and one caveat to the existing record `color-not-alone`. Tags: states, css, overlays, verification, storage, cognitive-accessibility.
+
+The owner's two schedules that the volume reproduced are in `docs/sources/` as text: `2026-12-07-anvil-roadmap.md` and `2026-12-07-audit-rubric.md`. They are the owner's source files, not knowledge-base records; Version 2, chapter 12, says what it uses from them and what it rejects.
