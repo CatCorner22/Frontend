@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PARAMS, DIRECTIONS, NOT_CHECKED, PAIRS, RADIUS_SLIDER_TOP, SMALL_BUSINESS_CSS, STEPS, TOKEN_OF, UNUSED_BY_MOCKUP, activeTunables, deriveTokens, resolvePatch, tokenNamesUsedByStylesheet, tokensToCss, unexpectedUnusedTokens, type DesignParams } from '../src/index.js';
-import { contrastHex, everyDesign, remeasure } from './helpers.js';
+import { DEFAULT_PARAMS, DIRECTIONS, NOT_CHECKED, PAIRS, RADIUS_SLIDER_TOP, SMALL_BUSINESS_CSS, STEPS, TOKEN_OF, activeTunables, deriveTokens, resolvePatch, tokensToCss, type DesignParams } from '../src/index.js';
+import { UNUSED_BY_MOCKUP, contrastHex, everyDesign, remeasure, tokenNamesUsedByStylesheet, unexpectedUnusedTokens } from './helpers.js';
 
 const designs = everyDesign();
 const direction = (id: string): DesignParams => DIRECTIONS.find((d) => d.id === id)!.params;
