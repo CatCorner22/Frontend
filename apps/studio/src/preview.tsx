@@ -43,7 +43,7 @@ export function tokensFor(params: DesignParams, profile: A11yProfile): Derived {
 }
 
 /** Build the Mockup document for a set of design parameters. Links inside a preview are inert (they lead nowhere). */
-export function mockupHtml(project: Project, params: DesignParams, options: MockupOptions): MockupResult {
+export function mockupHtml(project: Pick<Project, 'a11y' | 'content'>, params: DesignParams, options: MockupOptions): MockupResult {
   const shown = options.wireframe ? wireframeParams(params) : params;
   const overlays = options.overlays ?? [];
   const key = JSON.stringify([shown, project.a11y, project.content, options.focus, options.still, overlays]);

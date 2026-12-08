@@ -367,7 +367,8 @@ function OwnCardActions({ id, name }: { id: string; name: string }): React.JSX.E
 }
 
 function DirectionCard({ direction, own = false }: { direction: Direction; own?: boolean }): React.JSX.Element {
-  const project = useStudio((s) => s.project);
+  // Only the accessibility setting reaches a card's picture: a card does not draw again while the owner types the project's name (PERF-006).
+  const a11y = useStudio((s) => s.project.a11y);
   const request = useStudio((s) => s.requestDirection);
   const skins = skinsOf(direction);
   // `null`: the Direction's own colors. A skin changes colors only; the Direction's layout, letters, and shapes stay.
@@ -375,7 +376,7 @@ function DirectionCard({ direction, own = false }: { direction: Direction; own?:
   const skin = skinId === null ? undefined : findSkin(skinId);
   const params = useMemo(() => (skin ? skinParams(direction, skin) : direction.params), [direction, skin]);
   // A card keeps the sample practice whatever the owner's own texts are: from card to card only the design may differ.
-  const html = useMemo(() => mockupHtml({ ...project, content: SAMPLE_CONTENT }, params, { wireframe: false, focus: 'top', still: true }).html, [project.a11y, params]);
+  const html = useMemo(() => mockupHtml({ a11y, content: SAMPLE_CONTENT }, params, { wireframe: false, focus: 'top', still: true }).html, [a11y, params]);
   const twoColors = direction.params.colorStrategy === 'duo';
   // What the contrast checks would note on this start under "Warn me", whatever the open project's own setting.
   const notes = useMemo(() => tokensFor(params, 'advise').issues, [params]);
@@ -760,7 +761,7 @@ function StepsView(): React.JSX.Element {
             {large.issues.length > 0 && (
               <details>
                 <summary>{large.issues.length === 1 ? '1 contrast note' : `${large.issues.length} contrast notes`} ({s.project.a11y === 'enforce' ? 'adjusted for you' : 'advice; nothing was changed'})</summary>
-                <p>Contrast is how far apart two colors are in lightness, as a ratio. 1 to 1 means no difference; 21 to 1 is black on white. Reading text is usually easy to read from 4.5 to 1 upward.</p>
+                <p>Contrast is how far apart two colors are in lightness, as a ratio. 1 to 1 means no difference; 21 to 1 is black on white. Text is usually easy to read from 4.5 to 1 upward.</p>
                 <ul>{large.issues.map((i) => <li key={i.id}>{describeIssue(i)}</li>)}</ul>
                 {s.project.a11y === 'advise' && <p>To fix a note, pick a darker or lighter color on the Step that sets it, or set “Contrast checks” to “Fix for me”.</p>}
                 <p>The Studio does not check:</p>
@@ -1199,7 +1200,7 @@ function VisionSection(): React.JSX.Element {
   return (
     <section id="vision" aria-labelledby="vision-heading">
       <h2 id="vision-heading">The Vision: files that an AI coding tool builds from</h2>
-      <p className="hint">These seven files carry your design out of the Studio. Each is written afresh from the project as it stands when you press its button, so download them again after you change a Decision. To use them: Put the seven files into one folder, open that folder with your AI coding tool, and ask it to build the home page from VISION.md.</p>
+      <p className="hint">These seven files carry your design out of the Studio. Each is written afresh from the project as it stands when you press its button, so download them again after you change a Decision. To use them: put the seven files into one folder, open that folder with your AI coding tool, and ask it to build the home page from VISION.md.</p>
       {untouched && <p className="note">You have not picked a Direction or decided a Step yet, so these files describe the plain start.</p>}
       <ul className="vision-files">
         {VISION_FILES.map((name) => (
@@ -1385,6 +1386,7 @@ function SummaryView(): React.JSX.Element {
       const error = s.requestImport(data, file.name);
       setMessage(error ? `That file was not opened. ${error} Your open project is unchanged.` : null);
     };
+    reader.onerror = () => setMessage('That file could not be read. Your open project is unchanged.');
     reader.readAsText(file);
   };
 
@@ -1397,7 +1399,7 @@ function SummaryView(): React.JSX.Element {
           You have decided {decided} of {STEPS.length} Steps. This project started from {directionName(s.project, s)}; a Step you have not decided keeps the value it started with.
         </p>
         <p className="teach">
-          <strong>What works today:</strong> you can download the project file and open it here later, and you can download the Vision: seven files that an AI coding tool builds your page from. <strong>What does not exist yet:</strong> the parts that the section “The Vision” lists as left out. A second tool, the Fitter, measures a built page against the Vision; that measurement is called the Fit check. It is not part of this Studio: it runs inside Claude Code, and the file `plugin/README.md` says how to set it up. <strong>Before you build:</strong> the page’s contact form sends nothing by itself. A page of files cannot receive messages, so someone must set up a place that receives them (a form service, or a small program at your host) before the form works; the Vision tells the AI coding tool to say so in its report.
+          <strong>What works today:</strong> you can download the project file and open it here later, and you can download the Vision: seven files that an AI coding tool builds your page from. <strong>What does not exist yet:</strong> the parts that the section “The Vision” lists as left out. A second tool, the Fitter, measures a built page against the Vision; that measurement is called the Fit check. It is not part of this Studio: it runs inside Claude Code, and the file <code>plugin/README.md</code> says how to set it up. <strong>Before you build:</strong> the page’s contact form sends nothing by itself. A page of files cannot receive messages, so someone must set up a place that receives them (a form service, or a small program at your host) before the form works; the Vision tells the AI coding tool to say so in its report.
         </p>
         <p><button type="button" className="btn small" onClick={() => document.getElementById('vision')?.scrollIntoView({ block: 'start' })}>Show me the Vision</button></p>
         <p className="teach">{contentStatus(s.project.content, false)} To change the texts and your three answers about the project, open <a href="#content">Your content</a>.</p>

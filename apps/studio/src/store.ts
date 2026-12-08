@@ -673,9 +673,9 @@ export const useStudio = create<StudioState>((set, get) => {
       const reason = first.result.ok ? '' : first.result.error;
       const kept = keepBackup(first.copy.text, 'A saved copy that could not be read.');
       if (chosen) {
-        if (kept) notes.push(`One saved copy could not be read (${reason}) The Studio kept it untouched; you can download it from the Summary.`);
+        if (kept) notes.push(`One saved copy could not be read. ${reason} The Studio kept it untouched; you can download it from the Summary.`);
         else {
-          notes.push(`One saved copy could not be read (${reason})`);
+          notes.push(`One saved copy could not be read. ${reason}`);
           unkept.push({ label: 'Download the copy that could not be read', fileName: 'unreadable-frontend-focus-project.txt', text: first.copy.text });
         }
       } else {
@@ -686,7 +686,7 @@ export const useStudio = create<StudioState>((set, get) => {
         actions.push(
           { label: 'Download the unreadable copy', run: () => void saveFile('unreadable-frontend-focus-project.txt', first.copy.text) },
           {
-            label: kept ? 'Start a new project (the unreadable copy stays in a backup)' : 'Start a new project and discard the unreadable copy',
+            label: kept ? 'Start a new project (the unreadable copy stays among the kept copies)' : 'Start a new project and discard the unreadable copy',
             run: resumeSaving,
           },
         );

@@ -2423,6 +2423,20 @@ describe('Studio: opening a file', () => {
     await context.close();
   });
 
+  it('says so when the browser cannot read the chosen file, and leaves the open project as it was (board revision R-14, finding ROB-009)', async () => {
+    const { context, page } = await open({ hash: '#summary' });
+    await page.waitForSelector('.summary');
+    // The browser's file reader fails, as it does for a file that was moved or locked after it was chosen.
+    await page.evaluate(() => {
+      FileReader.prototype.readAsText = function readAsText(this: FileReader): void {
+        setTimeout(() => this.dispatchEvent(new ProgressEvent('error')), 0);
+      };
+    });
+    await choose(page, 'project.json', '{}');
+    await expect.poll(() => status(page)).toBe('That file could not be read. Your open project is unchanged.');
+    await context.close();
+  });
+
   it('asks before a file replaces work, and Undo brings the work back (findings FTU-25, SEC-06)', async () => {
     const mine = pick(createProject('My work'), 'nav', 'side-rail');
     const file = JSON.stringify(applyDirection(createProject('A file I only wanted to look at'), 'poster-block'));
@@ -3570,7 +3584,7 @@ describe('Studio: the screens say what is true today, where the owner looks (SPE
     await page.waitForSelector('#vision');
     const words = await page.locator('#vision').innerText();
     expect(words).not.toContain('You have not picked a Direction');
-    for (const part of ['The Vision has all seven of its files', 'security', 'found by search', 'speed', 'people with disabilities', 'no program checks the rest', 'structured data for your business', 'how an Overlay opens and closes', 'every page but the home page', 'section 7', 'section 8', 'section 6', 'Put the seven files into one folder']) expect(words, part).toContain(part);
+    for (const part of ['The Vision has all seven of its files', 'security', 'found by search', 'speed', 'people with disabilities', 'no program checks the rest', 'structured data for your business', 'how an Overlay opens and closes', 'every page but the home page', 'section 7', 'section 8', 'section 6', 'To use them: put the seven files into one folder']) expect(words, part).toContain(part);
     // Since feature F034 the Fit check measures some Floors; the Summary no longer says that no program checks one (finding RV-04).
     expect(words).not.toContain('No program checks a Floor yet');
     expect(words).not.toMatch(/the font files themselves|says the same|two more files|one download that holds/);
