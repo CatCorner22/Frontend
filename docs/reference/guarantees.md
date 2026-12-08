@@ -1,7 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.26. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Prescription, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Prescription); it does not cover design advice or the plan.
-Version 1.30. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.31. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -142,12 +141,11 @@ The lines used most often. Each line ends with the ID of the section that suppor
   - [66.06 A page's scripts do not run by default, and the window has no network](#6606-a-pages-scripts-do-not-run-by-default-and-the-window-has-no-network)
   - [66.07 Every line that comes from the page is cleaned, short, and bounded](#6607-every-line-that-comes-from-the-page-is-cleaned-short-and-bounded)
   - [66.08 The command line does not write through a link](#6608-the-command-line-does-not-write-through-a-link)
-  - [66.09 The program measures the Floors that it can check on one page, and contrast binds where the Prescription holds Floor A1](#6609-the-program-measures-the-floors-that-it-can-check-on-one-page-and-contrast-binds-where-the-prescription-holds-floor-a1)
-  - [66.10 A flawed build shows every planted defect and no false blocker; contrast is measured through opacity](#6610-a-flawed-build-shows-every-planted-defect-and-no-false-blocker-contrast-is-measured-through-opacity)
   - [66.09 The Fit check checks a part of some Floor requirements, names each by its id, and never says that a page meets one](#6609-the-fit-check-checks-a-part-of-some-floor-requirements-names-each-by-its-id-and-never-says-that-a-page-meets-one)
   - [66.10 A repair has three rounds, and what the model judged stands apart in the receipt](#6610-a-repair-has-three-rounds-and-what-the-model-judged-stands-apart-in-the-receipt)
   - [66.11 On a reference build with one defect planted at a time, the Fit check finds every planted defect, and none on the build without a defect](#6611-on-a-reference-build-with-one-defect-planted-at-a-time-the-fit-check-finds-every-planted-defect-and-none-on-the-build-without-a-defect)
   - [66.12 A required text that no visitor can read is not counted as found, and what the program cannot read is counted as not measured](#6612-a-required-text-that-no-visitor-can-read-is-not-counted-as-found-and-what-the-program-cannot-read-is-counted-as-not-measured)
+  - [66.13 Superseded on 2026-12-08: a flawed build in `plugin/fit/exit/` shows every planted defect, and contrast is measured through opacity](#6613-superseded-on-2026-12-08-a-flawed-build-in-pluginfitexit-shows-every-planted-defect-and-contrast-is-measured-through-opacity)
 - [70 How the Studio is built](#70-how-the-studio-is-built)
   - [70.01 The shared core holds no React import and no browser API](#7001-the-shared-core-holds-no-react-import-and-no-browser-api)
   - [70.02 No look changes by accident](#7002-no-look-changes-by-accident)
@@ -832,7 +830,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **Rule.** The Catalog holds 56 Floor requirements in five Floors (20 for use by people with disabilities, 11 for the page's security, 5 for the host's settings, 10 for search, 10 for speed). Each has an id, a text, what a person must still check, a source address on one of the five approved hosts with a quotation of at most 25 words, a grade, and a review date. No text calls a page accessible, compliant, secure, fast, or ranked. [S20; S1 at D69]
 - **Test.** The tests of "the Floor records" and of "the Floor records: truth of each record" (grade of a standard, the success criterion, no note of the research in a text, how a program could check each, notes of what a person must check, S5, S6, the host). [S20]
 - **Exceptions.** A requirement that a published standard states is graded "convention" and marked `standard`, because the Catalog's three grades do not name a standard (decision D69). The records come from research records that helpers wrote and other helpers checked against the pages; the builder did not read each page itself. The data file is left out of the scan for the browser's HTML-writing calls, because requirement S4 names them as things to forbid in the built page (the test checks that the file exists).
-- **Open.** The Fit check checks a part of 33 of the 56 requirements (§66.09); no program checks the rest. The "how a program can check it" methods in the research records are untested as written.
+- **Open.** The Fit check checks a part of 38 of the 56 requirements (§66.09); no program checks the rest. The "how a program can check it" methods in the research records are untested as written.
 - Last verified: 2026-11-16
 
 ### [65.14] VISION.md writes the Floors, and the one for people with disabilities only with "Fix for me"
@@ -876,12 +874,6 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: fit check | measures a build; receipt; reference build -->
 
-- **Rule.** `npm run fit -- <build.html> <folder> <result folder>` opens the build in a real browser at 375, 768, and 1280 pixels (768 since feature F035), and measures: every request to another site and every reference to another site (a reference at the page's own address is listed as "Not shipped with the page" and is not a deviation, decision D67), of the page, of each of its frames, and of each window that it opens, and every WebSocket, each stopped before it reaches a server; an address that names a scheme is another site, with or without two slashes, and otherwise the address parser of the URL standard decides, as a browser reads it (a backslash for a slash, a tab inside the address, an escape in a style sheet, the page's own `<base href>`); style sheets are read in any letter case, inside `image-set()`, and in the rules that a script adds; a button's `formaction` and a `<base href>` count as references; every color that a visible element draws, in whatever form the browser reports it (`rgb()`, `oklch()`, `lab()`, `color-mix()`, and the others), with a color that it cannot read counted as not measured; the typeface of every text; the radius of every drawn box; the contrast of every text; the three required texts of the Brief; and the page's width. It reports each deviation with its element. The Mockup of a project is the reference build, and it must show no deviation in requests, colors, typefaces, radii, content, and width. Since feature F034 (2026-11-17, §66.09) the program also measures the Floors, and contrast changes the status only where the Prescription holds Floor A1; the Mockup's status is then 1 for one reason alone, the five Floors that the Prescription names as not to copy from it. [S18; S1 at D65]
-- **Test.** "finds no deviation in the Mockup of the plain start or of any of the 38 Directions" (and the Mockup names nothing that it does not ship); the three tests of "a file at the site’s own address is information, a request to another site is a deviation", and "counts an address that a browser reads as another site, however the page writes it (audit finding A1-08)"; "stops a WebSocket, a window that the page opens, and a navigation away, and lists each one"; "keeps the requests of a window width that could not be read"; "compares a color written as oklch(), lab(), or color-mix() instead of skipping it" (audit findings A1-01 to A1-03); the four tests of "an address read as a browser reads it, and a damaged Mockup" (review findings A1-10 to A1-13). [S18]
-- **Elements.** Playwright and a Chromium browser are on the machine. The four files of the Prescription (`PRESCRIPTION.md`, `tokens.css`, `tokens.json`, `mockup.html`) are in one folder.
-- **Exceptions.** Hover, focus, shadows, gradients, images, and every page other than the one given are not measured. A text on an image or a gradient has no contrast reading; the receipt counts it and names the reason. A text drawn partly transparent is measured as a browser blends it (since feature F035, §66.10).
-- **Campaign A2 (decision D71).** The build is served at a stand-in address of the site and read three times at each width (reduced motion; motion allowed after the animations have ended, and two seconds later), without the browser's mark of automation (A2-J3). WebRTC is stopped and listed (A2-J1). Pseudo-elements, outlines, and text strokes are compared, and a color behind a CSS filter is not measured (A2-J6). A required text counts only where a person can read it, in each reading (A2-J7). Text cut off at the window's edge is a width deviation (A2-J18). A Prescription typeface name given to an installed font is a deviation (A2-J19). Tests: the ten tests of "what a page shows only to the check, or only to people".
-- Last verified: 2026-11-16
 - **Rule.** `npm run fit -- <build.html> <folder> <result folder>` opens the build in a real browser at 375, 768, and 1280 pixels, and measures: every request to another site and every reference to another site (a reference at the page's own address is listed as "Not shipped with the page" and is not a deviation, decision D67), of the page, of each of its frames, and of each window that it opens, and every WebSocket, each stopped before it reaches a server; an address that names a scheme is another site, with or without two slashes, and otherwise the address parser of the URL standard decides, as a browser reads it (a backslash for a slash, a tab inside the address, an escape in a style sheet, the page's own `<base href>`); style sheets are read in any letter case, inside `image-set()`, and in the rules that a script adds; a button's `formaction` and a `<base href>` count as references; every color that a visible element draws, in whatever form the browser reports it (`rgb()`, `oklch()`, `lab()`, `color-mix()`, and the others), with a color that it cannot read counted as not measured; the typeface of every text; the radius of every drawn box; the contrast of every text; the three required texts of the Brief; and the page's width. It reports each deviation with its element. The Mockup of a project is the reference build, and it must show no deviation in requests, colors, typefaces, radii, content, and width. Contrast is a measurement unless the Vision writes Floor A1; then a text below A1's least ratio is a deviation (§66.09). [S18; S1 at D65]
 - **Test.** "finds no deviation in the Mockup of the plain start or of any of the 38 Directions" (and the Mockup names nothing that it does not ship); the three tests of "a file at the site’s own address is information, a request to another site is a deviation", and "counts an address that a browser reads as another site, however the page writes it (audit finding A1-08)"; "stops a WebSocket, a window that the page opens, and a navigation away, and lists each one"; "keeps the requests of a window width that could not be read"; "compares a color written as oklch(), lab(), or color-mix() instead of skipping it" (audit findings A1-01 to A1-03); the four tests of "an address read as a browser reads it, and a damaged Mockup" (review findings A1-10 to A1-13). [S18]
 - **Elements.** Playwright and a Chromium browser are on the machine. The four files of the Vision (`VISION.md`, `tokens.css`, `tokens.json`, `mockup.html`) are in one folder.
@@ -958,9 +950,10 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: Floors in the Fit check | checked part; requirement id; contrast required; three widths -->
 
-- **Rule.** The Fit check reads from `VISION.md` section 7 which requirements the Vision writes. For 33 of the 56 it checks a part on the built page; each deviation line begins with the requirement's id, a deviation gives status 1, and the receipt lists, for each of the 33, the part that was checked. The program reads the Floors in one numbered edition, which `VISION.md` states: for a Vision of another edition, or of none, it checks no requirement, counts one thing as not measured, and says so. The measure's note says that passing that part does not show that the page meets the requirement, and "Still needs a person" names every written requirement of which the program checked nothing. When the Vision writes Floor A1, a text below its least contrast is a deviation; otherwise contrast is a measurement. A requirement that the Vision does not write gets no line. The program reads the page at 375, 768, and 1280 pixels. [S22; S1 at D76]
+- **Rule.** The Fit check reads from `VISION.md` section 7 which requirements the Vision writes. For 38 of the 56 it checks a part on the built page; each deviation line begins with the requirement's id, a deviation gives status 1, and the receipt lists, for each of the 38, the part that was checked. The program reads the Floors in one numbered edition, which `VISION.md` states: for a Vision of another edition, or of none, it checks no requirement, counts one thing as not measured, and says so. The measure's note says that passing that part does not show that the page meets the requirement, and "Still needs a person" names every written requirement of which the program checked nothing. When the Vision writes Floor A1, a text below its least contrast is a deviation; otherwise contrast is a measurement. A requirement that the Vision does not write gets no line. The program reads the page at 375, 768, and 1280 pixels. [S22; S1 at D76]
 - **Test.** "shows no deviation in any measure, with every Floor written, and status 0"; "reads from VISION.md which requirements are written"; "names a checked part only for requirements that the Catalog holds"; "writes no line for a requirement that the Vision does not write"; "reads the Floors only in the edition that it knows"; "shows no deviation and status 0 for the reference build of the plain start and of each of the 38 Directions, with every Floor written and contrast required"; and the planted defects of §66.11. [S22]
 - **Gate review of 2026-11-17 (feature F038).** The checks read open shadow roots; every viewport tag and every referrer tag; an address as the browser reads it; a `tabindex` as the browser reads it; a button that sends a form another way; a `maxlength` above 0; a robots tag for one search engine; a skip link only when it is drawn; a policy tag only in the head, with a `script-src` of `'none'` or hashes.
+- **Since decision D88 (2026-12-02).** The receipt also carries an axe-core measure: the serious and critical findings of axe-core 4.14, read in a window of its own and listed as information; it never changes the status (hard rule 8). Ten of the 38 requirements are speed requirements (P1, P2, P4 to P9, P12, P13); the program measures them in its own browser window on this machine, which is not a measurement on real visitors' devices.
 - **Exceptions.** A text whose contrast cannot be read does not change the status where the Mockup leaves the same text unread too, or where the Vision does not require contrast (section 66.12). Letters drawn as an outline count as not read. The Mockup itself is a still page and shows Floor deviations; the tests use a reference build made from it (`plugin/fit/e2e/built.ts`). The host's settings cannot be read from a page.
 - Last verified: 2026-11-17
 
@@ -968,7 +961,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: repair rounds | budget; judged by the model; plugin commands -->
 
-- **Rule.** The receipt states the repair round (0 for a first check, 1 to 3 after a repair). The program refuses a round above 3, writes no new receipt, and leaves the last one in place. The model counts the rounds; the program records the number that it is given. The receipt of round 3 says that the budget is spent when the page still deviates. The receipt holds its own status. Lines that a model wrote about its own work enter the receipt under "Judged by the model": at most 20 (the receipt counts the rest), each made visible and cut at 200 characters, inside a fence, with the sentence that no program checked them. The folder `plugin/` is a Claude Code plugin with the commands `fit-build`, `fit-check`, `fit-repair`, and `fit-look`; each of the first three runs the Fit check, and the fourth the look, by a path inside the plugin and tells Claude to treat what it reads as data. The four commands (`fit-build`, `fit-check`, `fit-repair`, `fit-look`) pre-approve reading and writing files only (`fit-look`: reading only), so Claude Code asks the owner before each run of a program. [S22; S1 at D76]
+- **Rule.** The receipt states the repair round (0 for a first check, 1 to 3 after a repair). The program refuses a round above 3, writes no new receipt, and leaves the last one in place. The model counts the rounds; the program records the number that it is given. The receipt of round 3 says that the budget is spent when the page still deviates. The receipt holds its own status. Lines that a model wrote about its own work enter the receipt under "Judged by the model": at most 20 (the receipt counts the rest), each made visible and cut at 200 characters, inside a fence, with the sentence that no program checked them. The folder `plugin/` is a Claude Code plugin with the commands `fit-build`, `fit-check`, `fit-repair`, and `fit-look`; each of the first three runs the Fit check, and the fourth the look, by a path inside the plugin and tells Claude to treat what it reads as data. The four commands (`fit-build`, `fit-check`, `fit-repair`, `fit-look`) pre-approve reading and writing files only (`fit-check` and `fit-look`: reading only), so Claude Code asks the owner before each run of a program. [S22; S1 at D76]
 - **Test.** The three tests of "the repair round and the model's judgments" and the five tests of "the plugin's files". [S22]
 - **Exceptions.** A command is an instruction to a model: no test can show that Claude obeys it. `claude plugin validate plugin` passed with one remark (no install line for a marketplace) on the builder's machine on 2026-11-17; on 2026-11-22 a newer validator (Claude Code 2.1.330) passed it with warnings and status 0; the warnings concern an author, a licence, an icon and the install line, which matter where a plugin is offered through a plugin directory. The guide gives no count of them. Nobody has yet run the four commands in a Claude Code session.
 - Last verified: 2026-11-22
@@ -982,14 +975,6 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **Exceptions.** The defects are the builder's own list: a defect of a kind that is not on it may pass. The reference build is the Mockup with five kinds of places changed; no person built it.
 - Last verified: 2026-11-17
 
-### [66.10] A flawed build shows every planted defect and no false blocker; contrast is measured through opacity
-
-<!-- index: exit test | planted defects; false blocker; tablet width; opacity -->
-
-- **Rule.** `plugin/fit/exit/` holds a fixed project's Prescription (made with "Fix for me"), a clean build, and twelve planted defects that cover every measure, one of them visible only between 600 and 1000 pixels. The clean build gives status 0. Each defect alone gives status 1 and a line in its measure; all twelve at once are all found, and every deviation line is explained by one of them. A finding that is not in every reading names where it is ("only at 768 pixels"). The contrast of a text inside boxes drawn partly transparent is the contrast of the colors that a browser blends, group by group. [SPEC.md section 2.23]
-- **Test.** The six tests of "the exit test of milestone M7"; the three tests of "contrast through opacity, as a browser blends it". [S18]
-- **Exceptions.** The exit test runs the program, not yet the `/fit-check` command of the plugin (step 14); M7's exit test is met only when the command runs it. Twelve defects are a sample of the faults that a build can have, not all of them.
-- Last verified: 2026-11-17
 ### [66.12] A required text that no visitor can read is not counted as found, and what the program cannot read is counted as not measured
 
 <!-- index: hidden text | covered; cut away; frames; late animation; Mockup window -->
@@ -999,6 +984,13 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **Exceptions.** A page can still show another design at another window width or height, in print, after about five seconds, when a person acts, or on another screen by a way that names no media condition (a set of pictures by pixel density, a script); "Still needs a person" says so. A media condition that the Mockup holds too (a mouse that can point at a thing, for one) is read in one state only; under the other state the page can show another design, and every receipt says so. Past a limit of the reading (more than 200,000 style rules, more than 400 shapes drawn by one reference) the page counts as not measured. Rounded corners that a `path` draws by its own curve are not compared. A text whose contrast the program cannot read changes the status only where the Vision requires contrast and that text is not among the texts that the Mockup leaves unread (the owner's decision D85 of 2026-11-22); elsewhere it never does. The Vision folder is taken as the owner's own: a folder from elsewhere can state other texts and values (finding G-S11; every receipt states it). The owner accepted these limits as stated limits on 2026-11-21 (decision D81).
 - Last verified: 2026-11-22
 
+
+### [66.13] Superseded on 2026-12-08: a flawed build in `plugin/fit/exit/` shows every planted defect, and contrast is measured through opacity
+
+<!-- index: superseded exit test | plugin/fit/exit; opacity -->
+
+- **Superseded.** This section stood under a second heading [66.10], an ID that §66.10 already holds, after two lines of work were joined. Its rule said that `plugin/fit/exit/` holds a fixed project's Prescription, a clean build and twelve planted defects, and that contrast is measured through opacity. Neither holds in this repository: the folder and the two tests it named ("the exit test of milestone M7"; "contrast through opacity, as a browser blends it") do not exist, and a text drawn partly transparent has no contrast reading (§66.01, §66.12). The exit test that exists is §66.11. The section keeps its text in the changelog's history and takes a new ID so that no ID repeats (finding A1-02 of the swarm of 2026-12-08).
+- Last verified: 2026-12-08
 ## [70] How the Studio is built
 
 ### [70.01] The shared core holds no React import and no browser API
@@ -1066,6 +1058,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-08 v1.31: after the adversarial swarm of 2026-12-08 (findings A1-02, A1-03, A1-04, A1-10; `redteam/campaign-2026-12-08/`): one version line; the stale first block of §66.01 (the Prescription, see-through text "measured as a browser blends it") is removed (the section keeps its current text); a second §66.10, which named a folder and tests that do not exist, is marked superseded under the new ID §66.13; §65.13 and §66.09 say 38, not 33; §66.09 names the axe-core measure and the speed requirements of decision D88; §66.10 says that `fit-check` also only reads.
+- A note on the entries below: two lines of work each numbered their own versions on 2026-11-17 before the join of decision D77, so v1.24, v1.25 and v1.26 each appear twice. The entries stay as written.
 - 2026-11-17 v1.26: after the third width and the exit test (feature F035, SPEC.md section 2.23): added §66.10; §66.01 names three widths and contrast through opacity. 87 guarantees.
 - 2026-11-17 v1.25: after the Floors measure (feature F034, SPEC.md section 2.22): added §66.09; §66.01 renamed and says when contrast binds. 86 guarantees.
 - 2026-11-17 v1.24: after the M6 gate review (rows S8, U8, T8): §65.02 and §65.04 renamed (they no longer say "four files"), and their texts, §65.14's exceptions, and §65.04's tests brought up to date (finding T8-15); §10.13's last test now exists (finding T8-14).
@@ -1130,7 +1124,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 ## [91] Cite index
 
 <!-- authorities:start -->
-- [S1] The builder and the owner, *DECISIONS.md*, repository `catcorner22/frontend`, file `DECISIONS.md` (2026-11-13) — §10.02, §10.03, §10.05, §10.07, §10.08, §10.09, §10.12, §10.13, §20.05, §20.06, §20.07, §30.06, §40.01, §50.05, §50.06, §50.07, §50.08, §50.09, §55.01, §55.06, §55.07, §60.01, §60.03, §60.04, §60.05, §60.06, §60.07, §60.08, §65.01, §65.03, §65.07, §65.09, §65.13, §65.14, §65.15, §65.12, §65.11, §66.01, §66.04, §66.05, §66.06, §66.07, §66.08, §66.09, §66.10, §66.12, §70.02, §70.03
+- [S1] The builder and the owner, *DECISIONS.md*, repository `catcorner22/frontend`, file `DECISIONS.md` (2026-11-13) — §10.02, §10.03, §10.05, §10.07, §10.08, §10.09, §10.12, §10.13, §20.05, §20.06, §20.07, §30.06, §40.01, §50.05, §50.06, §50.07, §50.08, §50.09, §55.01, §55.06, §55.07, §60.01, §60.03, §60.04, §60.05, §60.06, §60.07, §60.08, §65.01, §65.02, §65.03, §65.07, §65.09, §65.13, §65.14, §65.15, §65.12, §65.11, §66.01, §66.04, §66.05, §66.06, §66.07, §66.08, §66.09, §66.10, §66.12, §70.02, §70.03
 - [S2] The builder, *Unit tests of the project file*, file `packages/core/test/project-file.test.ts` (2026-11-13) — §20.01, §20.02, §20.03, §20.04, §20.05, §20.07, §50.08, §55.07
 - [S3] The builder, *Browser tests of the Studio*, file `apps/studio/e2e/studio.e2e.ts` (2026-11-13) — §10.01, §10.02, §10.03, §10.04, §10.05, §10.06, §10.07, §10.08, §10.09, §10.10, §10.11, §10.12, §10.13, §10.14, §20.02, §20.03, §20.05, §20.06, §20.07, §30.02, §30.03, §30.04, §50.06, §50.07, §50.08, §50.09, §55.01, §55.04, §55.05, §55.06, §60.01, §60.04, §60.05, §60.06, §60.07, §60.08, §65.01, §65.03, §65.06, §65.10, §65.14, §70.04
 - [S4] The builder, *Browser tests of the Mockup and of drawn colors*, file `apps/studio/e2e/visual.e2e.ts`… — §30.05, §40.02, §55.03, §70.02
@@ -1366,6 +1360,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - one run — *see* build trial
 - one variable — *see* Step
 - only my texts — *see* put the sample text back
+- opacity — *see* superseded exit test
 - open a file — *see* project file
 - **opening** — §10.10; *see also* saving
 - **opening while another tab saves** — §10.14; *see also* two tabs
@@ -1399,6 +1394,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - planted damage — *see* self-test
 - planted defects — *see* exit test of M7
 - plugin commands — *see* repair rounds
+- plugin/fit/exit — *see* superseded exit test
 - preview — *see* Mockup
 - preview of an Option — *see* card
 - **project file** — §20.01
@@ -1484,6 +1480,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **stored copy of the files** — §65.04
 - **stored picture** — §70.02
 - stored run — *see* build trial
+- **superseded exit test** — §66.13
 - switch — *see* Overlay
 - **symbolic link; result folder** — §66.08
 
@@ -1549,7 +1546,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 ## [99] Health
 
 <!-- health:start -->
-_109 sections, 21 sources, 87 index terms. Cadence: 90 days. Generated content last changed 2026-11-17._
+_110 sections, 21 sources, 88 index terms. Cadence: 90 days. Generated content last changed 2026-12-08._
 
 - No findings.
 <!-- health:end -->
