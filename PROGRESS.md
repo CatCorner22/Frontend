@@ -108,6 +108,17 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-08: the repair loop runs the look before it reports status 0 (decisions D95 and D99)
+- Feature worked on (ID): none in the list. The owner chose "Run the look" (D95); after the builder's measurements, the owner chose twice "Report, don't block" (D99).
+- Measured before building: on correct pages the look's pixels read below the colors' own ratio (a pair of 4.54 to 1 read 3.89 to 4.17 at 12 to 18 pixels, 3.36 at weight 300, 2.07 at weight 100; large text of 3.03 to 1 read 2.88 to 2.99), and text for screen readers only or a menu parked off the screen reads "drawn in 4 of 5 places". The three cover-ups of row SW-A4-01 read "not drawn" at every width. Scratch pages only; nothing of them is in the repository.
+- The look (`look.ts`): each place records whether its letters are large text (24 pixels, or 18⅔ pixels and bold); each drawn text gets its minimum (3 or 4.5 to 1). `look.json` gains `blocking` (a required text "not drawn" or "not found", per width) and `lookAt` (fewer places, "not read", lowest reading below the minimum). Status 1 for a line in `blocking`, as for a width not pictured. `LOOK.md` begins with "What prevents status 0", then "Look at these"; its table gains the column "Minimum" (finding FTU-R7).
+- The command line (`look-cli.ts`) counts the lines that prevent status 0 in its one line, and its header states the new statuses.
+- Commands: `fit-build` and `fit-repair` run the look after the Fit check and report status 0 only when both give it; `fit-repair` repairs a line of `blocking` as it repairs a deviation line, and repairs nothing under `lookAt`. `fit-look` states the new statuses. `plugin/README.md`, SPEC section 2.32, and guarantees §66.15 (version 1.36) say the same. Rows SW-ARB-01 and FTU-R7 fixed; SW-A4-01 caught in the loop (the Fit check alone still passes it).
+- Tests written first, and all seven seen failing for the missing feature before the change: five in "The look: what prevents status 0 of the repair loop" and two command-line tests in `look.e2e.ts`. One fixture of an older test gained the two new empty lists.
+- Checks before the full run: `npm run check` exit 0 (383 unit tests); `look.e2e.ts` alone 40 of 40.
+- Checks: `npm run e2e` under `PW_CHROMIUM=/opt/pw-browsers/chromium`: exit 0; 7 files, 626 tests, 626 passed; run 11:44 to 12:47 UTC. No code changed after this run.
+- Next: the four reviewers of D100 read D95 to D99.
+
 ### 2026-12-08: Floor edition 4 (decision D97) and a new project that starts at "Fix for me" (decision D96)
 - Feature worked on (ID): none in the list. The owner chose "Batch into edition 4" (D97) and "On, clear label" (D96).
 - Floor edition 4 (D97): 13 Floor records rewritten and reviewed on 2026-12-08 (A1, A3, A4, A7, A10, A11, A15, A16, Q2, P1, P2, P7, P13); `FLOORS_EDITION` is 4 in the core and in the Fit check. A1 and the code count bold text as large from 18⅔ pixels (14 points), as WCAG does (SW-A2-14). A11 is no longer marked as stated by a standard, because WCAG 2.4.1 asks for a way to skip blocks, not for a skip link; its place "2.4.1 Bypass Blocks, A" stays beside its quotation so that a reader can find the source (SW-A3-02). A4 quotes 2.4.4 in full. P13 allows colors and shadows in short moves (SW-A2-01). P1 and P2 say what counts (SW-A2-02); Q2 names its control (SW-A2-03). Six passives that the core writes into `VISION.md` are active now (SW-A2-16).

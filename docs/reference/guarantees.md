@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.35. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.36. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -147,6 +147,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
   - [66.12 A required text that no visitor can read is not counted as found, and what the program cannot read is counted as not measured](#6612-a-required-text-that-no-visitor-can-read-is-not-counted-as-found-and-what-the-program-cannot-read-is-counted-as-not-measured)
   - [66.13 Superseded on 2026-12-08: a flawed build in `plugin/fit/exit/` shows every planted defect, and contrast is measured through opacity](#6613-superseded-on-2026-12-08-a-flawed-build-in-pluginfitexit-shows-every-planted-defect-and-contrast-is-measured-through-opacity)
   - [66.14 A dark canvas, a refresh in any form, a later script directive, a ratio just under its minimum, and an editor's byte-order mark no longer mislead the Fit check](#6614-a-dark-canvas-a-refresh-in-any-form-a-later-script-directive-a-ratio-just-under-its-minimum-and-an-editors-byte-order-mark-no-longer-mislead-the-fit-check)
+  - [66.15 The repair loop reports status 0 only when the Fit check and the look both give it, and the look withholds it only for a required text drawn nowhere](#6615-the-repair-loop-reports-status-0-only-when-the-fit-check-and-the-look-both-give-it-and-the-look-withholds-it-only-for-a-required-text-drawn-nowhere)
 - [70 How the Studio is built](#70-how-the-studio-is-built)
   - [70.01 The shared core holds no React import and no browser API](#7001-the-shared-core-holds-no-react-import-and-no-browser-api)
   - [70.02 No look changes by accident](#7002-no-look-changes-by-accident)
@@ -998,7 +999,16 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - **Rule.** Where the browser draws the page on a canvas that is not white (the page asks for dark mode only, by its `color-scheme` tag or by its style, in any form that the browser reads; the program asks the browser for the canvas color) and no box behind a text sets a color, the program does not measure the text against white: it counts the text as not measured and names that reason. Floor S5 reads `script-src-elem` and `script-src-attr` as well as `script-src`. A contrast ratio is cut to two decimals by rounding down, so a ratio below its minimum never reads as the minimum itself. Floor Q11 names an unnamed control as an empty link only when it is an `a` element; any other unnamed control stays under A4 alone. [S22] A meta refresh is read in every form that a browser follows: a bare address, a quoted one, and one named by `url=`. A `tokens.json` that an editor saved with a byte-order mark (an invisible sign at the start of a file), or with a token written as `null`, reads as the same design; the receipt's hashes still cover the file's raw bytes. A frame that the page adds after it loaded is not taken for the page replacing itself. [S18] The look reads the same `tokens.json` in the same way. [S23]
 - **Test.** The tests of "the adversarial swarm of 2026-12-08: what the Fit check no longer misreads" and the S5 rows for `script-src-elem` and `script-src-attr` [S22]; "reads a refresh address in every form that a browser follows", "reads a tokens.json that an editor saved with a byte-order mark, or with an empty token, as the same design", and "does not take a frame that the page adds after it loaded for the page replacing itself" [S18]; "The look: Vision files that an editor saved differently" [S23].
-- **Exceptions.** A headline hidden by an outline, a line-through, or a text stroke in the color of its ground still passes the Fit check (row SW-A4-01); only the look sees it, and no command of the repair loop runs the look (row SW-ARB-01). Stored trial 002's receipt was measured again for the rounding: three lines read 1.23 where they read 1.24.
+- **Exceptions.** A headline hidden by an outline, a line-through, or a text stroke in the color of its ground still passes the Fit check (row SW-A4-01); only the look sees it, and since decision D95 the repair loop runs the look (§66.15). Stored trial 002's receipt was measured again for the rounding: three lines read 1.23 where they read 1.24.
+- Last verified: 2026-12-08
+
+### [66.15] The repair loop reports status 0 only when the Fit check and the look both give it, and the look withholds it only for a required text drawn nowhere
+
+<!-- index: look status | blocking; look at these; minimum per row; repair loop -->
+
+- **Rule.** `fit-build` and `fit-repair` run the look after the Fit check and report status 0 only when both programs give status 0. The look gives status 1 when a window width was not pictured, or when the business name, the headline, or the primary action is "not drawn" or "not found" at a window width; `look.json` lists each such reading under `blocking`, and `LOOK.md` lists them first, under "What prevents status 0". A text drawn in fewer places than the page holds it, a text "not read", and a pixel reading below the minimum are listed under `lookAt` ("Look at these") and never withhold status 0, because correct pages read so too (decision D99). Each row of `LOOK.md`'s table of required texts gives its minimum: 3 to 1 when every place that draws the text holds large text, otherwise 4.5 to 1. [S23]
+- **Test.** "The look: what prevents status 0 of the repair loop (decisions D95 and D99)", "ends with status 1, and says why in its one line, when a required text is drawn nowhere", and "is run by the build and repair commands after the Fit check" [S23].
+- **Exceptions.** No program can make the model run the look: the commands tell it to. The pixels read below the colors' own ratio, so a ratio under "Look at these" asks a person to look and proves nothing by itself.
 - Last verified: 2026-12-08
 
 ## [70] How the Studio is built
@@ -1068,6 +1078,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-08 v1.36: §66.15 added: the repair loop runs the look, and the look withholds status 0 only for a required text drawn nowhere or not held by the page (decisions D95 and D99; rows SW-ARB-01, FTU-R7); §66.14's exception updated.
 - 2026-12-08 v1.35: the setting "Contrast checks" is now called "Use by people with disabilities", and a new project starts at "Fix for me" (decision D96, row SW-A5-10); §§ that name the setting use the new name, and the rule on Floor section 7 says what a new project starts with.
 - 2026-12-08 v1.34: Floor edition 4 (decision D97): §66.14 no longer states the exception for bold text from 18.66 to 18.667 pixels, because Floor A1 and the code now count bold text as large from 18⅔ pixels (14 points), as WCAG does (row SW-A2-14); §66.14 says that the program asks the browser for the canvas color (finding SEC-R1) and calls the contrast minimum "minimum".
 - 2026-12-08 v1.33: §66.09 and §66.10, rewritten in v1.31, checked again against the code (38 keys in `CHECKED_PART`; `fit-check` and `fit-look` allow only reading) and marked verified on 2026-12-08 (finding TRU-R6); the contrast minimum is called "minimum" in §66.01, §66.09 and §66.11, as the receipt now calls it (finding FTU-R5).
@@ -1160,7 +1171,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - [S20] The builder, *Unit tests of the Floors*, file `packages/core/test/floors.test.ts` (2026-11-16) — §65.13, §65.14
 - [S21] The builder, *Unit tests of the book of Directions*, file `packages/core/test/directionsBook.test.ts`… — §65.15
 - [S22] The builder, *The exit test of milestone M7*, file `plugin/fit/e2e/exit.e2e.ts` (2026-11-17) — §66.09, §66.10, §66.11, §66.12, §66.14
-- [S23] The builder, *Browser tests of the look*, file `plugin/fit/e2e/look.e2e.ts` (2026-12-08) — §66.14
+- [S23] The builder, *Browser tests of the look*, file `plugin/fit/e2e/look.e2e.ts` (2026-12-08) — §66.14, §66.15
 <!-- authorities:end -->
 
 ## [92] Index
@@ -1186,6 +1197,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - backup — *see* kept copy
 - baseline — *see* stored picture
 - bloated project — *see* unknown values in a file of own Directions
+- blocking — *see* look status
 - **book of Directions** — §65.15
 - boundary — *see* core
 - bounded size — *see* receipt lines
@@ -1341,6 +1353,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **locked frame** — §30.03
 - long name — *see* long word
 - **long word** — §55.03
+- look at these — *see* look status
+- **look status** — §66.15
 
 **M**
 
@@ -1350,6 +1364,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - measured style — *see* stored picture
 - measures a build — *see* fit check
 - meta refresh — *see* dark color scheme
+- minimum per row — *see* look status
 - mixed page — *see* sample texts left
 - **Mockup** — §30.01; *see also* locked frame
 - Mockup window — *see* hidden text
@@ -1448,6 +1463,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - refuses — *see* symbolic link; result folder
 - **rejected Options** — §20.05; *see also* Decision
 - remote font — *see* outside request
+- repair loop — *see* look status
 - **repair rounds** — §66.10
 - repaired — *see* Fix for me
 - **replace action** — §10.05
@@ -1571,7 +1587,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 ## [99] Health
 
 <!-- health:start -->
-_111 sections, 22 sources, 89 index terms. Cadence: 90 days. Generated content last changed 2026-12-08._
+_112 sections, 22 sources, 90 index terms. Cadence: 90 days. Generated content last changed 2026-12-08._
 
 - No findings.
 <!-- health:end -->

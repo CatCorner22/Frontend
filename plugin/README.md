@@ -44,10 +44,10 @@ Claude Code asks you each time before it runs a program. That is intended: the c
 
 | Command | What it does |
 |---|---|
-| `fit-build <Vision folder> <output file>` | Claude reads the seven files, builds one page, writes down what it judged by eye, and runs the Fit check |
+| `fit-build <Vision folder> <output file>` | Claude reads the seven files, builds one page, writes down what it judged by eye, and runs the Fit check and then the look. It reports status 0 only when both give status 0 |
 | `fit-check <build.html> <Vision folder> <result folder>` | The Fit check measures the page and writes `RECEIPT.md` (for you) and `receipt.json` (for programs) into the result folder |
-| `fit-repair <build.html> <Vision folder> <result folder>` | Claude repairs the smallest thing for each deviation and checks again, at most three rounds |
-| `fit-look <build.html> <Vision folder> <result folder> [folder of font files]` | The look draws the page and the Mockup at three window widths and saves the pictures and a report, `look/LOOK.md`, into the result folder; Claude reads them and says what differs. Use it after `fit-check`: the Fit check reads style values and never sees the page. The look is advice: nothing in it is a deviation, and it changes no status of the Fit check |
+| `fit-repair <build.html> <Vision folder> <result folder>` | Claude repairs the smallest thing for each deviation, and for each required text that the look found drawn nowhere, and runs the Fit check and the look again, at most three rounds. A round ends at status 0 only when both give status 0 |
+| `fit-look <build.html> <Vision folder> <result folder> [folder of font files]` | The look draws the page and the Mockup at three window widths and saves the pictures and a report, `look/LOOK.md`, into the result folder; Claude reads them and says what differs. Use it after `fit-check`: the Fit check reads style values and never sees the page. Nothing in the look is a deviation, and it changes no status of the Fit check; but a required text that it finds drawn nowhere, or not held by the page, withholds its own status 0, and `fit-build` and `fit-repair` report status 0 only when the Fit check and the look both give it |
 
 An example: `/frontend-focus-fitter:fit-check build/index.html vision/ result/`, then open `result/RECEIPT.md`.
 
@@ -73,8 +73,8 @@ An example: `/frontend-focus-fitter:fit-check build/index.html vision/ result/`,
 
 | Status | Meaning | What you do |
 |---|---|---|
-| 0 | Every window width was pictured | Open `look/LOOK.md` and the pictures beside it |
-| 1 | At least one window width was not pictured (the page did not load or did not answer in time) | Read "Not pictured" in `look/LOOK.md`; it names the width and the reason |
+| 0 | Every window width was pictured, and each of the three required texts (the business name, the headline, the primary action) is drawn somewhere at each width, or could not be read | Open `look/LOOK.md` and the pictures beside it; read "Look at these", which names a ratio below the minimum, a text drawn in fewer places than the page holds it, and a text not read. None of those withholds status 0: the pixels read lower than the colors' own ratio, and a correct page can hold a text where no visitor sees it, such as text for screen readers only |
+| 1 | At least one window width was not pictured (the page did not load or did not answer in time), or a required text is drawn nowhere at a width, or the page does not hold it | Read "What prevents status 0" and "Not pictured" in `look/LOOK.md`; they name the text or the width and the reason. A text drawn nowhere is what `fit-repair` repairs |
 | 2 | The look refused and wrote nothing (a file is missing or is no ordinary file, a file was given in place of the Vision folder, the files do not belong together, the command was not written in its form, or no browser started) | Read its one line; it says why |
 
 ## The three repair rounds

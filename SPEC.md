@@ -467,7 +467,7 @@ The Vision's section 7 holds the Floors (section 2.18). Until now no program che
   2. **Scripts are off by default.** The Fit check and the look run none of the page's scripts unless the command line holds `--run-scripts` (in code, `runScripts: true`). The receipt says which. A page that draws its text or its style with a script reads as its markup stands until the option is given. The option `--no-scripts` no longer exists.
   3. **More paint is compared.** The colors measure also compares the color of an underline, a column rule, a list marker, a placeholder text, a caret, and an accent color; the opacity of an SVG shape's fill or stroke joins its color. Each address of a `ping` attribute is read.
   4. **The Floors are edition 3.** The join changed the wording of requirements S6, S7, S10, S11, and H1, so the edition number rose; a Vision of edition 2 or of no edition is checked for none of its Floors, and the receipt says so.
-  5. **The look** (`plugin/fit/src/look.ts`, the command `/fit-look`; pull request 17) draws the build and the Mockup at three widths and reads four things from the pixels. It is advice: no reading is a deviation, and it changes no status of the Fit check.
+  5. **The look** (`plugin/fit/src/look.ts`, the command `/fit-look`; pull request 17) draws the build and the Mockup at three widths and reads four things from the pixels. It is advice: no reading is a deviation, and it changes no status of the Fit check. Since decisions D95 and D99 (section 2.32), the build and repair commands run it after the Fit check, and its own status 0 is withheld for a required text that is drawn nowhere or that the page does not hold.
 - Not carried over from the audit branch, and why: its own measuring of the Floors (section 2.27) and its count of readings cut short (the base program's reading has no cut).
 - How to test it end to end: `npm run check`; `npm run e2e` (the Fit check's tests ask for scripts where a test needs them; the stored trial receipts are measured again and say "The program did not run the page’s scripts").
 
@@ -562,6 +562,17 @@ The owner asked for a run that repairs the current bugs, with the final delivera
 - **The exit test.** (1) The clean build gives status 0: no deviation and nothing not measured in any measure that counts. (2) Each defect alone gives status 1, and a line in its measure holds its words. (3) All defects at once in one build (`flawed.html`, written by the test from the list): every defect is found, and every deviation line of the receipt is explained by one of the defects. A line that no defect explains is a false blocker, and the test fails.
 - **Edge cases.** A defect can break more than one requirement (for example, a headline removed is a content deviation and a breach of Floor Q7, one drawn `h1` with text); the list names every line that it explains. A defect that the program finds at only some widths names those widths.
 - **How to test it end to end:** the exit test above, run by the browser tests; the trial receipts measured again; the existing tests that count one line per width count three.
+
+### 2.32 The repair loop runs the look before it reports status 0 (decisions D95 and D99; rows SW-ARB-01, SW-A4-01, FTU-R7)
+
+- **Why.** The Fit check reads styles. An outline, a line-through, or a text stroke in the color of the ground hides the headline from every visitor while the styles say that it is shown (row SW-A4-01), and no command of the repair loop drew the page (row SW-ARB-01).
+- **What the system does.**
+  - `fit-build` and `fit-repair` run the look (`look-cli.ts`) after the Fit check, with the same three paths, and report status 0 only when the Fit check and the look both give status 0. `fit-repair` repairs a line of the look's list `blocking` as it repairs a deviation line.
+  - The look gives status 1 when a window width was not pictured, or when a required text (the business name, the headline, the primary action) is "not drawn" or "not found" at a window width. `look.json` lists each such reading under `blocking`; `LOOK.md` lists them first, under "What prevents status 0". The command line's one line counts them.
+  - The look lists under `lookAt` ("Look at these" in `LOOK.md`), and never withholds status 0 for: a text drawn in fewer places than the page holds it, a text "not read", and a text whose lowest pixel reading is below its minimum (decision D99).
+  - Each row of the table of required texts gives its minimum: 3 to 1 when every place that draws the text holds large text (at least 24 pixels, or at least 18⅔ pixels and bold, as the Fit check counts it), otherwise 4.5 to 1 (finding FTU-R7).
+- **Edge cases.** The builder measured, before building, that the pixels read below the colors' own ratio on correct pages (a pair of 4.54 to 1 read 3.89 to 4.17 at 12 to 18 pixels, 3.36 at weight 300, 2.07 at weight 100), and that text for screen readers only, or a menu parked off the screen, reads "drawn in 4 of 5 places"; neither may withhold status 0. A page that no window width pictures says so under "What prevents status 0".
+- **How to test it end to end:** the tests "The look: what prevents status 0 of the repair loop" and the two command-line tests of decision D95 in `plugin/fit/e2e/look.e2e.ts`.
 
 ## 3. Out of scope
 

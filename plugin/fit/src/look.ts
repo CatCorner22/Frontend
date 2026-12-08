@@ -11,7 +11,10 @@
 //      shown while a box covers it, or while its ground has the color of its letters. The program hides the letters of one text,
 //      draws the page again, and compares the two pictures: letters that no visitor sees change nothing.
 // The program judges nothing. No reading here is a deviation, and none changes the status of the Fit check: a picture can differ
-// from the Mockup for a good reason (another page, other content). The readings say where to look.
+// from the Mockup for a good reason (another page, other content). The readings say where to look. One reading withholds the
+// look's own status 0, which the repair loop needs beside the Fit check's (decision D95): a required text that is drawn nowhere,
+// or that the page does not hold. A low ratio, a text drawn in fewer places, and a text that could not be read are marked for a
+// look and withhold nothing, because correct pages read so too (decision D99).
 //
 // The page is untrusted, as in the Fit check: it is served at the stand-in address of the site, every other request is stopped, and
 // the typefaces are read from a world of the program's own. The pixels are read in a blank page of the program's own, which the
@@ -112,6 +115,11 @@ export interface LookText {
    * `contrast` when one place is weaker than another, or when the letters or their ground change color along the text. Otherwise null.
    */
   least: number | null;
+  /**
+   * For `drawn`: the ratio that the WCAG 2.x rules ask for at their level AA: 3 when every place that draws the text holds large
+   * text (at least 24 pixels, or at least 18⅔ pixels and bold), otherwise 4.5. Null for every other state.
+   */
+  minimum: 3 | 4.5 | null;
 }
 
 export interface LookWidth {
@@ -141,13 +149,17 @@ export interface Look {
   /** Window widths at which the build could not be pictured, with a fixed sentence that says why. */
   failures: { width: number; reason: string }[];
   pictures: { name: string; width: number; kind: 'compare' | 'build'; what: string }[];
+  /** One sentence for each required text that is drawn nowhere at a window width, or that the page does not hold. Each withholds status 0. */
+  blocking: string[];
+  /** One sentence for each reading to look at: a ratio below the minimum, a text drawn in fewer places, a text not read. None withholds status 0. */
+  lookAt: string[];
 }
 
 export interface LookResult {
   look: Look;
   pictures: LookPicture[];
   markdown: string;
-  /** 0: every window width was pictured. 1: at least one was not. */
+  /** 0: every window width was pictured, and no line of `look.blocking` stands. 1: a window width was not pictured, or a line stands. */
   status: 0 | 1;
 }
 
@@ -292,6 +304,8 @@ interface Place {
   special: boolean;
   /** How many pixels the boxes of the letters take up, line by line: the room in which the letters are drawn when nothing hides them. */
   room: number;
+  /** True when every letter of the place is large text as the WCAG 2.x rules define it: at least 24 pixels, or at least 18⅔ pixels and bold. */
+  large: boolean;
 }
 
 /**
@@ -392,6 +406,7 @@ function locateTexts(wanted: string[], key: string, max: number): { found: numbe
         let bottom = -Infinity;
         let special = false;
         let room = 0;
+        let large = true;
         nodes.forEach((node, n) => {
           const start = starts[n] ?? 0;
           const a = Math.max(from, start);
@@ -401,6 +416,11 @@ function locateTexts(wanted: string[], key: string, max: number): { found: numbe
           range.setStart(node, a - start);
           range.setEnd(node, b - start);
           (ranges[index] as Range[]).push(range);
+          // Large text, as the Fit check counts it (fit.ts): 24 pixels, or 18⅔ pixels (56 / 3) and bold.
+          const letters = node.parentElement ? getComputedStyle(node.parentElement) : null;
+          const size = letters ? Number.parseFloat(letters.fontSize) : 0;
+          const weight = letters ? Number(letters.fontWeight) : 400;
+          if (!(size >= 24 || (size * 3 >= 56 - 1e-9 && weight >= 700))) large = false;
           const hard = node.parentElement ? hardOf(node.parentElement) : { fills: [], own: false };
           if (hard.fills.length > 0 || hard.own) {
             special = true;
@@ -418,7 +438,7 @@ function locateTexts(wanted: string[], key: string, max: number): { found: numbe
           }
         });
         const none = left === Infinity;
-        (places[index] as Place[]).push({ x: none ? 0 : left + window.scrollX, y: none ? 0 : top + window.scrollY, width: none ? 0 : right - left, height: none ? 0 : bottom - top, special, room });
+        (places[index] as Place[]).push({ x: none ? 0 : left + window.scrollX, y: none ? 0 : top + window.scrollY, width: none ? 0 : right - left, height: none ? 0 : bottom - top, special, room, large: large && !none });
       }
     });
   }
@@ -541,7 +561,7 @@ async function shootTexts(page: Page, wanted: readonly string[], shoot: () => Pr
         const list = Array.isArray(located.places) ? (located.places as unknown[])[at] : undefined;
         return (Array.isArray(list) ? list : []).slice(0, PLACES_MAX).map((raw) => {
           const place = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
-          return { x: finite(place['x']), y: finite(place['y']), width: Math.max(0, finite(place['width'])), height: Math.max(0, finite(place['height'])), special: place['special'] === true, room: Math.max(0, finite(place['room'])) };
+          return { x: finite(place['x']), y: finite(place['y']), width: Math.max(0, finite(place['width'])), height: Math.max(0, finite(place['height'])), special: place['special'] === true, room: Math.max(0, finite(place['room'])), large: place['large'] === true };
         });
       });
       const hidden: (Buffer | null)[] = [];
@@ -977,7 +997,7 @@ const WHY = {
 function textsOf(wanted: readonly string[], shots: TextShots | null | undefined, read: DrawnPlace[][] | null, pictured: number): LookText[] {
   const ratioOf = (c: readonly number[]): number => contrastRatio({ r: c[0] ?? 0, g: c[1] ?? 0, b: c[2] ?? 0, a: 1 }, { r: c[3] ?? 0, g: c[4] ?? 0, b: c[5] ?? 0, a: 1 });
   return REQUIRED_TEXTS.map((text, index): LookText => {
-    const not = (state: 'not drawn' | 'not found' | 'not read', why: string, places = 0): LookText => ({ text, state, why, places, drawn: 0, contrast: null, least: null });
+    const not = (state: 'not drawn' | 'not found' | 'not read', why: string, places = 0): LookText => ({ text, state, why, places, drawn: 0, contrast: null, least: null, minimum: null });
     const signs = (wanted[index] ?? '').replace(/\s+/g, '');
     // A picture sign (an emoji) keeps its colors when its text is painted in no color, so it is no letter that the program can hide.
     const letters = signs.replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u200d\ufe0f]/gu, '').length;
@@ -990,6 +1010,7 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
     let best: number | null = null;
     let least: number | null = null;
     let drawn = 0;
+    let allLarge = true;
     const unsure: string[] = [];
     const hidden: string[] = [];
     places.forEach((place, at) => {
@@ -1006,6 +1027,7 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
           return;
         }
         drawn++;
+        if (!place.large) allLarge = false;
         const ratio = ratioOf([...seen.ink, ...seen.ground]);
         const weakest = Math.min(ratio, ...seen.cells.map(ratioOf));
         if (best === null || ratio > best) best = ratio;
@@ -1014,11 +1036,38 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
       else if (place.special) unsure.push(WHY.special);
       else hidden.push(seen.changed > 0 ? WHY.few : WHY.nothing);
     });
-    if (best !== null && least !== null) return { text, state: 'drawn', why: '', places: found, drawn, contrast: hundredthsDown(best), least: hundredthsDown(least) };
+    if (best !== null && least !== null) return { text, state: 'drawn', why: '', places: found, drawn, contrast: hundredthsDown(best), least: hundredthsDown(least), minimum: allLarge ? 3 : 4.5 };
     if (unsure.length > 0) return not('not read', unsure[0] ?? WHY.unread, found);
     // Where one place is in the page and hidden, that says more than a place outside the page.
     return not('not drawn', hidden.find((why) => why !== WHY.nowhere) ?? WHY.nowhere, found);
   });
+}
+
+/**
+ * The readings that withhold status 0 (decision D95) and those that the owner looks at (decision D99), one fixed sentence each, in
+ * the order of `REQUIRED_TEXTS` and then of the window widths. Only a text drawn nowhere, or not held by the page, withholds status 0:
+ * the pixels read lower than the colors' own ratio (a pair of 4.54 to 1 read 3.89 to 4.17 at 12 to 18 pixels), and correct pages hold
+ * a text in places that no visitor sees (text for screen readers only, a menu parked off the screen).
+ */
+function verdictOf(widths: readonly LookWidth[]): { blocking: string[]; lookAt: string[] } {
+  const blocking: string[] = [];
+  const lookAt: string[] = [];
+  REQUIRED_TEXTS.forEach((text, index) => {
+    for (const at of widths) {
+      const read = at.texts[index];
+      if (!read) continue;
+      const where = `The ${text}, at ${String(at.width)} pixels`;
+      if (read.state === 'not drawn' || read.state === 'not found') blocking.push(`${where}: ${read.state} (${read.why}).`);
+      else if (read.state === 'not read') lookAt.push(`${where}: not read (${read.why}); look for it in the pictures yourself.`);
+      else {
+        const of = Math.min(read.places, PLACES_MAX);
+        if (read.drawn < of) lookAt.push(`${where}: drawn in ${String(read.drawn)} of ${String(of)} places; look at the places where it is not drawn.`);
+        const least = read.least ?? read.contrast;
+        if (least !== null && read.minimum !== null && least < read.minimum) lookAt.push(`${where}: the lowest reading, ${least.toFixed(2)} to 1, is below the minimum of ${String(read.minimum)} to 1; the pixels read lower than the colors’ own ratio, so look at the text in the pictures.`);
+      }
+    }
+  });
+  return { blocking, lookAt };
 }
 
 const hexOf = (rgb: readonly number[]): string => `#${rgb.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('')}`;
@@ -1056,6 +1105,17 @@ export function lookMarkdown(look: Look): string {
   out.push('# The look of the build', '');
   out.push('A program drew the built page and the Vision’s Mockup in a real browser and saved the pictures beside this file. This file says what each picture shows and what the program read from the pixels. It does not say that the page looks good, and nothing here is a deviation: a picture can differ from the Mockup for a good reason. The lines say where to look.', '');
   out.push(`Fingerprint of the design values: \`${look.fingerprint}\`. Build: ${String(look.build.bytes)} bytes, SHA-256 \`${look.build.sha256}\`. The page’s own scripts ${look.scriptsRan ? 'ran' : 'did not run'}.`, '');
+  out.push('## What prevents status 0', '');
+  const allDrawn = look.widths.every((at) => at.texts.every((read) => read.state === 'drawn'));
+  if (look.blocking.length > 0) for (const line of look.blocking) out.push(`- ${line}`);
+  else if (look.widths.length === 0) out.push('Not read: no window width was pictured.');
+  else out.push(allDrawn ? 'Nothing. Each of the three required texts is drawn at every window width that was pictured.' : 'Nothing. No required text is drawn nowhere or missing; the next section says what to look at.');
+  out.push('', 'The repair loop reports status 0 only when the Fit check and the look both give status 0 (decision D95). The look withholds it for a required text that is drawn nowhere at a window width, or that the page does not hold, and for a window width that it could not picture. A visitor who cannot find the business name, the headline, or the button has no page.', '');
+  if (look.lookAt.length > 0) {
+    out.push('## Look at these', '');
+    for (const line of look.lookAt) out.push(`- ${line}`);
+    out.push('', 'None of these withholds status 0 (decision D99): the pixels read lower than the colors’ own ratio, most of all for thin or small letters, and a correct page can hold a text in places that no visitor sees, such as text for screen readers only or a menu parked off the screen. Name each line to the owner.', '');
+  }
   if (look.failures.length > 0) {
     out.push('## Not pictured', '');
     for (const failure of look.failures) out.push(`- ${String(failure.width)} pixels: ${failure.reason}.`);
@@ -1119,7 +1179,7 @@ export function lookMarkdown(look: Look): string {
   out.push('### The three required texts: drawn or not', '');
   if (look.widths.length === 0) out.push('Not read.', '');
   else {
-    out.push('| Text | Window width | Reading | Letters against what stands behind them |', '|---|---|---|---|');
+    out.push('| Text | Window width | Reading | Letters against what stands behind them | Minimum |', '|---|---|---|---|---|');
     REQUIRED_TEXTS.forEach((text, index) => {
       for (const at of look.widths) {
         const read = at.texts[index];
@@ -1134,11 +1194,11 @@ export function lookMarkdown(look: Look): string {
           // Smoothed edges alone make the lowest ratio read a little under the highest; two numbers are for a real difference.
           ratio = least < best * RANGE_FROM ? `between ${least.toFixed(2)} and ${best.toFixed(2)} to 1` : `${best.toFixed(2)} to 1`;
         }
-        out.push(`| The ${text} | ${String(at.width)} pixels | ${reading} | ${ratio} |`);
+        out.push(`| The ${text} | ${String(at.width)} pixels | ${reading} | ${ratio} | ${read?.minimum ? `${String(read.minimum)} to 1` : 'none'} |`);
       }
     });
     out.push('', `The Brief requires three texts: the business name, the headline, and the primary action, as the Mockup shows them. The program finds each in the page as the Fit check does. It takes a picture, hides the letters of that text alone, and takes a second picture; nothing else in the page changes, and the page’s scripts stand still meanwhile. Where the two pictures are the same, no visitor saw the letters, whatever way the page hides them: under a box, cut away, moved off the page, shrunk, or in the color of the ground. A place draws the text when hiding it changes at least ${String(INK_PER_LETTER)} pixels for each letter and at least ${String(INK_PERCENT)} percent of the room that the letters take up; letters of which only a sliver shows change less.`, '');
-    out.push(`The ratio compares the color of the letters with the color that stands in their place without them, by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text. Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. One number is the ratio where the letters stand out most. Two numbers say that the ratio is much lower somewhere: in another place of the same text, or along the text where the letters or their ground change color. Smoothed edges make thin letters read a little lower than their style values say. The program reads at most ${String(PLACES_MAX)} places of a text. It does not read how large the letters are: very small letters count as drawn.`, '');
+    out.push(`The ratio compares the color of the letters with the color that stands in their place without them, by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text. Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. One number is the ratio where the letters stand out most. Two numbers say that the ratio is much lower somewhere: in another place of the same text, or along the text where the letters or their ground change color. Smoothed edges make thin letters read a little lower than their style values say. The program reads at most ${String(PLACES_MAX)} places of a text. It reads how large and how bold the letters are only to choose the minimum: 3 to 1 when every place that draws the text holds large text (at least 24 pixels, or at least 18⅔ pixels and bold), otherwise 4.5 to 1. Very small letters count as drawn.`, '');
   }
   out.push('## What the pictures do not show', '');
   out.push('- A page in use: nothing is pointed at, pressed, focused, typed, or sent, and no motion is shown. The pictures are still, with reduced motion.');
@@ -1226,6 +1286,7 @@ export async function look(input: LookInput): Promise<LookResult> {
     } finally {
       await within(context.close(), 5000, 'close').catch(() => undefined);
     }
+    const verdict = verdictOf(widths);
     const result: Look = {
       fingerprint: design.fingerprint,
       build: { bytes: Buffer.byteLength(input.html, 'utf8'), sha256: createHash('sha256').update(input.html, 'utf8').digest('hex') },
@@ -1234,8 +1295,9 @@ export async function look(input: LookInput): Promise<LookResult> {
       widths,
       failures,
       pictures: pictures.map(({ name, width, kind, what }) => ({ name, width, kind, what })),
+      ...verdict,
     };
-    return { look: result, pictures, markdown: lookMarkdown(result), status: failures.length > 0 ? 1 : 0 };
+    return { look: result, pictures, markdown: lookMarkdown(result), status: failures.length > 0 || verdict.blocking.length > 0 ? 1 : 0 };
   } finally {
     if (!input.browser) await browser.close();
   }
