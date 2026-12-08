@@ -697,7 +697,7 @@ describe('The look: the command line', () => {
       const text = readFileSync(join(process.cwd(), 'plugin/commands', `${name}.md`), 'utf8');
       expect(text, name).toContain('node "${CLAUDE_PLUGIN_ROOT}/fit/src/look-cli.ts"');
       expect(text.indexOf('look-cli.ts'), name).toBeGreaterThan(text.indexOf('fit/src/cli.ts'));
-      expect(text, name).toContain('only when the Fit check and the look both give status 0');
+      expect(text, name).toContain('only when the Fit check and Preview Current Design both give status 0');
       expect(text, name).toMatch(/`blocking`/);
       expect(text, name).toMatch(/`lookAt`/);
     }

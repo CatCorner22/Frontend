@@ -2,7 +2,7 @@
 
 Fingerprint of the Vision that this receipt measured against: `0fabf790`. The build: 20293 bytes, SHA-256 `addd1abe8ab339b56a36a7842792add3d75847cf87ef77058da3576e8d80be16`. Window widths: 375, 768, 1280 pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended (the program waits at most three seconds for them), and two seconds later.
 
-Vision files read: `VISION.md` SHA-256 `628dc195718b9365dc85d756e7982b7bba27ef99333d8c777ea1a8c873d3d3c0`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
+Vision files read: `VISION.md` SHA-256 `a694a7f4b6bb475ad655e51b02d4d2f83e0b6484287afd73078df39073c28c42`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
 
 This is a first check: no repair round came before it.
 

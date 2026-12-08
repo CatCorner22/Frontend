@@ -44,7 +44,7 @@ export interface FloorInfo {
 }
 
 export const FLOORS: readonly FloorInfo[] = [
-  { id: 'people', name: 'Use by people with disabilities', what: 'Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).' },
+  { id: 'people', name: 'Use by people with disabilities', what: 'Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors” (decision D13).' },
   { id: 'page', name: 'Security of the page', what: 'What the page itself must and must not contain, so that nothing on it can be used against the people who visit it.' },
   { id: 'host', name: 'Security settings of the host', what: 'Settings that the place that serves the page must make. A page of one file cannot send them; a person must set them at the host.' },
   { id: 'search', name: 'Being found by search', what: 'What a search engine needs on the page in order to find it, read it, and describe it. Some of these requirements (language, title, text for images, link text, zooming) also serve people with disabilities; they stand here for search whatever the contrast setting is.' },

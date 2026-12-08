@@ -883,7 +883,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 
 - **Mood:** Morning light in a workshop: golden, open, optimistic.
 - **Best for:** Makers, cafes, wellness, family businesses.
-- **Watch out:** Yellow buttons need dark labels, and the Studio sets them. It also darkens yellow links, though not all the way to the guideline for reading text; “Fix for me” under “Use by people with disabilities” takes them there.
+- **Watch out:** Yellow buttons need dark labels, and the Studio sets them. It also darkens yellow links, though not all the way to the guideline for reading text; “Include, and fix colors” under “Use by people with disabilities” takes them there.
 - **Source (composed by the assistant that wrote the Studio):** Composed by the assistant that wrote this Studio from the Catalog’s Options and judged by eye on rendered Mockups. No outside source was consulted, and no person has reviewed it.
 
 **Design settings** (the Studio’s own values for this Direction; `DesignParams` in `packages/core/src/params.ts`):

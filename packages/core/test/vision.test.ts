@@ -43,10 +43,10 @@ describe('The Vision, first slice (SPEC.md section 2.6)', () => {
     }
   });
 
-  it('keeps VISION.md as stored under “Fix for me” and under “Off”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16)', () => {
-    // Since decision D96 a new project starts at “Fix for me”, so the projects above are stored under it; “Warn me” is stored here.
+  it('keeps VISION.md as stored under “Include, and fix colors” and under “Leave out”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16)', () => {
+    // Since decision D96 a new project starts at “Include, and fix colors”, so the projects above are stored under it; “Leave out, but list weak colors” is stored here.
     expect(visionMd({ ...worked(), a11y: 'advise' })).toMatchSnapshot('a worked project, contrast checks advise: VISION.md');
-    // Under "Fix for me" the file holds all 56 requirements, the 20 of the people Floor among them; under "Off" it holds the other wording.
+    // Under "Include, and fix colors" the file holds all 56 requirements, the 20 of the people Floor among them; under "Leave out" it holds the other wording.
     for (const a11y of ['enforce', 'off'] as const) expect(visionMd({ ...worked(), a11y })).toMatchSnapshot(`a worked project, contrast checks ${a11y}: VISION.md`);
   });
 
@@ -276,17 +276,17 @@ describe('The Vision, first slice (SPEC.md section 2.6)', () => {
 
   it('reports contrast in words that are true of the setting: off is not “none failed”, and nothing is called the owner’s pick (findings U6-06, U6-08)', () => {
     const poster = applyDirection(createProject('Poster'), DIRECTIONS.find((d) => d.name === 'Poster Block')!.id);
-    // A new project starts at “Fix for me” since decision D96; this test reads each of the three settings, so it names each.
+    // A new project starts at “Include, and fix colors” since decision D96; this test reads each of the three settings, so it names each.
     const warn = visionMd({ ...poster, a11y: 'advise' });
     expect(warn).toMatch(/^- .+: [\d.]+ to 1 against a requirement of [\d.]+ to 1; left as it is\.$/m);
-    expect(warn).toContain('- The setting “Use by people with disabilities”: Warn me:');
+    expect(warn).toContain('- The setting “Use by people with disabilities”: Leave out, but list weak colors:');
     const fix = visionMd({ ...poster, a11y: 'enforce' });
     expect(fix).toMatch(/; adjusted, and measured again at [\d.]+ to 1\.$/m);
-    expect(fix).toContain('- The setting “Use by people with disabilities”: Fix for me:');
+    expect(fix).toContain('- The setting “Use by people with disabilities”: Include, and fix colors:');
     const off = visionMd({ ...poster, a11y: 'off' });
-    expect(off).toContain('The setting “Use by people with disabilities” is “Off” for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.');
+    expect(off).toContain('The setting “Use by people with disabilities” is “Leave out” for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.');
     expect(off).not.toMatch(/The Studio measured|No pair stood below|against a requirement/);
-    expect(off).toContain('- The setting “Use by people with disabilities”: Off:');
+    expect(off).toContain('- The setting “Use by people with disabilities”: Leave out:');
     for (const md of [warn, fix, off, visionMd(plain())]) expect(md).not.toMatch(/the owner picked|[Yy]our Decision/);
     expect(visionMd(plain())).toContain('No pair stood below its requirement.');
   });

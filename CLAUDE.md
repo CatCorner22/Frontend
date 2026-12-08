@@ -28,6 +28,7 @@ The tool is for the owner alone. Do not add accounts, payments, analytics, or ma
 | Research rule | A check, drawn from a research record, that the Studio measures on the open design and shows as "Holds" or "Does not hold" (added with the owner's approval, 2026-11-15) |
 | Vision | The export bundle (called the "Prescription" until 2026-11-17, decision D75): `VISION.md`, `DESIGN.md`, `tokens.json`, `tokens.css`, shadcn theme, `mockup.html`, `FONTS.md` |
 | Fit check | The Fitter's measurement of a build against a Vision |
+| Preview Current Design | The Fitter's program that draws a build and the Mockup in a browser at three window widths and saves the pictures (`look-cli.ts`, the command `/fit-look`); it was called "the look" until 2026-12-08 (decision D103). "Look" alone means a design's appearance |
 | Honest receipt | A report that separates "measured," "judged by the model," and "still needs a person" |
 | Skin | Pre-built colors and color fades for a Direction; a Skin changes colors only (the owner's term, 2026-11-14) |
 | Overlay | A small helper that appears over the page and that the owner switches on or off for any Direction: a tooltip, an "Are you sure?" question, a notice (the owner's term, 2026-11-14) |

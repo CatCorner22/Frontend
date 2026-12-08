@@ -108,6 +108,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-08: D103 (Preview Current Design) and D104 (clearer choice names)
+
+- **D103.** The Fitter's picture program is now called "Preview Current Design" in the plugin's README, its commands, the title of `LOOK.md`, and its messages; `CLAUDE.md` defines the term. File and command names stay (finding FTU2-1, fixed).
+- **D104.** The choices of "Use by people with disabilities" are now "Leave out", "Leave out, but list weak colors", and "Include, and fix colors" (findings FTU2-2 and FTU2-3, fixed). The stored trial files changed on line 28, and their receipts were measured again; only the size and fingerprint of `VISION.md` changed.
+- **Evidence.** `npm run check`: 383 of 383 pass. `npm run e2e`: 627 of 627 pass, exit status 0.
+
 ### 2026-12-08: D101 (the decoy) and D102 (the books in full)
 
 - **D101.** The look now gives status 1 when a required text is drawn only fainter than 1.5 to 1, or smaller than 9 pixels, in every place that draws it (finding SEC2-2, fixed). The new test in `plugin/fit/e2e/look.e2e.ts` was seen failing first ("faint: expected +0 to be 1"), then passing.

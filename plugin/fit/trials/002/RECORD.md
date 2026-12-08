@@ -108,3 +108,5 @@ The stored `files/VISION.md` was written again in five sentences of its sections
 ## The setting’s name (2026-12-08, decision D96)
 
 The setting that the Studio called “Contrast checks” is now called “Use by people with disabilities”, and a new project starts at “Fix for me”. The stored `files/VISION.md` was written again in one line of its section 1, which names the setting, because a test keeps sections 1 to 6 equal to what the core writes today. The value that this trial ran with did not change. The receipt was measured again: the file’s SHA-256 changed; no count and no status changed.
+
+On 2026-12-08 the three choices of that setting were renamed (decision D104): “Off” is now “Leave out”, “Warn me” is now “Leave out, but list weak colors”, and “Fix for me” is now “Include, and fix colors”. Line 28 of `files/VISION.md` names the choice, so it was changed to the new name, and the receipt was measured again; only the size and fingerprint of `VISION.md` changed in it.

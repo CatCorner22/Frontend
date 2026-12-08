@@ -261,7 +261,7 @@ describe('Studio: first screen', () => {
     expect(await fresh.page.getByLabel('Use by people with disabilities', { exact: true }).inputValue()).toBe('enforce');
     expect(await fresh.page.locator('label[for="a11y-profile"]').innerText()).toBe('Use by people with disabilities');
     await fresh.context.close();
-    const saved = await open({ storage: { [LOCAL_KEY]: envelope({ ...worked('Saved with Warn me'), a11y: 'advise' }) } });
+    const saved = await open({ storage: { [LOCAL_KEY]: envelope({ ...worked('Saved with Leave out, but list weak colors'), a11y: 'advise' }) } });
     await waitForStep(saved.page, 'First screen');
     expect(await saved.page.locator('#a11y-profile').inputValue()).toBe('advise');
     await saved.context.close();
@@ -302,10 +302,10 @@ describe('Studio: first screen', () => {
 
   it('says at the contrast switch what it decides for the Vision, and speaks plainly on the Summary (M6 gate, U8-03, U8-04, U8-09, U8-14, U8-15)', async () => {
     // Sticker Pop starts with contrast notes, so the Summary shows the list of what the Studio does not check.
-    // The project is set to "Warn me" (a new project starts at "Fix for me", decision D96).
+    // The project is set to "Leave out, but list weak colors" (a new project starts at "Include, and fix colors", decision D96).
     const { context, page } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope({ ...applyDirection(createProject('Plain words'), 'sticker-pop'), a11y: 'advise' }) } });
     await page.waitForSelector('.summary');
-    // The switch says, for "Warn me", that the Vision leaves out the requirements for people with disabilities.
+    // The switch says, for "Leave out, but list weak colors", that the Vision leaves out the requirements for people with disabilities.
     expect(await page.locator('#a11y-meaning').innerText()).toContain('leaves out the requirements for people with disabilities');
     const summary = await page.locator('.summary').innerText();
     expect(summary).not.toContain('npm run fit');
@@ -3297,7 +3297,7 @@ describe('Studio: contrast notes of the built-in Directions (SPEC.md section 2.4
     const noted = await page.locator('.direction', { has: page.locator('.starts-noted') }).locator('h3').allInnerTexts();
     expect(noted.sort()).toEqual(['Poster Block', 'Sticker Pop', 'Sunlit Studio']);
     const card = page.locator('.direction', { has: page.locator('h3', { hasText: 'Sticker Pop' }) });
-    expect(await card.locator('.starts-noted').innerText()).toBe('Starts with 2 contrast notes under “Warn me”: Links on the page background; Links on boxes. “Fix for me” adjusts these colors; “Warn me” and “Off” leave the look as it is.');
+    expect(await card.locator('.starts-noted').innerText()).toBe('Starts with 2 contrast notes under “Leave out, but list weak colors”: Links on the page background; Links on boxes. “Include, and fix colors” adjusts these colors; “Leave out, but list weak colors” and “Leave out” leave the colors as they are.');
     await context.close();
   });
 
@@ -3589,7 +3589,7 @@ describe('Studio: the screens say what is true today, where the owner looks (SPE
     await context.close();
   });
 
-  it('hands over a VISION.md whose section 7 holds the Floors, and writes the Floor for people with disabilities only with “Fix for me” (SPEC.md section 2.18)', async () => {
+  it('hands over a VISION.md whose section 7 holds the Floors, and writes the Floor for people with disabilities only with “Include, and fix colors” (SPEC.md section 2.18)', async () => {
     const download = async (page: Page): Promise<string> => {
       const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download VISION.md', exact: true }).click()]);
       return readFileSync(await file.path(), 'utf8');
@@ -3599,7 +3599,7 @@ describe('Studio: the screens say what is true today, where the owner looks (SPE
     const md = await download(warn.page);
     expect(md).toContain('## 7. Floors');
     expect(md).toContain('### 7.2 Security of the page');
-    expect(md).toContain('Not written for this project: the setting “Use by people with disabilities” is “Warn me”');
+    expect(md).toContain('Not written for this project: the setting “Use by people with disabilities” is “Leave out, but list weak colors”');
     expect(md).not.toContain('- **A1.**');
     expect(md).toContain('The Fit check of Frontend Focus checks a part of some of these requirements on a built page, and its receipt says which part. No program checks the rest.');
     expect(warn.errors).toEqual([]);

@@ -1,6 +1,6 @@
 # The stored Vision with every Floor
 
-This folder holds the 7 files of a Vision: the plain start of the Studio (no Direction picked, no Step changed), with the setting "Use by people with disabilities" at "Fix for me", so that section 7 of `VISION.md` writes every Floor requirement in the edition that the Fit check reads.
+This folder holds the 7 files of a Vision: the plain start of the Studio (no Direction picked, no Step changed), with the setting "Use by people with disabilities" at "Include, and fix colors", so that section 7 of `VISION.md` writes every Floor requirement in the edition that the Fit check reads.
 
 **Why it exists.** The receipt's agreement test (`plugin/fit/e2e/exit.e2e.ts`, "says nothing in the receipt that disagrees with its own summary line") needs one case in which the Fit check reads the Floors and contrast is required. The 3 trials do not give one: the Visions of trials 001 and 002 write no Floor, and that of trial 003 writes them in an older edition.
 

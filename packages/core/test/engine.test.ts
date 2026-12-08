@@ -15,7 +15,7 @@ const others = (p: Project, stepId: string): Partial<DesignParams> => {
 };
 
 describe('engine: a new project (decision D96, swarm row SW-A5-10)', () => {
-  it('starts with the Floor for people with disabilities applied (“Fix for me”)', () => {
+  it('starts with the Floor for people with disabilities applied (“Include, and fix colors”)', () => {
     expect(fresh().a11y).toBe('enforce');
   });
 });

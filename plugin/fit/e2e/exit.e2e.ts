@@ -24,7 +24,7 @@ afterAll(async () => {
   await browser.close();
 });
 
-/** A project whose Vision writes every Floor: the setting “Use by people with disabilities” is “Fix for me”. */
+/** A project whose Vision writes every Floor: the setting “Use by people with disabilities” is “Include, and fix colors”. */
 const strict = (): Project => ({ ...applyDirection(createProject('Exit test'), 'paper-and-ink'), a11y: 'enforce' });
 const files = { ...writeVision(strict()) };
 const reference = built(files['mockup.html'] ?? '');
@@ -71,7 +71,7 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(faults).toEqual([]);
   }, 1_800_000);
 
-  it('reads from VISION.md which requirements are written: all 56 with "Fix for me", 36 without the Floor for people with disabilities', () => {
+  it('reads from VISION.md which requirements are written: all 56 with "Include, and fix colors", 36 without the Floor for people with disabilities', () => {
     expect(writtenFloorIds(files['VISION.md'] ?? '')).toEqual(FLOOR_RULES.map((r) => r.id));
     const lenient = writeVision({ ...strict(), a11y: 'advise' });
     expect(writtenFloorIds(lenient['VISION.md'] ?? '')).toEqual(FLOOR_RULES.filter((r) => r.floor !== 'people').map((r) => r.id));
@@ -440,7 +440,7 @@ describe('the plugin’s files (SPEC.md section 2.23)', () => {
     };
     const programs: [file: string, run: string, status: string][] = [
       ['cli.ts', 'Running the Fit check without Claude Code', 'What the Fit check’s status means, and what you do'],
-      ['look-cli.ts', 'Running the look without Claude Code', 'What the look’s status means, and what you do'],
+      ['look-cli.ts', 'Running Preview Current Design without Claude Code', 'What Preview Current Design’s status means, and what you do'],
     ];
     for (const [file, run, status] of programs) {
       const source = readFileSync(join(process.cwd(), 'plugin/fit/src', file), 'utf8');
@@ -488,7 +488,7 @@ describe('the plugin’s files (SPEC.md section 2.23)', () => {
     const folder = mkdtempSync(join(tmpdir(), 'fit-no-browser-'));
     for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
     writeFileSync(join(folder, 'build.html'), reference);
-    for (const [program, name] of [['cli.ts', 'The Fit check'], ['look-cli.ts', 'The look']] as const) {
+    for (const [program, name] of [['cli.ts', 'The Fit check'], ['look-cli.ts', 'Preview Current Design']] as const) {
       const done = spawnSync(process.execPath, [join(process.cwd(), 'plugin/fit/src', program), join(folder, 'build.html'), folder, join(folder, `out-${program}`)], { encoding: 'utf8', env: { ...process.env, PW_CHROMIUM: join(folder, 'no-such-browser') } });
       expect(done.status, program).toBe(2);
       const lines = done.stderr.trim().split('\n');

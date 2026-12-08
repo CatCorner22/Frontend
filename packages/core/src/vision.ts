@@ -194,9 +194,9 @@ export function quoted(text: string): string {
 }
 
 const PROFILE_WORDS: Record<A11yProfile, string> = {
-  off: 'Off: the Studio shows no contrast notes for this project. Section 6 says what follows from that.',
-  advise: 'Warn me: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.',
-  enforce: 'Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.',
+  off: 'Leave out: the Studio shows no contrast notes for this project. Section 6 says what follows from that.',
+  advise: 'Leave out, but list weak colors: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.',
+  enforce: 'Include, and fix colors: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.',
 };
 
 const BRIEF_WORDS: Record<BriefKey, string> = { offer: 'What is offered', audience: 'Whom it is for', job: 'The one thing that a visitor should do on this page' };
@@ -249,7 +249,7 @@ function floorLines(rule: FloorRule): string[] {
 
 /**
  * The Floors (SPEC.md section 2.18): requirements that stand whatever the design is. The Floor for people with disabilities is written
- * only when the setting "Use by people with disabilities" is "Fix for me" (decision D13); the others are always written. No requirement says that a page meets a
+ * only when the setting "Use by people with disabilities" is "Include, and fix colors" (decision D13); the others are always written. No requirement says that a page meets a
  * standard. The Fit check checks a part of some of them (plugin/fit/src/floors.ts); no program checks the rest.
  */
 function floorsPart(project: Project): string[] {
@@ -265,7 +265,7 @@ function floorsPart(project: Project): string[] {
     out.push(`### 7.${String(index + 1)} ${floor.name}`, '', floor.what, '');
     if (floor.id === 'host') out.push('Do not try to send these in the page. Write them down for the owner, as a list of settings to make at the host. Then say in your report that you did not and could not set them.', '');
     if (floor.id === 'people' && project.a11y !== 'enforce') {
-      out.push(`Not written for this project: the setting “Use by people with disabilities” is ${project.a11y === 'off' ? '“Off”' : '“Warn me”'}, and the Studio writes this Floor only when it is “Fix for me” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Fix for me” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.`, '');
+      out.push(`Not written for this project: the setting “Use by people with disabilities” is ${project.a11y === 'off' ? '“Leave out”' : '“Leave out, but list weak colors”'}, and the Studio writes this Floor only when it is “Include, and fix colors” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Include, and fix colors” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.`, '');
       return;
     }
     for (const rule of floorRules(floor.id)) out.push(...floorLines(rule));
@@ -380,7 +380,7 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   out.push('Some names in `tokens.css` are for the built site or for `theme.css`, not for the sample website: `--card-surface`, `--btn-fill`, `--btn-label`, `--marker-ink`, `--on-accent`, `--accent-soft`, `--action`, `--on-action`, `--space-20`, `--space-24`, `--space-32`, `--text-4xl`, `--ease-in-out`, and `--font-mono`. Use them when you build; the sample page does not draw with them.', '');
 
   out.push('## 6. What was checked, and what a person must still check', '');
-  if (project.a11y === 'off') out.push('The setting “Use by people with disabilities” is “Off” for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.');
+  if (project.a11y === 'off') out.push('The setting “Use by people with disabilities” is “Leave out” for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.');
   else {
     out.push(`The Studio measured ${derived.pairs.length} color pairs of this design by the WCAG 2 contrast formula (the web’s common measure of how far two colors stand apart), on the colors as they are written to the page.`);
     if (derived.issues.length === 0) out.push('No pair stood below its requirement.');
@@ -519,7 +519,7 @@ export function designMd(project: Project): string {
   out.push(`The page is ${project.params.theme}. The colors below are written as the reference page draws them.`, '');
   out.push(`- **Primary (${value('--accent')}):** the one color that people remember. Use it where the Step “Amount of color” puts it: ${word('color-strategy')}.`);
   out.push(`- **Background (${value('--bg')}) and text (${value('--text')}):** the page and its reading text. Muted text is ${value('--text-muted')}.`);
-  out.push(`- **Button (${value('--btn-fill')}) with its label (${value('--btn-label')}):** the main button. ${project.a11y === 'off' ? 'The setting “Use by people with disabilities” is “Off” for this project, so no program measured this pair.' : 'The Studio measured this pair.'}`);
+  out.push(`- **Button (${value('--btn-fill')}) with its label (${value('--btn-label')}):** the main button. ${project.a11y === 'off' ? 'The setting “Use by people with disabilities” is “Leave out” for this project, so no program measured this pair.' : 'The Studio measured this pair.'}`);
   out.push(`- **Link (${value('--accent-text')}):** links in running text, always underlined.`);
   out.push(`- **Borders:** ${value('--border')} for quiet lines; ${value('--border-strong')} for the edge of a form field.`, '');
   out.push('## Typography', '');

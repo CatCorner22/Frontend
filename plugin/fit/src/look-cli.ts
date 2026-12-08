@@ -164,7 +164,7 @@ main(process.argv.slice(2)).then(
   (status) => process.exit(status),
   (error: unknown) => {
     // One line, made visible and cut, as the Fit check's (gate review, finding G-S02).
-    const message = error instanceof FitError ? error.message : (noBrowserLine('The look', error) ?? `The look stopped: ${error instanceof Error ? error.message : String(error)}`);
+    const message = error instanceof FitError ? error.message : (noBrowserLine('Preview Current Design', error) ?? `Preview Current Design stopped: ${error instanceof Error ? error.message : String(error)}`);
     process.stderr.write(`${bounded(message.replace(/\s+/g, ' '), 400)}\n`);
     process.exit(2);
   },

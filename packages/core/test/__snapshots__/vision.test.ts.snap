@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stored under “Fix for me” and under “Off”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16) > a worked project, contrast checks advise: VISION.md 1`] = `
+exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stored under “Include, and fix colors” and under “Leave out”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16) > a worked project, contrast checks advise: VISION.md 1`] = `
 "# Vision: the design of one website
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
@@ -28,7 +28,7 @@ Harbor Street Dental
 - The owner’s answers about the project: the owner wrote none.
 - Texts: \`mockup.html\` shows a sample dental practice, not the owner’s content.
 - Start: the Direction “Paper and Ink”.
-- The setting “Use by people with disabilities”: Warn me: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.
+- The setting “Use by people with disabilities”: Leave out, but list weak colors: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.
 
 ## 2. The Decisions (2 of 23 Steps decided)
 
@@ -314,9 +314,9 @@ The letters and numbers of the requirements are those of the research records. A
 
 ### 7.1 Use by people with disabilities
 
-Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).
+Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors” (decision D13).
 
-Not written for this project: the setting “Use by people with disabilities” is “Warn me”, and the Studio writes this Floor only when it is “Fix for me” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Fix for me” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.
+Not written for this project: the setting “Use by people with disabilities” is “Leave out, but list weak colors”, and the Studio writes this Floor only when it is “Include, and fix colors” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Include, and fix colors” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.
 
 ### 7.2 Security of the page
 
@@ -463,7 +463,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 "
 `;
 
-exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stored under “Fix for me” and under “Off”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16) > a worked project, contrast checks enforce: VISION.md 1`] = `
+exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stored under “Include, and fix colors” and under “Leave out”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16) > a worked project, contrast checks enforce: VISION.md 1`] = `
 "# Vision: the design of one website
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
@@ -491,7 +491,7 @@ Harbor Street Dental
 - The owner’s answers about the project: the owner wrote none.
 - Texts: \`mockup.html\` shows a sample dental practice, not the owner’s content.
 - Start: the Direction “Paper and Ink”.
-- The setting “Use by people with disabilities”: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
+- The setting “Use by people with disabilities”: Include, and fix colors: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
 
 ## 2. The Decisions (2 of 23 Steps decided)
 
@@ -777,7 +777,7 @@ The letters and numbers of the requirements are those of the research records. A
 
 ### 7.1 Use by people with disabilities
 
-Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).
+Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors” (decision D13).
 
 - **A1.** Every piece of text has a contrast ratio of at least 4.5:1 with its background, or 3:1 if it is large: at least 24 px (18 points), or at least 18⅔ px (14 points) with a font weight of 700 or more.
   - A person must still check: Text over photos, gradients, or video; text in images; text that changes on hover or focus; thin or unusual fonts that look fainter than their color value says.
@@ -985,7 +985,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 "
 `;
 
-exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stored under “Fix for me” and under “Off”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16) > a worked project, contrast checks off: VISION.md 1`] = `
+exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stored under “Include, and fix colors” and under “Leave out”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16) > a worked project, contrast checks off: VISION.md 1`] = `
 "# Vision: the design of one website
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
@@ -1013,7 +1013,7 @@ Harbor Street Dental
 - The owner’s answers about the project: the owner wrote none.
 - Texts: \`mockup.html\` shows a sample dental practice, not the owner’s content.
 - Start: the Direction “Paper and Ink”.
-- The setting “Use by people with disabilities”: Off: the Studio shows no contrast notes for this project. Section 6 says what follows from that.
+- The setting “Use by people with disabilities”: Leave out: the Studio shows no contrast notes for this project. Section 6 says what follows from that.
 
 ## 2. The Decisions (2 of 23 Steps decided)
 
@@ -1270,7 +1270,7 @@ Some names in \`tokens.css\` are for the built site or for \`theme.css\`, not fo
 
 ## 6. What was checked, and what a person must still check
 
-The setting “Use by people with disabilities” is “Off” for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.
+The setting “Use by people with disabilities” is “Leave out” for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.
 
 No program checked the following. A person must check each:
 
@@ -1298,9 +1298,9 @@ The letters and numbers of the requirements are those of the research records. A
 
 ### 7.1 Use by people with disabilities
 
-Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).
+Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors” (decision D13).
 
-Not written for this project: the setting “Use by people with disabilities” is “Off”, and the Studio writes this Floor only when it is “Fix for me” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Fix for me” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.
+Not written for this project: the setting “Use by people with disabilities” is “Leave out”, and the Studio writes this Floor only when it is “Include, and fix colors” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Include, and fix colors” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.
 
 ### 7.2 Security of the page
 
@@ -1475,7 +1475,7 @@ Harbor Street Dental
 - The owner’s answers about the project: the owner wrote none.
 - Texts: \`mockup.html\` shows a sample dental practice, not the owner’s content.
 - Start: the Direction “Paper and Ink”.
-- The setting “Use by people with disabilities”: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
+- The setting “Use by people with disabilities”: Include, and fix colors: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
 
 ## 2. The Decisions (2 of 23 Steps decided)
 
@@ -1761,7 +1761,7 @@ The letters and numbers of the requirements are those of the research records. A
 
 ### 7.1 Use by people with disabilities
 
-Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).
+Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors” (decision D13).
 
 - **A1.** Every piece of text has a contrast ratio of at least 4.5:1 with its background, or 3:1 if it is large: at least 24 px (18 points), or at least 18⅔ px (14 points) with a font weight of 700 or more.
   - A person must still check: Text over photos, gradients, or video; text in images; text that changes on hover or focus; thin or unusual fonts that look fainter than their color value says.
@@ -2996,7 +2996,7 @@ Untitled
 - The owner’s answers about the project: the owner wrote none.
 - Texts: \`mockup.html\` shows a sample dental practice, not the owner’s content.
 - Start: the plain start (no Direction).
-- The setting “Use by people with disabilities”: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
+- The setting “Use by people with disabilities”: Include, and fix colors: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
 
 ## 2. The Decisions (0 of 23 Steps decided)
 
@@ -3274,7 +3274,7 @@ The letters and numbers of the requirements are those of the research records. A
 
 ### 7.1 Use by people with disabilities
 
-Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).
+Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors” (decision D13).
 
 - **A1.** Every piece of text has a contrast ratio of at least 4.5:1 with its background, or 3:1 if it is large: at least 24 px (18 points), or at least 18⅔ px (14 points) with a font weight of 700 or more.
   - A person must still check: Text over photos, gradients, or video; text in images; text that changes on hover or focus; thin or unusual fonts that look fainter than their color value says.

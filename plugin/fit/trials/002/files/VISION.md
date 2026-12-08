@@ -25,7 +25,7 @@ Harbor Street Dental trial
 - The owner’s answers about the project: the owner wrote none.
 - Texts: `mockup.html` shows a sample dental practice, not the owner’s content.
 - Start: the plain start (no Direction).
-- The setting “Use by people with disabilities”: Warn me: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.
+- The setting “Use by people with disabilities”: Leave out, but list weak colors: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.
 
 ## 2. The Decisions (6 of 23 Steps decided)
 

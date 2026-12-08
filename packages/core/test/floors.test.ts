@@ -114,17 +114,17 @@ describe('the Floor records: truth of each record (the seventh review, findings 
 });
 
 describe('VISION.md: section 7, Floors', () => {
-  it('writes every Floor but the one for people with disabilities, and says why that one is not written, with "Warn me" and with "Off"', () => {
+  it('writes every Floor but the one for people with disabilities, and says why that one is not written, with "Leave out, but list weak colors" and with "Leave out"', () => {
     for (const setting of ['advise', 'off'] as const) {
       const part = section7(visionMd(withSetting(setting)));
       expect(part).toContain('### 7.1 Use by people with disabilities');
-      expect(part).toContain(`Not written for this project: the setting “Use by people with disabilities” is ${setting === 'off' ? '“Off”' : '“Warn me”'}`);
+      expect(part).toContain(`Not written for this project: the setting “Use by people with disabilities” is ${setting === 'off' ? '“Leave out”' : '“Leave out, but list weak colors”'}`);
       expect(part).not.toContain('- **A1.**');
       for (const rule of FLOOR_RULES.filter((r) => r.floor !== 'people')) expect(part, rule.id).toContain(`- **${rule.id}.** ${rule.text}`);
     }
   });
 
-  it('writes the requirements for people with disabilities too, with "Fix for me"', () => {
+  it('writes the requirements for people with disabilities too, with "Include, and fix colors"', () => {
     const part = section7(visionMd(withSetting('enforce')));
     expect(part).not.toContain('Not written for this project');
     for (const rule of FLOOR_RULES) expect(part, rule.id).toContain(`- **${rule.id}.** ${rule.text}`);
@@ -234,7 +234,7 @@ describe('Floor edition 4 (decision D97: swarm findings A2-01, A2-02, A2-03, A2-
     expect(rule('A15').text).toContain('the page cuts off no text');
     expect(rule('A16').text).not.toContain('otherwise marked');
     const md = visionMd(withSetting('enforce'));
-    expect(md).toContain('The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me”');
+    expect(md).toContain('The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors”');
     expect(md).toContain('It states what the Studio measured.');
     expect(md).not.toMatch(/It states what was measured|no outside source was read|every number that is compared/);
   });

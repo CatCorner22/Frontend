@@ -25,7 +25,7 @@ Reference with every Floor
 - The owner’s answers about the project: the owner wrote none.
 - Texts: `mockup.html` shows a sample dental practice, not the owner’s content.
 - Start: the plain start (no Direction).
-- The setting “Use by people with disabilities”: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
+- The setting “Use by people with disabilities”: Include, and fix colors: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
 
 ## 2. The Decisions (0 of 23 Steps decided)
 
@@ -303,7 +303,7 @@ The letters and numbers of the requirements are those of the research records. A
 
 ### 7.1 Use by people with disabilities
 
-Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).
+Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors” (decision D13).
 
 - **A1.** Every piece of text has a contrast ratio of at least 4.5:1 with its background, or 3:1 if it is large: at least 24 px (18 points), or at least 18⅔ px (14 points) with a font weight of 700 or more.
   - A person must still check: Text over photos, gradients, or video; text in images; text that changes on hover or focus; thin or unusual fonts that look fainter than their color value says.

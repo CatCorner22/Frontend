@@ -1,10 +1,10 @@
 ---
-description: Draw a built page and the Vision's Mockup, and look at the pictures
+description: Preview Current Design: draw a built page and the Vision's Mockup, and look at the pictures
 argument-hint: <build.html> <Vision folder> <result folder> [folder of font files]
 allowed-tools: Read
 ---
 
-Look at a built page. The Fit check reads the styles that the browser computes; it never sees the page, and neither have you. This command draws the build and the Vision's Mockup in a real browser at 375, 768, and 1280 pixels, saves the pictures, and has you read them.
+Preview Current Design: look at a built page. The Fit check reads the styles that the browser computes; it never sees the page, and neither have you. This command draws the build and the Vision's Mockup in a real browser at 375, 768, and 1280 pixels, saves the pictures, and has you read them.
 
 Arguments: `$ARGUMENTS` (the built page, the Vision folder, a folder for the result, and, if the owner has them, a folder that holds the site's font files).
 

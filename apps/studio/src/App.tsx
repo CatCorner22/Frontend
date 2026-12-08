@@ -47,9 +47,9 @@ const SAVE_LABEL: Record<StudioState['saved'], string> = {
 const PROFILE_MEANING: Record<A11yProfile, string> = {
   // The setting also decides whether the Vision holds the requirements for people with disabilities (D13), and the
   // switch says so where the owner chooses (M6 gate review, finding U8-03).
-  off: 'Off: no contrast notes are shown, and the Vision leaves out the requirements for people with disabilities.',
-  advise: 'Warn me: the Studio notes colors that are hard to tell apart, and changes nothing. The Vision leaves out the requirements for people with disabilities; choose “Fix for me” to include them.',
-  enforce: 'Fix for me: the Studio adjusts colors that are hard to tell apart, and lists each change. The Vision includes the requirements for people with disabilities.',
+  off: 'Leave out: no contrast notes are shown, and the Vision leaves out the requirements for people with disabilities.',
+  advise: 'Leave out, but list weak colors: the Studio notes colors that are hard to tell apart, and changes nothing. The Vision leaves out the requirements for people with disabilities; choose “Include, and fix colors” to include them.',
+  enforce: 'Include, and fix colors: the Studio adjusts colors that are hard to tell apart, and lists each change. The Vision includes the requirements for people with disabilities.',
 };
 const HUE_NAMES: [number, string][] = [[25, 'red'], [55, 'orange'], [95, 'yellow'], [140, 'green'], [195, 'teal'], [258, 'blue'], [298, 'violet'], [345, 'pink']];
 const hueName = (hue: number): string => HUE_NAMES.reduce((best, entry) => (Math.min(Math.abs(hue - entry[0]), 360 - Math.abs(hue - entry[0])) < Math.min(Math.abs(hue - best[0]), 360 - Math.abs(hue - best[0])) ? entry : best))[1];
@@ -193,9 +193,9 @@ function TopBar(): React.JSX.Element {
       <div className="profile">
         <label htmlFor="a11y-profile">Use by people with disabilities</label>
         <select id="a11y-profile" value={s.project.a11y} aria-describedby="a11y-meaning" disabled={!s.ready} onChange={(e) => s.setProfile(e.target.value as A11yProfile)}>
-          <option value="off">Off</option>
-          <option value="advise">Warn me</option>
-          <option value="enforce">Fix for me</option>
+          <option value="off">Leave out</option>
+          <option value="advise">Leave out, but list weak colors</option>
+          <option value="enforce">Include, and fix colors</option>
         </select>
         <span id="a11y-meaning" className="profile-meaning">{PROFILE_MEANING[s.project.a11y]}</span>
       </div>
@@ -378,7 +378,7 @@ function DirectionCard({ direction, own = false }: { direction: Direction; own?:
   // A card keeps the sample practice whatever the owner's own texts are: from card to card only the design may differ.
   const html = useMemo(() => mockupHtml({ a11y, content: SAMPLE_CONTENT }, params, { wireframe: false, focus: 'top', still: true }).html, [a11y, params]);
   const twoColors = direction.params.colorStrategy === 'duo';
-  // What the contrast checks would note on this start under "Warn me", whatever the open project's own setting.
+  // What the contrast checks would note on this start under "Leave out, but list weak colors", whatever the open project's own setting.
   const notes = useMemo(() => tokensFor(params, 'advise').issues, [params]);
   return (
     <article className="direction" aria-labelledby={`direction-${direction.id}`}>
@@ -414,7 +414,7 @@ function DirectionCard({ direction, own = false }: { direction: Direction; own?:
         </dl>
         {notes.length > 0 && (
           <p className="hint starts-noted">
-            Starts with {notes.length === 1 ? '1 contrast note' : `${notes.length} contrast notes`} under “Warn me”: {notes.map((issue) => issue.pair).join('; ')}. “Fix for me” adjusts these colors; “Warn me” and “Off” leave the look as it is.
+            Starts with {notes.length === 1 ? '1 contrast note' : `${notes.length} contrast notes`} under “Leave out, but list weak colors”: {notes.map((issue) => issue.pair).join('; ')}. “Include, and fix colors” adjusts these colors; “Leave out, but list weak colors” and “Leave out” leave the colors as they are.
           </p>
         )}
         {own && <p className="hint">Your own; no source, not reviewed.</p>}
@@ -763,7 +763,7 @@ function StepsView(): React.JSX.Element {
                 <summary>{large.issues.length === 1 ? '1 contrast note' : `${large.issues.length} contrast notes`} ({s.project.a11y === 'enforce' ? 'adjusted for you' : 'advice; nothing was changed'})</summary>
                 <p>Contrast is how far apart two colors are in lightness, as a ratio. 1 to 1 means no difference; 21 to 1 is black on white. Text is usually easy to read from 4.5 to 1 upward.</p>
                 <ul>{large.issues.map((i) => <li key={i.id}>{describeIssue(i)}</li>)}</ul>
-                {s.project.a11y === 'advise' && <p>To fix a note, pick a darker or lighter color on the Step that sets it, or set “Use by people with disabilities” to “Fix for me”.</p>}
+                {s.project.a11y === 'advise' && <p>To fix a note, pick a darker or lighter color on the Step that sets it, or set “Use by people with disabilities” to “Include, and fix colors”.</p>}
                 <p>The Studio does not check:</p>
                 <ul>{NOT_CHECKED.map((line) => <li key={line}>{line}</li>)}</ul>
               </details>
@@ -1218,7 +1218,7 @@ function VisionSection(): React.JSX.Element {
         <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files as one archive (.zip)</button>
       </div>
       {said?.name === 'all' && <p className="note" role="status">{said.text}</p>}
-      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on the host’s settings (a list of settings that you or your host must make; the page cannot make them), on being found by search, and on speed, each with its source, and, when the setting “Use by people with disabilities” is “Fix for me”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
+      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on the host’s settings (a list of settings that you or your host must make; the page cannot make them), on being found by search, and on speed, each with its source, and, when the setting “Use by people with disabilities” is “Include, and fix colors”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
     </section>
   );
 }

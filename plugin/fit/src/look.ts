@@ -1121,7 +1121,7 @@ const percent = (n: number): string => `${n.toFixed(1)} percent`;
 /** The report beside the pictures. It holds no date and no time, so that the same inputs give the same report. */
 export function lookMarkdown(look: Look): string {
   const out: string[] = [];
-  out.push('# The look of the build', '');
+  out.push('# Preview Current Design: the build', '');
   out.push('A program drew the built page and the Vision’s Mockup in a real browser and saved the pictures beside this file. This file says what each picture shows and what the program read from the pixels. It does not say that the page looks good, and nothing here is a deviation: a picture can differ from the Mockup for a good reason. The lines say where to look.', '');
   out.push(`Fingerprint of the design values: \`${look.fingerprint}\`. Build: ${String(look.build.bytes)} bytes, SHA-256 \`${look.build.sha256}\`. The page’s own scripts ${look.scriptsRan ? 'ran' : 'did not run'}.`, '');
   out.push('## What prevents status 0', '');
@@ -1129,7 +1129,7 @@ export function lookMarkdown(look: Look): string {
   if (look.blocking.length > 0) for (const line of look.blocking) out.push(`- ${line}`);
   else if (look.widths.length === 0) out.push('Not read: no window width was pictured.');
   else out.push(allDrawn ? 'Nothing. Each of the three required texts is drawn at every window width that was pictured.' : 'Nothing. No required text is drawn nowhere or missing; the next section says what to look at.');
-  out.push('', 'The repair loop reports status 0 only when the Fit check and the look both give status 0 (decision D95). The look withholds it for a required text that is drawn nowhere at a window width, drawn only too faint or too small to read, or not held by the page, and for a window width that it could not picture. A visitor who cannot find the business name, the headline, or the button has no page.', '');
+  out.push('', 'The repair loop reports status 0 only when the Fit check and Preview Current Design both give status 0 (decision D95). Preview Current Design withholds it for a required text that is drawn nowhere at a window width, drawn only too faint or too small to read, or not held by the page, and for a window width that it could not picture. A visitor who cannot find the business name, the headline, or the button has no page.', '');
   if (look.lookAt.length > 0) {
     out.push('## Look at these', '');
     for (const line of look.lookAt) out.push(`- ${line}`);

@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.37. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.38. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -85,7 +85,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - [40 Colors and contrast](#40-colors-and-contrast)
   - [40.01 The Studio writes every color as exact digits](#4001-the-studio-writes-every-color-as-exact-digits)
   - [40.02 A color pair that the Studio calls passing passes when a browser draws it](#4002-a-color-pair-that-the-studio-calls-passing-passes-when-a-browser-draws-it)
-  - [40.03 "Fix for me" says "repaired" only for a pair that now passes](#4003-fix-for-me-says-repaired-only-for-a-pair-that-now-passes)
+  - [40.03 "Include, and fix colors" says "repaired" only for a pair that now passes](#4003-include-and-fix-colors-says-repaired-only-for-a-pair-that-now-passes)
   - [40.05 A button is drawn with the colors that the contrast check measures](#4005-a-button-is-drawn-with-the-colors-that-the-contrast-check-measures)
   - [40.04 The Studio never calls its output compliant or accessible](#4004-the-studio-never-calls-its-output-compliant-or-accessible)
 - [50 Decisions and Directions](#50-decisions-and-directions)
@@ -128,7 +128,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
   - [65.09 Two programs that the builder did not write read DESIGN.md and tokens.json, on GitHub only](#6509-two-programs-that-the-builder-did-not-write-read-designmd-and-tokensjson-on-github-only)
   - [65.10 One archive file holds the seven files, each letter for letter](#6510-one-archive-file-holds-the-seven-files-each-letter-for-letter)
   - [65.13 Every Floor requirement is a complete, sourced, honest record](#6513-every-floor-requirement-is-a-complete-sourced-honest-record)
-  - [65.14 VISION.md writes the Floors, and the one for people with disabilities only with "Fix for me"](#6514-visionmd-writes-the-floors-and-the-one-for-people-with-disabilities-only-with-fix-for-me)
+  - [65.14 VISION.md writes the Floors, and the one for people with disabilities only with "Include, and fix colors"](#6514-visionmd-writes-the-floors-and-the-one-for-people-with-disabilities-only-with-include-and-fix-colors)
   - [65.15 The book of Directions matches the Catalog, and no built-in Direction leaves it](#6515-the-book-of-directions-matches-the-catalog-and-no-built-in-direction-leaves-it)
   - [65.12 FONTS.md states each font file's real weight range](#6512-fontsmd-states-each-font-files-real-weight-range)
   - [65.11 DESIGN.md claims no measurement that did not happen](#6511-designmd-claims-no-measurement-that-did-not-happen)
@@ -459,11 +459,11 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **Open.** Measured in Chromium only.
 - Last verified: 2026-11-13
 
-### [40.03] "Fix for me" says "repaired" only for a pair that now passes
+### [40.03] "Include, and fix colors" says "repaired" only for a pair that now passes
 
-<!-- index: Fix for me | enforce; repaired; see also: contrast check -->
+<!-- index: Include, and fix colors | enforce; repaired; see also: contrast check -->
 
-- **Rule.** Under "Fix for me", the Studio reports a pair as repaired only when the pair now meets its requirement, and it gives the ratio before and after. [S5]
+- **Rule.** Under "Include, and fix colors", the Studio reports a pair as repaired only when the pair now meets its requirement, and it gives the ratio before and after. [S5]
 - **Test.** "Enforce says "repaired" only for a pair that now passes, and gives the ratio before and after"; "never lowers the contrast of a pair that Enforce reports on".
 - Last verified: 2026-11-13
 
@@ -762,8 +762,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: stored copy of the files | snapshot; same files again -->
 
-- **Rule.** The core writes the seven files from the project alone: the same project gives the same files. `VISION.md`, `tokens.css`, `tokens.json`, and `mockup.html` are stored word for word for two projects, and `VISION.md` also under “Fix for me” and under “Off” (so that the text of every Floor is stored), so that a change of any stored line fails a test until someone decides it. `DESIGN.md`, `FONTS.md`, and `theme.css` are stored for one project only (row T7-10). [S13]
-- **Test.** "writes seven files, and writes the same files again for the same project"; "keeps the four files as stored for two projects, so that a change of any line is seen and decided"; "keeps VISION.md as stored under “Fix for me” and under “Off”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16)". [S13]
+- **Rule.** The core writes the seven files from the project alone: the same project gives the same files. `VISION.md`, `tokens.css`, `tokens.json`, and `mockup.html` are stored word for word for two projects, and `VISION.md` also under “Include, and fix colors” and under “Off” (so that the text of every Floor is stored), so that a change of any stored line fails a test until someone decides it. `DESIGN.md`, `FONTS.md`, and `theme.css` are stored for one project only (row T7-10). [S13]
+- **Test.** "writes seven files, and writes the same files again for the same project"; "keeps the four files as stored for two projects, so that a change of any line is seen and decided"; "keeps VISION.md as stored under “Include, and fix colors” and under “Off”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16)". [S13]
 - **Elements.** `VISION.md`, `tokens.css`, and `tokens.json` are stored in one file of the test; `mockup.html` is stored for the same two projects as a page of its own, which a person can open in a browser.
 - Last verified: 2026-11-17
 
@@ -835,12 +835,12 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **Open.** The Fit check checks a part of 38 of the 56 requirements (§66.09); no program checks the rest. The "how a program can check it" methods in the research records are untested as written.
 - Last verified: 2026-11-16
 
-### [65.14] VISION.md writes the Floors, and the one for people with disabilities only with "Fix for me"
+### [65.14] VISION.md writes the Floors, and the one for people with disabilities only with "Include, and fix colors"
 
 <!-- index: Floors section | section 7; contrast setting; no date -->
 
-- **Rule.** `VISION.md` has a section "7. Floors" with one part for each Floor. Security of the page, the host's settings, search, and speed are always written. Use by people with disabilities is written only when the setting “Use by people with disabilities” is "Fix for me" (decision D13; a new project starts at "Fix for me", decision D96); with "Warn me" or "Off" the section says that it is not written, why, and how to change that. The section says which program checks some of the requirements (the Fit check, since feature F035: a part of some of them), and the file carries no date. The old section 7 is section 8. The other six files and the fingerprint do not change. [S20; S13; S1 at D13 and D69]
-- **Test.** The tests of "VISION.md: section 7, Floors"; in the browser: "hands over a VISION.md whose section 7 holds the Floors, and writes the Floor for people with disabilities only with “Fix for me”". [S20; S3]
+- **Rule.** `VISION.md` has a section "7. Floors" with one part for each Floor. Security of the page, the host's settings, search, and speed are always written. Use by people with disabilities is written only when the setting “Use by people with disabilities” is "Include, and fix colors" (decision D13; a new project starts at "Include, and fix colors", decision D96); with "Leave out, but list weak colors" or "Off" the section says that it is not written, why, and how to change that. The section says which program checks some of the requirements (the Fit check, since feature F035: a part of some of them), and the file carries no date. The old section 7 is section 8. The other six files and the fingerprint do not change. [S20; S13; S1 at D13 and D69]
+- **Test.** The tests of "VISION.md: section 7, Floors"; in the browser: "hands over a VISION.md whose section 7 holds the Floors, and writes the Floor for people with disabilities only with “Include, and fix colors”". [S20; S3]
 - **Exceptions.** The stored copies of build trials 001 and 002 were made before the Floors; their test checks that the six other files are equal and that today's `VISION.md`, before its section 7, equals the stored file line for line, except the introduction's one line that the Floors changed (finding CR-01). Trial 003's helper received the first draft of the Floors, not today's; its test checks that the two files are equal outside section 7, except the one sentence on structured data that finding T8-12 corrected.
 - Last verified: 2026-11-17
 
@@ -866,7 +866,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: DESIGN.md button pair | Use by people with disabilities Off -->
 
-- **Rule.** With the setting “Use by people with disabilities” at "Off", `DESIGN.md` says that the setting is "Off" for this project and that no program measured the button pair; with "Warn me" or "Fix for me" it says that the Studio measured the pair. [S13; S1 at D68]
+- **Rule.** With the setting “Use by people with disabilities” at "Leave out", `DESIGN.md` says that the setting is "Leave out" for this project and that no program measured the button pair; with "Leave out, but list weak colors" or "Include, and fix colors" it says that the Studio measured the pair. [S13; S1 at D68]
 - **Test.** The two tests of "DESIGN.md: the sentence about the button pair". [S13]
 - Last verified: 2026-11-16
 
@@ -909,7 +909,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - **Rule.** `plugin/fit/trials/001/` holds the instruction, the seven files that the helper received, the helper's page, the receipt in two forms, and a record that says what the run shows and what it does not show. The seven files equal what the core writes today for the fixed project of `plugin/fit/e2e/trial-project.ts`, and the receipt names their fingerprint. Run again on the stored page, the program gives the stored receipt byte for byte. The record states that it is one run and not a rate, and that the helper cannot be held to the rule of reading no other file. [S19; S1 at D65]
 - **Test.** The five tests of "Build trial 001: the stored record" (the same five run on trials 002 and 003 as well). [S19]
-- **Trial 003.** `plugin/fit/trials/003/` holds a third run, with the setting “Use by people with disabilities” (then called “Contrast checks”) at "Fix for me", so that `VISION.md` carries the Floors. The helper received the first draft of the Floors (48 requirements); the test checks that the stored `VISION.md` equals today's file outside section 7, and that it holds 48 requirements. The program measured no deviation at the time. Today the program checks none of this Vision's Floors, because the stored files are the first draft and state no edition; the receipt counts that as not measured, and the status is 1. The record names what the builder read in the page by searching its text (which is not a measure of any Floor) and says that no program checks a Floor yet.
+- **Trial 003.** `plugin/fit/trials/003/` holds a third run, with the setting “Use by people with disabilities” (then called “Contrast checks”) at "Include, and fix colors", so that `VISION.md` carries the Floors. The helper received the first draft of the Floors (48 requirements); the test checks that the stored `VISION.md` equals today's file outside section 7, and that it holds 48 requirements. The program measured no deviation at the time. Today the program checks none of this Vision's Floors, because the stored files are the first draft and state no edition; the receipt counts that as not measured, and the status is 1. The record names what the builder read in the page by searching its text (which is not a measure of any Floor) and says that no program checks a Floor yet.
 - **Open.** The run found that the "requests" measure counted the font files that `FONTS.md` tells the builder to ship (finding R25-01); this is repaired (decision D67), and the stored receipt is measured again. No run without the Vision exists, so the record cannot say that the files improved the page.
 - Last verified: 2026-11-17
 
@@ -1078,6 +1078,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-08 v1.38: the three choices of the setting "Use by people with disabilities" are now "Leave out", "Leave out, but list weak colors", and "Include, and fix colors" (decision D104); §40.03 and §65.14 renamed to match.
 - 2026-12-08 v1.37: §66.15: the look also withholds status 0 when a required text is drawn only too faint (below 1.5 to 1) or too small (below 9 pixels) to read in every place (decision D101, finding SEC2-2).
 - 2026-12-08 v1.36: §66.15 added: the repair loop runs the look, and the look withholds status 0 only for a required text drawn nowhere or not held by the page (decisions D95 and D99; rows SW-ARB-01, FTU-R7); §66.14's exception updated.
 - 2026-12-08 v1.35: the setting "Contrast checks" is now called "Use by people with disabilities", and a new project starts at "Fix for me" (decision D96, row SW-A5-10); §§ that name the setting use the new name, and the rule on Floor section 7 says what a new project starts with.
@@ -1263,7 +1264,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - empty link — *see* dark color scheme
 - empty list — *see* empty text
 - **empty text** — §55.02
-- enforce — *see* Fix for me
+- enforce — *see* Include, and fix colors
 - error message — *see* refused file
 - evidence — *see* source
 - **evidence grade** — §60.03; *see also* source
@@ -1282,7 +1283,6 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **fingerprint** — §65.07
 - **fit check** — §66.01
 - five approved hosts — *see* Floors
-- **Fix for me** — §40.03; *see also* contrast check
 - **Floors** — §65.13
 - **Floors in the Fit check** — §66.09
 - **Floors section** — §65.14
@@ -1318,6 +1318,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 **I**
 
 - iframe — *see* locked frame
+- **Include, and fix colors** — §40.03; *see also* contrast check
 - injected instruction — *see* quoted data
 - injection — *see* hostile text
 - innerHTML — *see* text as text
@@ -1466,7 +1467,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - remote font — *see* outside request
 - repair loop — *see* look status
 - **repair rounds** — §66.10
-- repaired — *see* Fix for me
+- repaired — *see* Include, and fix colors
 - **replace action** — §10.05
 - replace my texts — *see* put the sample text back
 - requirement id — *see* Floors in the Fit check

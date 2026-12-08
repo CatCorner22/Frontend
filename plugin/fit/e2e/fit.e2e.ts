@@ -62,7 +62,7 @@ describe('Fit check: the reference build', () => {
 });
 
 describe('Fit check: eight damages, each reported', () => {
-  // "Warn me": the Vision writes no Floor A1, so contrast stays a measurement (a new project starts at "Fix for me", decision D96).
+  // "Leave out, but list weak colors": the Vision writes no Floor A1, so contrast stays a measurement (a new project starts at "Include, and fix colors", decision D96).
   const project: Project = { ...createProject('Damage'), a11y: 'advise' };
   const files = filesOf(project);
   const mockup = built(files['mockup.html'] ?? '');
