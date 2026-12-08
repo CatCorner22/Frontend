@@ -897,10 +897,10 @@ The owner asked for a board review and an adversarial swarm on 2026-12-08. The f
 
 | ID | Date | Reviewer | Severity | Finding | Evidence | Status |
 |---|---|---|---|---|---|---|
-| SW-A3-01 | 2026-12-08 | Fact auditor | High | A page that declares a dark color scheme and sets no background is measured against white: the receipt passes text at 1.01 to 1 on screen, and flags light text as false deviations | `campaign-2026-12-08/swarm/a3.md` | Open |
+| SW-A3-01 | 2026-12-08 | Fact auditor | High | A page that declares a dark color scheme and sets no background is measured against white: the receipt passes text at 1.01 to 1 on screen, and flags light text as false deviations | `campaign-2026-12-08/swarm/a3.md` | Fixed in 3a4e88a (no white canvas under a dark page: the text counts as not measured, with its reason; test in exit.e2e.ts) |
 | SW-A4-01 | 2026-12-08 | Break-it tester | High | An outline, a line-through or a text stroke in the ground color hides the headline at status 0 (Content 0/0) | `campaign-2026-12-08/swarm/a4.md` | Open |
 | SW-ARB-01 | 2026-12-08 | Arbiter | High | No loop command runs the look, the only control that catches A3-01 and A4-01 | `campaign-2026-12-08/swarm/arbiter.md` | Needs the owner (status semantics) |
-| SW-A1-01 | 2026-12-08 | Proofreader | High | `plugin/package.json` lacks `axe-core`; a standalone copy crashes | `campaign-2026-12-08/swarm/a1.md` | Open |
+| SW-A1-01 | 2026-12-08 | Proofreader | High | `plugin/package.json` lacks `axe-core`; a standalone copy crashes | `campaign-2026-12-08/swarm/a1.md` | Fixed in 8c5281b (the plugin lists axe-core and playwright in its own package file; test in exit.e2e.ts) |
 | SW-A5-03 | 2026-12-08 | Future analyst | High | Silent fall to browser-only saving after a slow page database; kept copies only in clearable storage; no "download everything" before the M8 move | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
 | SW-A5-10 | 2026-12-08 | Future analyst | High | The Floor for people with disabilities is off by default, behind a switch labelled "Contrast checks" (with A2-15) | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
 | SW-A5-02 | 2026-12-08 | Future analyst | High | No decision covers outside services or more than one page | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
@@ -910,10 +910,10 @@ The owner asked for a board review and an adversarial swarm on 2026-12-08. The f
 | SW-A3-03 | 2026-12-08 | Fact auditor | Medium | Q7 cites a page that does not state one `h1` or heading order | `campaign-2026-12-08/swarm/a3.md` | Open (batch with the Floor edition) |
 | SW-A2-02 | 2026-12-08 | Style prosecutor | Medium | P1 and P2 say "Aim for" but count as deviations | `campaign-2026-12-08/swarm/a2.md` | Needs the owner |
 | SW-A2-03 | 2026-12-08 | Style prosecutor | Medium | Q2's "unless the owner chose to hide the page" has no control | `campaign-2026-12-08/swarm/a2.md` | Needs the owner |
-| SW-A4-02 | 2026-12-08 | Break-it tester | Medium | A meta refresh without `url=` passes at status 0 | `campaign-2026-12-08/swarm/a4.md` | Open |
-| SW-A4-03 | 2026-12-08 | Break-it tester | Medium | Floor S5 reads only `script-src`; `script-src-elem 'unsafe-inline'` passes | `campaign-2026-12-08/swarm/a4.md` | Open |
+| SW-A4-02 | 2026-12-08 | Break-it tester | Medium | A meta refresh without `url=` passes at status 0 | `campaign-2026-12-08/swarm/a4.md` | Fixed in 3a4e88a (bare, quoted and named refresh addresses; test in fit.e2e.ts) |
+| SW-A4-03 | 2026-12-08 | Break-it tester | Medium | Floor S5 reads only `script-src`; `script-src-elem 'unsafe-inline'` passes | `campaign-2026-12-08/swarm/a4.md` | Fixed in 3a4e88a (S5 reads script-src-elem and script-src-attr; two DEFECTS rows) |
 | SW-A4-04 | 2026-12-08 | Break-it tester | Medium | A refused round deletes the receipt that holds the round count | `campaign-2026-12-08/swarm/a4.md` | Needs the owner |
-| SW-A1-02 | 2026-12-08 | Proofreader | Medium | `guarantees.md` drift: stale block, two version lines, duplicate §66.10, dead link, "33 of the 56" (38 in code), wrong read-only statement (with A1-03, A1-04, A1-10, A2-22) | `campaign-2026-12-08/swarm/a1.md` | Open |
+| SW-A1-02 | 2026-12-08 | Proofreader | Medium | `guarantees.md` drift: stale block, two version lines, duplicate §66.10, dead link, "33 of the 56" (38 in code), wrong read-only statement (with A1-03, A1-04, A1-10, A2-22) | `campaign-2026-12-08/swarm/a1.md` | Fixed in abcae9a (guarantees.md 1.31: one version line, stale block removed, second §66.10 superseded as §66.13, 38 not 33) |
 | SW-A5-05 | 2026-12-08 | Future analyst | Medium | PROGRESS, SPEC and PLAN too large; SPEC has two §2.23 headings | `campaign-2026-12-08/swarm/a5.md` | Open |
 | SW-A3-06 | 2026-12-08 | Fact auditor | Medium | "Reviewed on" for content nobody reviewed; an AI estimate graded `expert-opinion` (with A5-16, A3-08) | `campaign-2026-12-08/swarm/a3.md` | Needs the owner |
 | SW-A5-13 | 2026-12-08 | Future analyst | Medium | Nothing enforces CI before a merge, or one building session at a time | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
@@ -926,7 +926,7 @@ The owner asked for a board review and an adversarial swarm on 2026-12-08. The f
 | SW-A5-12 | 2026-12-08 | Future analyst | Medium | Every recorded approval took the recommended option | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
 | SW-A5-14 | 2026-12-08 | Future analyst | Medium | The private page is Version 26 and stale | `campaign-2026-12-08/swarm/a5.md` | Open |
 | SW-A5-15 | 2026-12-08 | Future analyst | Medium | The Fit check's threat model is not written down | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
-| SW-A2-14 | 2026-12-08 | Style prosecutor | Low | "18.66 px" sits below 14 pt; S7 and Q2 say more than their sources; "long-standing convention" (with A3-05, A3-11, A3-09) | `campaign-2026-12-08/swarm/a2.md` | Open (code threshold); Floor text needs the owner |
+| SW-A2-14 | 2026-12-08 | Style prosecutor | Low | "18.66 px" sits below 14 pt; S7 and Q2 say more than their sources; "long-standing convention" (with A3-05, A3-11, A3-09) | `campaign-2026-12-08/swarm/a2.md` | Open: the code keeps 18.66 px because Floor A1's text says "at least 18.66 px and bold"; the number changes in the code and in the Floor text together, with the owner (Floor text batch, R7) |
 | SW-A4-05 | 2026-12-08 | Break-it tester | Low | Single-stop gradient or covering inset shadow off-palette at Colors 0/0 (stated limit, D81) | `campaign-2026-12-08/swarm/a4.md` | Open |
 | SW-A1-06 | 2026-12-08 | Proofreader | Low | Wording and grammar slips, names of the contrast minimum, fit-look's large-text threshold, README claims, stale comments (with A2-05, A2-10, A2-12, A2-13, A1-07, A1-08, A1-09, A1-11, A1-12, A1-14, A3-07, A3-10, A3-12) | `campaign-2026-12-08/swarm/a1.md` | Open |
 | SW-A1-13 | 2026-12-08 | Proofreader | Low | "prescription" as a metaphor in reference Version 2 | `campaign-2026-12-08/swarm/a1.md` | Needs the owner |

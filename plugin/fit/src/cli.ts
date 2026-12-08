@@ -7,7 +7,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FitError, bounded, fit, noBrowserLine } from './fit.ts';
 import { readingsOf } from './receipt.ts';
-import { READ_FILES } from './vision.ts';
+import { READ_FILES, parseJson } from './vision.ts';
 
 // The path of this file as the caller can type it from where the caller stands (audit round of 2026-11-22, finding F-115).
 const USAGE = `Usage: node ${relative(process.cwd(), fileURLToPath(import.meta.url)) || 'cli.ts'} [--run-scripts] [--round <0 to 3>] [--judged <file>] <build.html> <Vision folder> <result folder>`;
@@ -53,7 +53,7 @@ const FILE_MAX = 20_000_000;
 function lastVision(path: string): { files: { name: string; sha256: string }[]; round?: number } | undefined {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(readText(path, 'the receipt of the round before'));
+    parsed = parseJson(readText(path, 'the receipt of the round before'));
   } catch {
     return undefined;
   }

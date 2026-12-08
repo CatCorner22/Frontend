@@ -453,7 +453,8 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   if (descriptions.length !== 1 || facts.descriptions.length !== 1) say(['Q8'], facts.descriptions.length === 0 ? 'the page has no description tag' : descriptions.length === 0 ? 'the description tag is empty' : `the page has ${String(facts.descriptions.length)} description tags`);
   listed(['Q10'], facts.anchorsWithoutHref, 'a element has no href', 'a elements have no href');
   listed(['Q11'], facts.genericLinks, 'link has generic words', 'links have generic words');
-  listed(['Q11'], facts.controlsWithoutName.filter((c) => c.startsWith('a')), 'link is empty', 'links are empty');
+  // A label begins with the tag name: the pattern keeps an `a` element and drops `article`, `aside`, `abbr`, `audio`, and `address` (R-03).
+  listed(['Q11'], facts.controlsWithoutName.filter((c) => /^a(?:[." ]|$)/.test(c)), 'link is empty', 'links are empty');
   listed(['P4'], facts.unsized, 'image, video, or iframe does not state its size', 'images, videos, or iframes do not state their size');
   listed(['P5'], facts.lazyFirstScreen, 'image in the first screen (or the LCP image) uses loading="lazy"', 'images in the first screen (or the LCP image) use loading="lazy"');
   if (facts.lcpImageBad !== null) say(['P6'], `an image in the first screen (or the LCP image) has no address in the markup (${facts.lcpImageBad})`);

@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DIRECTIONS, FLOORS_EDITION as CORE_EDITION, FLOOR_RULES, applyDirection, createProject, writeVision, type Project } from '@refraction/core';
 import { built } from './built.ts';
 import { FitError, fit, unreadConditions, type Receipt } from '../src/fit.ts';
+import { hundredthsDown } from '../src/color.ts';
 import { receiptMarkdown } from '../src/receipt.ts';
 import { CHECKED_PART, FLOORS_EDITION, floorsThisLoad, statedEdition, writtenFloorIds } from '../src/floors.ts';
 
@@ -1362,5 +1363,24 @@ describe('the adversarial swarm of 2026-12-08: what the Fit check no longer misr
   it('keeps measuring against white where the page offers both schemes and the reader asks for light', async () => {
     const both = await fit({ files, html: bare('light dark'), browser });
     expect(JSON.stringify(measure(both.receipt, 'contrast'))).not.toContain(DARK_CANVAS);
+  }, 300_000);
+
+  it('writes a ratio just under the least with its hundredths rounded down, never as the least itself (board revision R-03, finding ACC-004)', async () => {
+    // #7f7477 on white measures 4.4997 to 1: below 4.5, so a deviation; rounded to the nearest hundredth it read "4.50".
+    expect(hundredthsDown(4.4997)).toBe(4.49);
+    expect(hundredthsDown(4.5)).toBe(4.5);
+    expect(hundredthsDown(0.29)).toBe(0.29);
+    expect(hundredthsDown(21)).toBe(21);
+    const { receipt } = await fit({ files, html: inBody('<p style="color:#7f7477;background:#ffffff;font-size:16px">Planted near text</p>'), browser });
+    const contrast = measure(receipt, 'contrast').items.join('\n');
+    expect(contrast).toMatch(/4\.49 to 1, where 4\.5 to 1 is the usual least, on p[^\n]*Planted near text/);
+    expect(contrast).not.toMatch(/4\.50 to 1, where 4\.5 to 1/);
+  }, 300_000);
+
+  it('reports an unnamed control that is not a link under A4 only, not as an empty link under Q11 (board revision R-03, finding ACC-009)', async () => {
+    const { receipt } = await fit({ files, html: inBody('<article role="button" tabindex="0"></article>'), browser });
+    const lines = measure(receipt, 'floors').items.join('\n');
+    expect(lines).toMatch(/^A4: 1 link or button has no name/m);
+    expect(lines).not.toMatch(/^Q11: \d+ links? (?:is|are) empty/m);
   }, 300_000);
 });

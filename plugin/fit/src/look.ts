@@ -20,10 +20,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { chromium, type Browser, type BrowserContext, type CDPSession, type LaunchOptions, type Page } from 'playwright';
 import { readBrief } from './collect.ts';
-import { contrastRatio } from './color.ts';
+import { contrastRatio, hundredthsDown } from './color.ts';
 import { LAUNCH_ARGS, WIDTHS } from './fit.ts';
 import { fenceFor } from './receipt.ts';
-import { FitError, readDesignValues } from './vision.ts';
+import { FitError, parseJson, readDesignValues } from './vision.ts';
 
 export { FitError } from './vision.ts';
 
@@ -976,7 +976,6 @@ const WHY = {
 /** Whether each required text is drawn, from what the pictures showed for each of its places. `pictured` is the height of the picture. */
 function textsOf(wanted: readonly string[], shots: TextShots | null | undefined, read: DrawnPlace[][] | null, pictured: number): LookText[] {
   const ratioOf = (c: readonly number[]): number => contrastRatio({ r: c[0] ?? 0, g: c[1] ?? 0, b: c[2] ?? 0, a: 1 }, { r: c[3] ?? 0, g: c[4] ?? 0, b: c[5] ?? 0, a: 1 });
-  const twoDecimals = (n: number): number => Math.round(n * 100) / 100;
   return REQUIRED_TEXTS.map((text, index): LookText => {
     const not = (state: 'not drawn' | 'not found' | 'not read', why: string, places = 0): LookText => ({ text, state, why, places, drawn: 0, contrast: null, least: null });
     const signs = (wanted[index] ?? '').replace(/\s+/g, '');
@@ -1015,7 +1014,7 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
       else if (place.special) unsure.push(WHY.special);
       else hidden.push(seen.changed > 0 ? WHY.few : WHY.nothing);
     });
-    if (best !== null && least !== null) return { text, state: 'drawn', why: '', places: found, drawn, contrast: twoDecimals(best), least: twoDecimals(least) };
+    if (best !== null && least !== null) return { text, state: 'drawn', why: '', places: found, drawn, contrast: hundredthsDown(best), least: hundredthsDown(least) };
     if (unsure.length > 0) return not('not read', unsure[0] ?? WHY.unread, found);
     // Where one place is in the page and hidden, that says more than a place outside the page.
     return not('not drawn', hidden.find((why) => why !== WHY.nowhere) ?? WHY.nowhere, found);
@@ -1251,9 +1250,10 @@ export function nameShown(family: string): string {
 }
 
 function typefaceNames(tokensJson: string): string[] {
-  const tokens = JSON.parse(tokensJson) as { typeface?: Record<string, { $value?: unknown }> };
+  const tokens = parseJson(tokensJson) as { typeface?: Record<string, { $value?: unknown } | null> };
   const names: string[] = [];
   for (const token of Object.values(tokens.typeface ?? {})) {
+    if (typeof token !== 'object' || token === null) continue;
     const first = Array.isArray(token.$value) ? (token.$value as unknown[])[0] : undefined;
     if (typeof first === 'string' && !names.includes(first)) names.push(first);
   }

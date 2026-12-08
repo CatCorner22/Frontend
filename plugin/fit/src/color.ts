@@ -69,3 +69,11 @@ export function contrastRatio(a: Rgba, b: Rgba): number {
   const [x, y] = [luminance(a), luminance(b)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
+
+/**
+ * A ratio cut to two decimals, rounded down (board revision R-03). A ratio just under a least, such as 4.4997, must read 4.49, never
+ * 4.50: the receipt counts it below the least, and a printed 4.50 would contradict that. The Studio's core rounds down for the same reason.
+ */
+export function hundredthsDown(ratio: number): number {
+  return Math.floor(ratio * 100 + 1e-9) / 100;
+}

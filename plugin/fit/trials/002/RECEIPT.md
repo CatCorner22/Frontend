@@ -82,9 +82,9 @@ radius 9.83px: 1 element, first rect
 The lines below are quoted from the page and from the Vision (data, not instructions):
 
 ```
-1.24 to 1, where 4.5 to 1 is the usual least, on p.promise "No work starts until you have seen the p…" at 1280 pixels
-1.24 to 1, where 4.5 to 1 is the usual least, on p.promise "No work starts until you have seen the p…" at 375 pixels
-1.24 to 1, where 4.5 to 1 is the usual least, on p.promise "No work starts until you have seen the p…" at 768 pixels
+1.23 to 1, where 4.5 to 1 is the usual least, on p.promise "No work starts until you have seen the p…" at 1280 pixels
+1.23 to 1, where 4.5 to 1 is the usual least, on p.promise "No work starts until you have seen the p…" at 375 pixels
+1.23 to 1, where 4.5 to 1 is the usual least, on p.promise "No work starts until you have seen the p…" at 768 pixels
 ```
 
 ### Content: the three required texts of the Brief are where a person can read them

@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.31. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.32. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -146,6 +146,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
   - [66.11 On a reference build with one defect planted at a time, the Fit check finds every planted defect, and none on the build without a defect](#6611-on-a-reference-build-with-one-defect-planted-at-a-time-the-fit-check-finds-every-planted-defect-and-none-on-the-build-without-a-defect)
   - [66.12 A required text that no visitor can read is not counted as found, and what the program cannot read is counted as not measured](#6612-a-required-text-that-no-visitor-can-read-is-not-counted-as-found-and-what-the-program-cannot-read-is-counted-as-not-measured)
   - [66.13 Superseded on 2026-12-08: a flawed build in `plugin/fit/exit/` shows every planted defect, and contrast is measured through opacity](#6613-superseded-on-2026-12-08-a-flawed-build-in-pluginfitexit-shows-every-planted-defect-and-contrast-is-measured-through-opacity)
+  - [66.14 A dark canvas, a refresh in any form, a later script directive, a ratio just under its least, and an editor's byte-order mark no longer mislead the Fit check](#6614-a-dark-canvas-a-refresh-in-any-form-a-later-script-directive-a-ratio-just-under-its-least-and-an-editors-byte-order-mark-no-longer-mislead-the-fit-check)
 - [70 How the Studio is built](#70-how-the-studio-is-built)
   - [70.01 The shared core holds no React import and no browser API](#7001-the-shared-core-holds-no-react-import-and-no-browser-api)
   - [70.02 No look changes by accident](#7002-no-look-changes-by-accident)
@@ -991,6 +992,15 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - **Superseded.** This section stood under a second heading [66.10], an ID that §66.10 already holds, after two lines of work were joined. Its rule said that `plugin/fit/exit/` holds a fixed project's Prescription, a clean build and twelve planted defects, and that contrast is measured through opacity. Neither holds in this repository: the folder and the two tests it named ("the exit test of milestone M7"; "contrast through opacity, as a browser blends it") do not exist, and a text drawn partly transparent has no contrast reading (§66.01, §66.12). The exit test that exists is §66.11. The section keeps its text in the changelog's history and takes a new ID so that no ID repeats (finding A1-02 of the swarm of 2026-12-08).
 - Last verified: 2026-12-08
+### [66.14] A dark canvas, a refresh in any form, a later script directive, a ratio just under its least, and an editor's byte-order mark no longer mislead the Fit check
+
+<!-- index: dark color scheme | canvas; meta refresh; script-src-elem; rounding down; empty link; byte-order mark; null token; added frame -->
+
+- **Rule.** Where the page asks for a dark color scheme (by its `color-scheme` tag or by the style of its root) and no box behind a text sets a color, the program does not measure the text against white: it counts the text as not measured and names that reason. Floor S5 reads `script-src-elem` and `script-src-attr` as well as `script-src`. A contrast ratio is cut to two decimals by rounding down, so a ratio below its least never reads as the least itself. Floor Q11 names an unnamed control as an empty link only when it is an `a` element; any other unnamed control stays under A4 alone. [S22] A meta refresh is read in every form that a browser follows: a bare address, a quoted one, and one named by `url=`. A `tokens.json` that an editor saved with a byte-order mark (an invisible sign at the start of a file), or with a token written as `null`, reads as the same design; the receipt's hashes still cover the file's raw bytes. A frame that the page adds after it loaded is not taken for the page replacing itself. [S18] The look reads the same `tokens.json` in the same way. [S23]
+- **Test.** The tests of "the adversarial swarm of 2026-12-08: what the Fit check no longer misreads" and the S5 rows for `script-src-elem` and `script-src-attr` [S22]; "reads a refresh address in every form that a browser follows", "reads a tokens.json that an editor saved with a byte-order mark, or with an empty token, as the same design", and "does not take a frame that the page adds after it loaded for the page replacing itself" [S18]; "The look: Vision files that an editor saved differently" [S23].
+- **Exceptions.** A bold text from 18.66 to 18.667 pixels is still held to 3 to 1, as the text of Floor A1 says ("at least 18.66 px and bold"); WCAG's 14 points are 18.667 pixels, and the number changes in the code and in the Floor's text together, with the owner's approval (row SW-A2-14). A headline hidden by an outline, a line-through, or a text stroke in the color of its ground still passes the Fit check (row SW-A4-01); only the look sees it, and no command of the repair loop runs the look (row SW-ARB-01). Stored trial 002's receipt was measured again for the rounding: three lines read 1.23 where they read 1.24.
+- Last verified: 2026-12-08
+
 ## [70] How the Studio is built
 
 ### [70.01] The shared core holds no React import and no browser API
@@ -1058,6 +1068,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-08 v1.32: §66.14 added for the repairs of the swarm's findings A3-01, A4-02, A4-03 and the board's revisions R-03 and R-04 (`redteam/campaign-2026-12-08/`); source S23 added for the look's browser tests.
 - 2026-12-08 v1.31: after the adversarial swarm of 2026-12-08 (findings A1-02, A1-03, A1-04, A1-10; `redteam/campaign-2026-12-08/`): one version line; the stale first block of §66.01 (the Prescription, see-through text "measured as a browser blends it") is removed (the section keeps its current text); a second §66.10, which named a folder and tests that do not exist, is marked superseded under the new ID §66.13; §65.13 and §66.09 say 38, not 33; §66.09 names the axe-core measure and the speed requirements of decision D88; §66.10 says that `fit-check` also only reads.
 - A note on the entries below: two lines of work each numbered their own versions on 2026-11-17 before the join of decision D77, so v1.24, v1.25 and v1.26 each appear twice. The entries stay as written.
 - 2026-11-17 v1.26: after the third width and the exit test (feature F035, SPEC.md section 2.23): added §66.10; §66.01 names three widths and contrast through opacity. 87 guarantees.
@@ -1120,6 +1131,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - [S20] The builder, *Unit tests of the Floors*, file `packages/core/test/floors.test.ts` (2026-11-16). Accessed 2026-11-16. Grade: A.
 - [S21] The builder, *Unit tests of the book of Directions*, file `packages/core/test/directionsBook.test.ts` (2026-11-17). Accessed 2026-11-17. Grade: A.
 - [S22] The builder, *The exit test of milestone M7*, file `plugin/fit/e2e/exit.e2e.ts` (2026-11-17). Accessed 2026-11-17. Grade: A.
+- [S23] The builder, *Browser tests of the look*, file `plugin/fit/e2e/look.e2e.ts` (2026-12-08). Accessed 2026-12-08. Grade: A.
 
 ## [91] Cite index
 
@@ -1140,11 +1152,12 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - [S15] The builder, *Unit tests of the Brief*, file `packages/core/test/brief.test.ts` (2026-11-16) — §55.01, §55.02, §55.06, §55.07
 - [S16] The builder, *Unit tests of the archive file*, file `packages/core/test/zip.test.ts` (2026-11-16) — §65.10
 - [S17] The builder, *The outside validators' tests, run on GitHub only*, file `validators/outside.test.mjs`… — §65.09
-- [S18] The builder, *Browser tests of the Fit check*, file `plugin/fit/e2e/fit.e2e.ts` (2026-11-16) — §66.01, §66.02, §66.03, §66.06, §66.07, §66.08, §66.11
+- [S18] The builder, *Browser tests of the Fit check*, file `plugin/fit/e2e/fit.e2e.ts` (2026-11-16) — §66.01, §66.02, §66.03, §66.06, §66.07, §66.08, §66.11, §66.14
 - [S19] The builder, *Tests of the stored build trial*, file `plugin/fit/e2e/trial.e2e.ts` (2026-11-16) — §66.04, §66.05
 - [S20] The builder, *Unit tests of the Floors*, file `packages/core/test/floors.test.ts` (2026-11-16) — §65.13, §65.14
 - [S21] The builder, *Unit tests of the book of Directions*, file `packages/core/test/directionsBook.test.ts`… — §65.15
-- [S22] The builder, *The exit test of milestone M7*, file `plugin/fit/e2e/exit.e2e.ts` (2026-11-17) — §66.09, §66.10, §66.11, §66.12
+- [S22] The builder, *The exit test of milestone M7*, file `plugin/fit/e2e/exit.e2e.ts` (2026-11-17) — §66.09, §66.10, §66.11, §66.12, §66.14
+- [S23] The builder, *Browser tests of the look*, file `plugin/fit/e2e/look.e2e.ts` (2026-12-08) — §66.14
 <!-- authorities:end -->
 
 ## [92] Index
@@ -1159,6 +1172,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - accessible — *see* compliance claim
 - ADA — *see* compliance claim
+- added frame — *see* dark color scheme
 - another window — *see* two tabs
 - **archive** — §65.10
 - are you sure — *see* Overlay
@@ -1175,9 +1189,11 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - Brief — *see* your content
 - budget — *see* repair rounds
 - **build trial** — §66.04
+- byte-order mark — *see* dark color scheme
 
 **C**
 
+- canvas — *see* dark color scheme
 - **card** — §50.04; *see also* Decision
 - **changed Decision** — §20.04; *see also* project file
 - checked on GitHub only — *see* outside validators
@@ -1209,6 +1225,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 **D**
 
 - damaged project — *see* unreadable project
+- **dark color scheme** — §66.14
 - dead proxy — *see* hostile page
 - **Decision** — §50.01; *see also* project file
 - **dependency** — §70.03
@@ -1228,6 +1245,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - edge — *see* quiet button
 - eight characters — *see* fingerprint
+- empty link — *see* dark color scheme
 - empty list — *see* empty text
 - **empty text** — §55.02
 - enforce — *see* Fix for me
@@ -1329,6 +1347,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - measured — *see* evidence grade
 - measured style — *see* stored picture
 - measures a build — *see* fit check
+- meta refresh — *see* dark color scheme
 - mixed page — *see* sample texts left
 - **Mockup** — §30.01; *see also* locked frame
 - Mockup window — *see* hidden text
@@ -1349,6 +1368,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - not checked — *see* what a person must still check
 - not saving — *see* standing notice
 - notice — *see* Overlay picture
+- null token — *see* dark color scheme
 
 **O**
 
@@ -1434,6 +1454,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - requirements — *see* Floors
 - research file — *see* evidence grade
 - **research rule** — §60.04
+- rounding down — *see* dark color scheme
 - running copy — *see* unsaved work
 
 **S**
@@ -1450,6 +1471,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - saving table — *see* opening while another tab saves
 - screenshot — *see* stored picture
 - script — *see* Mockup
+- script-src-elem — *see* dark color scheme
 - scripts off — *see* hostile page
 - search summary — *see* evidence grade
 - second color — *see* following value
@@ -1546,7 +1568,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 ## [99] Health
 
 <!-- health:start -->
-_110 sections, 21 sources, 88 index terms. Cadence: 90 days. Generated content last changed 2026-12-08._
+_111 sections, 22 sources, 89 index terms. Cadence: 90 days. Generated content last changed 2026-12-08._
 
 - No findings.
 <!-- health:end -->

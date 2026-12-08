@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium, type Browser, type CDPSession, type LaunchOptions, type Page } from 'playwright';
-import { contrastRatio, hexOf, over, parseRgba, type Rgba } from './color.ts';
+import { contrastRatio, hexOf, hundredthsDown, over, parseRgba, type Rgba } from './color.ts';
 import { collect, mediaConditions, readBrief, type Collected } from './collect.ts';
 import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, floorsThisLoad, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
 import { FitError, READ_FILES, readDesignValues, type DesignValues } from './vision.ts';
@@ -295,12 +295,14 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
     const session = await context.newCDPSession(page);
     const worlds = new Map<string, number>();
     let loaded = false;
-    let worldsAfterLoad = 0;
+    // Worlds created after load, counted per frame: only a new world in the main frame means that its document was opened again. A
+    // frame that the page adds later gets a world of its own (board revision R-04).
+    const worldsAfterLoad = new Map<string, number>();
     session.on('Runtime.executionContextCreated', ({ context: created }) => {
       const aux = created.auxData as { frameId?: string } | undefined;
       if (created.name !== WORLD || aux?.frameId === undefined) return;
       worlds.set(aux.frameId, created.id);
-      if (loaded) worldsAfterLoad++;
+      if (loaded) worldsAfterLoad.set(aux.frameId, (worldsAfterLoad.get(aux.frameId) ?? 0) + 1);
     });
     await session.send('Runtime.enable');
     await session.send('Page.enable');
@@ -340,7 +342,7 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
         const left = away();
         if (left !== '') return fail(label, `the page replaced itself: it went to ${left}`);
         const contextId = worlds.get(frameTree.frame.id);
-        if (contextId === undefined || worldsAfterLoad > 0) return fail(label, 'the page replaced itself: its document was opened again');
+        if (contextId === undefined || (worldsAfterLoad.get(frameTree.frame.id) ?? 0) > 0) return fail(label, 'the page replaced itself: its document was opened again');
         const speed = await speedSample(session, timeline, timelineOn, frameTree.frame.id, origin);
         const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(${JSON.stringify(speed)}), media: (${mediaConditions.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
         if (exceptionDetails) return fail(label, 'the program could not read the page');
@@ -614,7 +616,7 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
       const large = text.sizePx >= 24 || (text.sizePx >= 18.66 && text.weight >= 700);
       const needed = large ? 3 : 4.5;
       if (ratio < needed) belowHere.set(text.where, (belowHere.get(text.where) ?? 0) + 1);
-      if (ratio < needed) contrastRows.push({ ratio, key: `${ratio.toFixed(2)} to 1, where ${String(needed)} to 1 is the usual least, on ${text.where}`, width: p.width, label: p.label });
+      if (ratio < needed) contrastRows.push({ ratio, key: `${hundredthsDown(ratio).toFixed(2)} to 1, where ${String(needed)} to 1 is the usual least, on ${text.where}`, width: p.width, label: p.label });
     }
     mostOf(unreadLabels, unreadHere);
     mostOf(unexcusedLabels, unexcusedHere);
@@ -882,8 +884,9 @@ export async function fit(input: FitInput): Promise<FitResult> {
     const written = writtenFloorIds(visionMd);
     const { measured, pageErrors, scripts, loadFailures, floorsNotChecked } = measures(design, passes, brief, scriptsInSource(input.html), written, statedEdition(visionMd), runScripts ? '' : unrunParts(input.html), brief.media, new Set(brief.texts.filter((text) => contrastOf(text) === null).map((text) => collapse(/"(.*)"$/.exec(text.where)?.[1] ?? text.where))), axeInfo);
     // "Not measured" is never "no deviation": anything not measured in a measure that counts gives status 1 (decision D71, A1-07).
-    // Contrast counts when the Vision writes Floor A1: a ratio below its least is then a deviation. A text whose contrast could not
-    // be read does not change the status (the Mockup itself holds such texts); the receipt and the command line name the count.
+    // Contrast counts when the Vision writes Floor A1: a ratio below its least is then a deviation, and so is a text whose contrast
+    // could not be read unless the Mockup holds the same text unread too ("unexcused" below; the Mockup itself holds such texts).
+    // The receipt and the command line name both counts.
     // axe-core findings are information only and never change the status (E6 / hard rule 8).
     const counted = measured.filter((m) => m.id !== 'contrast' && m.id !== 'axe');
     const contrast = measured.find((m) => m.id === 'contrast');

@@ -508,6 +508,16 @@ describe('The look: what a page with its scripts on cannot do', () => {
   }, 300_000);
 });
 
+describe('The look: Vision files that an editor saved differently (board revision R-04)', () => {
+  it('reads a tokens.json with a byte-order mark and an empty typeface token as the same design', async () => {
+    const tokens = JSON.parse(files['tokens.json'] ?? '{}') as Record<string, Record<string, unknown>>;
+    tokens['typeface'] = { ...tokens['typeface'], planted: null };
+    const edited = { ...files, 'tokens.json': `\uFEFF${JSON.stringify(tokens)}` };
+    const result = await look(inputOf(reference, { files: edited }));
+    expect(result.look.fingerprint).toBe((await look(inputOf(reference))).look.fingerprint);
+  }, 300_000);
+});
+
 describe('The look: the command line', () => {
   const cli = join(process.cwd(), 'plugin/fit/src/look-cli.ts');
   const run = (args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: process.env });
