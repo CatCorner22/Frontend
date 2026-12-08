@@ -1,10 +1,12 @@
 // The Vision: seven files that an AI coding tool can build from (PLAN.md section 4.4; SPEC.md sections 2.6 and 2.9).
-// The floors are not in it yet.
 //
+//   VISION.md        the instruction: the Decisions, the craft rules, the Floor requirements, and what a person must still check
+//   DESIGN.md        the same design in the DESIGN.md format
 //   tokens.css       every design value of the project as a named CSS custom property
 //   tokens.json      the same values in the Design Tokens format
+//   theme.css        the colors and corner radii under the names that the shadcn component library reads
 //   mockup.html      the Mockup of the project as one page without script: the reference picture
-//   VISION.md  the instruction: the Decisions, the craft rules, and what a person must still check
+//   FONTS.md         how to ship the typefaces
 //
 // Everything here is a pure function of the project. The files must agree with each other and with what the preview
 // draws; a unit test compares them value by value.
