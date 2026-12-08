@@ -452,8 +452,8 @@
     "perceivedIntuitiveness": "unknown — not measured in the cited sources"
    },
    "designMoves": [
-    "In fit-build: a Floor requirement outranks a craft rule, which outranks a Decision, which outranks mockup.html.",
-    "When the builder departs from a lower rule to keep a higher one, it uses the closest allowed alternative and notes the departure in judged.txt."
+    "In fit-build: state only the orders that the Vision itself states (a Floor requirement over mockup.html; VISION.md over the other six files).",
+    "Where two instructions inside VISION.md conflict, the builder keeps as much of both as it can and names both, and its choice, in judged.txt; the conflict then goes to the owner, never resolved in silence."
    ],
    "antiPatterns": [
     "Copying a Mockup detail that breaks a Floor requirement because the Mockup \"shows it\"."
@@ -474,7 +474,7 @@
      "verified": "read-page"
     }
    ],
-   "caveats": "VISION.md has its own section \"How to read this file\"; the ladder in fit-build must agree with it.",
+   "caveats": "VISION.md has its own section \"How to read this file\"; the rule in fit-build must agree with it. A first version of this record (2026-12-08) ranked every Floor requirement above every craft rule and Decision; the Vision states no such order, and with Floor P13 it would have dropped the color transitions of craft rule short-moves, so the record was corrected the same day.",
    "appliesTo": [
     "fitter",
     "floors",
