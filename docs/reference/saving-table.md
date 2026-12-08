@@ -22,7 +22,7 @@
 
 | Event | What must happen | Test |
 |---|---|---|
-| The owner types or clicks | Nothing is recorded; the name field and the Contrast checks list are switched off | "saves nothing while the saved project is still opening: leaving, a tab switch, and typing change no copy (finding "saving 0")" |
+| The owner types or clicks | Nothing is recorded; the name field and the list of the setting “Use by people with disabilities” are switched off | "saves nothing while the saved project is still opening: leaving, a tab switch, and typing change no copy (finding "saving 0")" |
 | The tab goes to the background, or closes | Nothing is written and nothing is kept: the placeholder is nobody's work | the same test |
 | Another tab saves | When this tab finishes opening, it must not show the older project under "Saved": it shows what storage holds, or it stops saving and says so | "opening, and another tab saves meanwhile: the tab does not say "Saved" over a project that storage no longer holds" (new on 2026-11-14; it failed before the repair) |
 | The page's database answers late, with a newer copy | The copy is kept before any save can replace it; if it cannot be kept, saving stops | "keeps a copy that the page database hands over late, before any save can replace it (findings "saving 2" and "gaps 3")" |

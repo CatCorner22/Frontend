@@ -14,10 +14,10 @@ export const TRIAL_DECISIONS: readonly (readonly [string, string])[] = [
   ['radius', 'soft'],
 ];
 
-/** `a11y` is the setting of Contrast checks; trials 001 and 002 ran with the start's setting, trial 003 with “Fix for me” (so that the Floors for people with disabilities are written). */
+/** `a11y` is the setting “Use by people with disabilities” (it was called “Contrast checks”); trials 001 and 002 ran with the start's setting, trial 003 with “Include, and fix colors” (so that the Floors for people with disabilities are written). */
 export function trialProject(a11y?: Project['a11y']): Project {
-  let project = createProject('Harbor Street Dental trial');
-  if (a11y !== undefined) project = { ...project, a11y };
+  // The trials ran when a new project started at “Leave out, but list weak colors”; since decision D96 it starts at “Include, and fix colors”, so the setting is named here.
+  let project: Project = { ...createProject('Harbor Street Dental trial'), a11y: a11y ?? 'advise' };
   for (const [step, option] of TRIAL_DECISIONS) project = pick(project, step, option, WHEN);
   return setReason(project, 'accent', 'A calm green, so that the practice does not feel clinical.');
 }

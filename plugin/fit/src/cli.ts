@@ -7,7 +7,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FitError, bounded, fit, noBrowserLine } from './fit.ts';
 import { readingsOf } from './receipt.ts';
-import { READ_FILES } from './vision.ts';
+import { READ_FILES, parseJson } from './vision.ts';
 
 // The path of this file as the caller can type it from where the caller stands (audit round of 2026-11-22, finding F-115).
 const USAGE = `Usage: node ${relative(process.cwd(), fileURLToPath(import.meta.url)) || 'cli.ts'} [--run-scripts] [--round <0 to 3>] [--judged <file>] <build.html> <Vision folder> <result folder>`;
@@ -53,7 +53,7 @@ const FILE_MAX = 20_000_000;
 function lastVision(path: string): { files: { name: string; sha256: string }[]; round?: number } | undefined {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(readText(path, 'the receipt of the round before'));
+    parsed = parseJson(readText(path, 'the receipt of the round before'));
   } catch {
     return undefined;
   }
@@ -173,13 +173,13 @@ async function main(args: string[]): Promise<number> {
   const required = contrast?.title.startsWith('Contrast: required') === true;
   const texts = contrast?.texts ?? { below: 0, unread: 0, unreadReadings: 0 };
   // Each count of contrast names its unit, as the receipt does: readings, and the texts that they belong to (findings R-U04, R-U02).
-  const parts = [deviations === 0 ? 'No deviation' : `${some(deviations, 'deviation', 'deviations')}${required && contrast.deviations > 0 ? ` (of these, ${readingsOf(contrast.deviations, texts.below)} below the least contrast)` : ''}`];
+  const parts = [deviations === 0 ? 'No deviation' : `${some(deviations, 'deviation', 'deviations')}${required && contrast.deviations > 0 ? ` (of these, ${readingsOf(contrast.deviations, texts.below)} below the minimum contrast)` : ''}`];
   if (unmeasured > 0) parts.push(`${some(unmeasured, 'thing', 'things')} could not be measured`);
   if (noneCheckedOf !== undefined) parts.push(`none of the ${some(noneCheckedOf, 'Floor requirement', 'Floor requirements')} of the Vision was checked (the Vision writes them in an edition that this program does not read)`);
   const unexcused = contrast?.texts?.unexcused ?? 0;
   if (texts.unreadReadings > 0) parts.push(`the contrast of ${readingsOf(texts.unreadReadings, texts.unread)} could not be read (${unexcused > 0 ? `${some(unexcused, 'of these texts is', 'of these texts are')} not among the texts that the Mockup leaves unread, so the page counts as not measured` : 'this does not change the status'})`);
-  // Texts below the usual contrast where the Vision does not require it: said, and not counted (finding R-U02).
-  if (contrast && !required && contrast.deviations > 0) parts.push(`${readingsOf(contrast.deviations, texts.below)} below the usual contrast (information: this Vision does not require it)`);
+  // Texts below the minimum contrast where the Vision does not require it: said, and not counted (finding R-U02).
+  if (contrast && !required && contrast.deviations > 0) parts.push(`${readingsOf(contrast.deviations, texts.below)} below the minimum contrast (information: this Vision does not require it)`);
   process.stdout.write(`${parts.join('; ')}. Status ${String(status)}. Receipt: ${join(resolve(outFolder), 'RECEIPT.md')}\n`);
   return status;
 }

@@ -5,5 +5,5 @@
   "type": "module",
   "description": "The Fit check's own dependencies, for a machine where this folder stands alone as a Claude Code plugin.",
   "engines": { "node": ">=22.18" },
-  "dependencies": { "playwright": "1.65.0" }
+  "dependencies": { "axe-core": "4.14.0", "playwright": "1.65.0" }
 }

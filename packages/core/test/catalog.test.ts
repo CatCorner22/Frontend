@@ -272,7 +272,7 @@ describe('Catalog: Directions', () => {
     for (const name of ['constructor', 'toString', '__proto__', 'Midnight Aurora', '']) expect(findDirection(name), name).toBeUndefined();
   });
 
-  it('starts every curated Direction, in every Skin, without a contrast note under "Warn me", except three whose link colors stay on purpose (SPEC.md section 2.4.2)', () => {
+  it('starts every curated Direction, in every Skin, without a contrast note under "Leave out, but list weak colors", except three whose link colors stay on purpose (SPEC.md section 2.4.2)', () => {
     // The pairs that may start below their requirement, per Direction. A new entry here is a decision, not an accident.
     const KNOWN: Record<string, string[]> = {
       'poster-block': ['link-on-page', 'link-on-card', 'lede-on-hero'],

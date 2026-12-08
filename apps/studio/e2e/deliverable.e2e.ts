@@ -66,7 +66,7 @@ describe('the Vision as its recipient gets it: downloaded, unpacked by an outsid
       await page.locator('#content-business').focus();
       await page.getByRole('link', { name: '4. Summary' }).first().click();
       await page.waitForSelector('#vision');
-      const [archive] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files as one file' }).click()]);
+      const [archive] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files as one archive (.zip)' }).click()]);
       const archivePath = join(folder, archive.suggestedFilename());
       await archive.saveAs(archivePath);
       const singles: string[] = [];

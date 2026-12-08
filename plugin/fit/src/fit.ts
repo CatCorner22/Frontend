@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium, type Browser, type CDPSession, type LaunchOptions, type Page } from 'playwright';
-import { contrastRatio, hexOf, over, parseRgba, type Rgba } from './color.ts';
+import { contrastRatio, hexOf, hundredthsDown, over, parseRgba, type Rgba } from './color.ts';
 import { collect, mediaConditions, readBrief, type Collected } from './collect.ts';
 import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, floorsThisLoad, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
 import { FitError, READ_FILES, readDesignValues, type DesignValues } from './vision.ts';
@@ -295,12 +295,14 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
     const session = await context.newCDPSession(page);
     const worlds = new Map<string, number>();
     let loaded = false;
-    let worldsAfterLoad = 0;
+    // Worlds created after load, counted per frame: only a new world in the main frame means that its document was opened again. A
+    // frame that the page adds later gets a world of its own (board revision R-04).
+    const worldsAfterLoad = new Map<string, number>();
     session.on('Runtime.executionContextCreated', ({ context: created }) => {
       const aux = created.auxData as { frameId?: string } | undefined;
       if (created.name !== WORLD || aux?.frameId === undefined) return;
       worlds.set(aux.frameId, created.id);
-      if (loaded) worldsAfterLoad++;
+      if (loaded) worldsAfterLoad.set(aux.frameId, (worldsAfterLoad.get(aux.frameId) ?? 0) + 1);
     });
     await session.send('Runtime.enable');
     await session.send('Page.enable');
@@ -340,7 +342,7 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
         const left = away();
         if (left !== '') return fail(label, `the page replaced itself: it went to ${left}`);
         const contextId = worlds.get(frameTree.frame.id);
-        if (contextId === undefined || worldsAfterLoad > 0) return fail(label, 'the page replaced itself: its document was opened again');
+        if (contextId === undefined || (worldsAfterLoad.get(frameTree.frame.id) ?? 0) > 0) return fail(label, 'the page replaced itself: its document was opened again');
         const speed = await speedSample(session, timeline, timelineOn, frameTree.frame.id, origin);
         const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(${JSON.stringify(speed)}), media: (${mediaConditions.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
         if (exceptionDetails) return fail(label, 'the program could not read the page');
@@ -611,10 +613,11 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
         reasons.set(why, (reasons.get(why) ?? 0) + 1);
         continue;
       }
-      const large = text.sizePx >= 24 || (text.sizePx >= 18.66 && text.weight >= 700);
+      // Large text: 18 points (24 pixels), or 14 points (18⅔ pixels, 56 / 3) and bold, as WCAG defines it (Floor edition 4, decision D97).
+      const large = text.sizePx >= 24 || (text.sizePx * 3 >= 56 - 1e-9 && text.weight >= 700);
       const needed = large ? 3 : 4.5;
       if (ratio < needed) belowHere.set(text.where, (belowHere.get(text.where) ?? 0) + 1);
-      if (ratio < needed) contrastRows.push({ ratio, key: `${ratio.toFixed(2)} to 1, where ${String(needed)} to 1 is the usual least, on ${text.where}`, width: p.width, label: p.label });
+      if (ratio < needed) contrastRows.push({ ratio, key: `${hundredthsDown(ratio).toFixed(2)} to 1, below the minimum of ${String(needed)} to 1, on ${text.where}`, width: p.width, label: p.label });
     }
     mostOf(unreadLabels, unreadHere);
     mostOf(unexcusedLabels, unexcusedHere);
@@ -685,7 +688,7 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
     : otherEdition
     ? `The Vision’s section 7 writes ${String(written.length)} requirements in ${edition === null ? 'an edition without a number (an older Vision)' : `edition ${String(edition)}`} of the Floors; this program reads edition ${String(FLOORS_EDITION)}, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.`
     : `The Vision’s section 7 writes ${String(written.length)} requirements. The program checked a part of ${String(partly.length)} of them (${partly.join(', ')}); each deviation line names its requirement, and the list below says which part of each the program checked. Passing that part does not show that the page meets the requirement: the rest of each, and all of ${floorsNotChecked.join(', ')}, stay with a person.${sampleNote}`;
-  const contrastNote = `The ratio of each text to its background by the WCAG 2.x formula. ${binding ? 'The Vision writes Floor A1, so a ratio below its least is a deviation.' : written.includes('A1') ? 'The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the usual least.' : 'The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the usual least.'}${unreadable > 0 ? ` ${readingsOf(unreadable, unreadTexts.size)} could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: ${whyUnread}.${binding ? (sum(unexcusedLabels) > 0 ? ` ${String(sum(unexcusedLabels))} of these texts ${sum(unexcusedLabels) === 1 ? 'is' : 'are'} not among the texts that the Mockup leaves unread, so the page counts as not measured (status 1): the Vision requires contrast, and a text the Mockup does not leave unread must be readable to the program too.` : ' Each of these texts is among the texts that the Mockup leaves unread, so they do not change the status.') : ''}` : ''}`;
+  const contrastNote = `The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18⅔ pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. ${binding ? 'The Vision writes Floor A1, so a ratio below its minimum is a deviation.' : written.includes('A1') ? 'The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the minimum.' : 'The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the minimum.'}${unreadable > 0 ? ` ${readingsOf(unreadable, unreadTexts.size)} could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: ${whyUnread}.${binding ? (sum(unexcusedLabels) > 0 ? ` ${String(sum(unexcusedLabels))} of these texts ${sum(unexcusedLabels) === 1 ? 'is' : 'are'} not among the texts that the Mockup leaves unread, so the page counts as not measured (status 1): the Vision requires contrast, and a text the Mockup does not leave unread must be readable to the program too.` : ' Each of these texts is among the texts that the Mockup leaves unread, so they do not change the status.') : ''}` : ''}`;
   const pageErrors = [...new Set(good.flatMap((p) => p.errors.map((e) => [...shown(e)].slice(0, 200).join(''))))].sort().slice(0, 5);
   const most = (pick: (c: Collected) => number): number => Math.max(0, ...good.map((p) => pick(p.collected)));
   return {
@@ -700,7 +703,7 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
       { ...measureOf('contrast', binding ? 'Contrast: required by Floor A1 of the Vision' : 'Contrast: measured, not required', contrastNote, contrastLines.map((c) => c.line), unreadable + failed, [...unreadLabels].map(([label, n]) => (n > 1 ? `${label} (${String(n)} texts with these words)` : label)), 'Texts whose contrast the program could not read. A person must judge these by eye:'), texts: { below: belowTexts.size, unread: unreadTexts.size, unreadReadings: unreadable, ...(binding ? { unexcused: sum(unexcusedLabels) } : {}) } },
       measureOf('content', 'Content: the three required texts of the Brief are where a person can read them', 'The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent, and inside the window; a text under a clip-path or a mask is not measured.', contentLines, failed + contentUnsure),
       measureOf('width', 'Width: the page is not wider than its window', 'Measured in each reading; sideways scrolling, and text cut off at the window’s edge where a person cannot reach it, are deviations.', widthLines, failed),
-      { ...measureOf('floors', 'Floors: the part of each requirement that a program can check', `${floorsNote}${!otherEdition && written.length > 0 && floorsCut > 0 ? ' The page held more entries than the program reads in at least one list (200 of each: titles, descriptions, robots tags, viewport tags, referrer tags, headings, forms, font rules); an entry after the first 200 was not read, so the Floors count as not measured once.' : ''}`, [...floorLines], failed + (otherEdition ? 1 : written.length > 0 ? floorsCut : 0), partly.map((id) => `${id}: ${CHECKED_PART[id] ?? ''}`), 'What the program checked of each requirement, and no more than this:'), ...(written.length === 0 ? { nothingToCheck: true } : {}), ...(otherEdition ? { noneCheckedOf: written.length } : {}) },
+      { ...measureOf('floors', 'Floors: the part of each requirement that a program can check', `${floorsNote}${!otherEdition && written.length > 0 && floorsCut > 0 ? ' The page held more entries than the program reads in at least one list (200 of each: titles, descriptions, robots tags, viewport tags, referrer tags, headings, forms, font rules, images without alt, fields without a label, links and buttons without a name, links with generic words); an entry after the first 200 was not read, so the Floors count as not measured once.' : ''}`, [...floorLines], failed + (otherEdition ? 1 : written.length > 0 ? floorsCut : 0), partly.map((id) => `${id}: ${CHECKED_PART[id] ?? ''}`), 'What the program checked of each requirement, and no more than this:'), ...(written.length === 0 ? { nothingToCheck: true } : {}), ...(otherEdition ? { noneCheckedOf: written.length } : {}) },
       // axe-core findings are information only: they never change the status (hard rule 8; decision D88 / E6).
       measureOf('axe', 'axe-core: barriers the program saw (information)', AXE_NOTE, [], 0, [...axeInfo], 'Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader:'),
     ],
@@ -882,8 +885,9 @@ export async function fit(input: FitInput): Promise<FitResult> {
     const written = writtenFloorIds(visionMd);
     const { measured, pageErrors, scripts, loadFailures, floorsNotChecked } = measures(design, passes, brief, scriptsInSource(input.html), written, statedEdition(visionMd), runScripts ? '' : unrunParts(input.html), brief.media, new Set(brief.texts.filter((text) => contrastOf(text) === null).map((text) => collapse(/"(.*)"$/.exec(text.where)?.[1] ?? text.where))), axeInfo);
     // "Not measured" is never "no deviation": anything not measured in a measure that counts gives status 1 (decision D71, A1-07).
-    // Contrast counts when the Vision writes Floor A1: a ratio below its least is then a deviation. A text whose contrast could not
-    // be read does not change the status (the Mockup itself holds such texts); the receipt and the command line name the count.
+    // Contrast counts when the Vision writes Floor A1: a ratio below its minimum is then a deviation; a text whose contrast could
+    // not be read, and which the Mockup does not leave unread too, counts as not measured and also gives status 1 ("unexcused" below).
+    // The receipt and the command line name both counts.
     // axe-core findings are information only and never change the status (E6 / hard rule 8).
     const counted = measured.filter((m) => m.id !== 'contrast' && m.id !== 'axe');
     const contrast = measured.find((m) => m.id === 'contrast');

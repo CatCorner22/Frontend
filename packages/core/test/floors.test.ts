@@ -1,7 +1,7 @@
 // The Floors (SPEC.md section 2.18; decisions D13 and D69): every record is complete and honest, and the Vision writes them as the
 // requirement says, in each of the three contrast settings.
 import { describe, expect, it } from 'vitest';
-import { FLOORS, FLOOR_RULES, applyDirection, createProject, floorRules, visionMd, setOverlay, writeVision, type FloorId, type Project } from '../src/index.js';
+import { FLOORS, FLOORS_EDITION, FLOOR_RULES, applyDirection, createProject, floorRules, visionMd, setOverlay, writeVision, type FloorId, type Project } from '../src/index.js';
 
 const HOSTS = new Set(['www.w3.org', 'developer.mozilla.org', 'web.dev', 'developers.google.com', 'cheatsheetseries.owasp.org']);
 const withSetting = (a11y: 'off' | 'advise' | 'enforce'): Project => ({ ...applyDirection(createProject('Floors'), 'paper-and-ink'), a11y });
@@ -43,7 +43,8 @@ describe('the Floor records', () => {
 });
 
 describe('the Floor records: truth of each record (the seventh review, findings F7-04 to F7-16)', () => {
-  const STANDARD = new Set(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18', 'A19', 'A20']);
+  // A11 left this list in edition 4 (decision D97, swarm finding A3-02): WCAG 2.4.1 asks for a way past repeated blocks, not for a skip link.
+  const STANDARD = new Set(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18', 'A19', 'A20']);
 
   it('marks a requirement as stated by a published standard only where one states it (a guide or a recommendation is not a standard)', () => {
     expect(FLOOR_RULES.filter((r) => r.standard).map((r) => r.id).sort()).toEqual([...STANDARD].sort());
@@ -113,17 +114,17 @@ describe('the Floor records: truth of each record (the seventh review, findings 
 });
 
 describe('VISION.md: section 7, Floors', () => {
-  it('writes every Floor but the one for people with disabilities, and says why that one is not written, with "Warn me" and with "Off"', () => {
+  it('writes every Floor but the one for people with disabilities, and says why that one is not written, with "Leave out, but list weak colors" and with "Leave out"', () => {
     for (const setting of ['advise', 'off'] as const) {
       const part = section7(visionMd(withSetting(setting)));
       expect(part).toContain('### 7.1 Use by people with disabilities');
-      expect(part).toContain(`Not written for this project: Contrast checks is ${setting === 'off' ? '“Off”' : '“Warn me”'}`);
+      expect(part).toContain(`Not written for this project: the setting “Use by people with disabilities” is ${setting === 'off' ? '“Leave out”' : '“Leave out, but list weak colors”'}`);
       expect(part).not.toContain('- **A1.**');
       for (const rule of FLOOR_RULES.filter((r) => r.floor !== 'people')) expect(part, rule.id).toContain(`- **${rule.id}.** ${rule.text}`);
     }
   });
 
-  it('writes the requirements for people with disabilities too, with "Fix for me"', () => {
+  it('writes the requirements for people with disabilities too, with "Include, and fix colors"', () => {
     const part = section7(visionMd(withSetting('enforce')));
     expect(part).not.toContain('Not written for this project');
     for (const rule of FLOOR_RULES) expect(part, rule.id).toContain(`- **${rule.id}.** ${rule.text}`);
@@ -184,3 +185,57 @@ describe('section 7 after the M6 gate review (findings U8-04, U8-06 to U8-08, T8
   });
 });
 
+
+describe('Floor edition 4 (decision D97: swarm findings A2-01, A2-02, A2-03, A2-14, A2-16, A3-02)', () => {
+  const rule = (id: string) => {
+    const found = FLOOR_RULES.find((r) => r.id === id);
+    if (!found) throw new Error(`no ${id}`);
+    return found;
+  };
+
+  it('is edition 4, and every changed requirement carries the date of its new review', () => {
+    expect(FLOORS_EDITION).toBe(4);
+    for (const id of ['A1', 'A3', 'A4', 'A7', 'A10', 'A11', 'A15', 'A16', 'Q2', 'P1', 'P2', 'P7', 'P13']) expect(rule(id).reviewed, id).toBe('2026-12-08');
+  });
+
+  it('gives large text in WCAG’s own units: 18 points is 24 pixels, and 14 points is 18⅔ pixels, not 18.66 (A2-14)', () => {
+    expect(rule('A1').text).toContain('at least 24 px (18 points), or at least 18⅔ px (14 points) with a font weight of 700 or more');
+    expect(rule('A1').text).not.toContain('18.66');
+  });
+
+  it('does not say that a standard asks for a skip link, and quotes 2.4.4 with its context clause (A3-02)', () => {
+    expect(rule('A11').standard).toBe(false);
+    expect(rule('A11').text).toContain('the skip link is the way that this Vision chooses');
+    expect(rule('A4').source.text).toBe('The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context');
+  });
+
+  it('states P1 and P2 as limits of the lab load that the Fit check counts, not as aims, and names who judges the 75th percentile (A2-02)', () => {
+    for (const id of ['P1', 'P2']) {
+      expect(rule(id).text, id).toMatch(/^On the Fit check’s lab load|^On the Fit check's lab load/);
+      expect(rule(id).text, id).not.toMatch(/\bAim for\b/);
+      expect(rule(id).person, id).toContain('a person measures it in real browsers on real devices');
+    }
+  });
+
+  it('gives Q2 a control that exists: the owner adds noindex to a staging copy only (A2-03)', () => {
+    expect(rule('Q2').text).not.toContain('unless the owner');
+    expect(rule('Q2').person).toContain('the owner adds `noindex` to the staging copy only');
+  });
+
+  it('lets P13 agree with the craft rule for short moves: colors and shadows may change, and a hover is not a tap or a key press (A2-01)', () => {
+    expect(rule('P13').text).toContain('They may change `transform`, `opacity`, colors, and shadows');
+    expect(rule('P13').text).toContain('a hover is neither');
+  });
+
+  it('writes the requirements in the active voice where the project writes them (A2-16)', () => {
+    expect(rule('A3').text).toContain('that the markup ties to the field');
+    expect(rule('A7').text).toContain('when a keyboard user reaches it');
+    expect(rule('A10').text).toContain('the structure that the looks show');
+    expect(rule('A15').text).toContain('the page cuts off no text');
+    expect(rule('A16').text).not.toContain('otherwise marked');
+    const md = visionMd(withSetting('enforce'));
+    expect(md).toContain('The Studio writes this Floor only when the setting “Use by people with disabilities” is “Include, and fix colors”');
+    expect(md).toContain('It states what the Studio measured.');
+    expect(md).not.toMatch(/It states what was measured|no outside source was read|every number that is compared/);
+  });
+});

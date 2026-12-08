@@ -143,9 +143,14 @@ export function collect(): Collected {
   }
   // A ping holds several addresses, separated by spaces.
   for (const el of every('a[ping], area[ping]')) for (const value of (el.getAttribute('ping') ?? '').split(/\s+/)) if (outside(value)) references.push({ kind: `${el.tagName.toLowerCase()} ping`, value: collapse(value), address: value });
+  // A refresh holds a time, an optional ";" or ",", and then the address, with an optional "URL=" before it and optional
+  // quotes around it. A browser follows every one of these forms (swarm finding A4-02: the form without "URL=" went unread).
   for (const el of every('meta[http-equiv]')) {
     if ((el.getAttribute('http-equiv') ?? '').toLowerCase() !== 'refresh') continue;
-    const target = /url\s*=\s*['"]?([^'";]+)/i.exec(el.getAttribute('content') ?? '')?.[1] ?? '';
+    let target = (el.getAttribute('content') ?? '').replace(/^\s*[\d.]*\s*[;,]?\s*/, '').replace(/^url\s*=\s*/i, '');
+    const quote = target.startsWith('"') || target.startsWith("'") ? target.charAt(0) : '';
+    if (quote !== '') target = target.slice(1).split(quote)[0] ?? '';
+    target = target.trim();
     if (outside(target)) references.push({ kind: 'meta refresh', value: collapse(target), address: target });
   }
   for (const el of every('img[srcset], source[srcset]')) {
@@ -206,6 +211,18 @@ export function collect(): Collected {
   const families: Collected['families'] = [];
   const radii: Collected['radii'] = [];
   const texts: TextRead[] = [];
+  // The canvas behind every box is white, unless the page asks for a dark color scheme only (finding A3-01 of the swarm of
+  // 2026-12-08). The program reads with a light preference, so a scheme that also offers `light` keeps the canvas white.
+  // The canvas behind every box without a color: the browser's own answer, from the system color `Canvas` under the scheme that the
+  // page asked for. Reading the page's `color-scheme` tag here missed forms that the browser honors (an empty tag first, a CSS comment
+  // or escape in its content; security review SEC-R1). The probe exists only while its color is read.
+  const probe = document.createElement('div');
+  probe.style.setProperty('color', 'Canvas', 'important');
+  document.documentElement.append(probe);
+  const canvasColor = getComputedStyle(probe).color.replace(/\s+/g, '');
+  probe.remove();
+  const darkCanvas = canvasColor !== 'rgb(255,255,255)';
+  const DARK_CANVAS = 'the browser draws the page on a canvas that is not white, because the page asks for dark mode only (its color-scheme), and no box behind the text has a background color of its own; give the page’s body a background color from the Vision to make the text measurable';
   const skip = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'HEAD', 'TITLE', 'META', 'LINK', 'BASE']);
   const corners = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'] as const;
   const sides = [['borderTopWidth', 'borderTopStyle', 'borderTopColor'], ['borderRightWidth', 'borderRightStyle', 'borderRightColor'], ['borderBottomWidth', 'borderBottomStyle', 'borderBottomColor'], ['borderLeftWidth', 'borderLeftStyle', 'borderLeftColor']] as const;
@@ -405,6 +422,7 @@ export function collect(): Collected {
         if (unmeasured === '' && recolored) unmeasured = 'a filter changes how the text is drawn';
         // The program does not work out which shape of the picture lies behind the letters.
         if (unmeasured === '' && picture !== null && picture.querySelector('rect, circle, ellipse, path, polygon, polyline, line, image, use, foreignObject') !== null) unmeasured = 'a shape of the same picture may lie behind the text';
+        let grounded = false;
         for (let up: Element | null = el; up && unmeasured === ''; up = up.parentElement) {
           const style = getComputedStyle(up);
           if (Number.parseFloat(style.opacity) < 1) { unmeasured = 'the text or a box around it is drawn partly transparent'; break; }
@@ -413,8 +431,9 @@ export function collect(): Collected {
           const behind = rgbOf(style.backgroundColor);
           const a = alphaOf(behind);
           if (a > 0) layers.unshift(behind);
-          if (a === 1) break;
+          if (a === 1) { grounded = true; break; }
         }
+        if (unmeasured === '' && !grounded && darkCanvas) unmeasured = DARK_CANVAS;
         texts.push({ where: label, foreground: paint === '' ? rgbOf(cs.color) : paint, layers: unmeasured === '' ? layers : null, unmeasured, sizePx: Number.parseFloat(cs.fontSize), weight: Number.parseInt(cs.fontWeight, 10) || 400 });
       }
       continue;
@@ -510,19 +529,21 @@ export function collect(): Collected {
     if (Number.parseFloat(cs.webkitTextStrokeWidth) > 0) unmeasured = 'the letters are drawn as an outline';
     if (unmeasured === '' && (alphaOf(textColor) === 0 || alphaOf(fillColor) === 0 || cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text')) unmeasured = 'the text is filled by an image or a gradient';
     if (unmeasured === '' && recolored) unmeasured = 'a filter changes how the text is drawn';
+    let grounded = false;
     for (let up: Element | null = el; up && unmeasured === ''; up = up.parentElement) {
       const style = getComputedStyle(up);
       if (Number.parseFloat(style.opacity) < 1) { unmeasured = 'the text or a box around it is drawn partly transparent'; break; }
       const underlay = underlayOf(up);
       if (underlay.image) { unmeasured = 'an image or a gradient lies behind the text'; break; }
       for (const color of underlay.colors) layers.unshift(color);
-      if (underlay.solid) break;
+      if (underlay.solid) { grounded = true; break; }
       if (style.backgroundImage !== 'none') { unmeasured = 'an image or a gradient lies behind the text'; break; }
       const behind = rgbOf(style.backgroundColor);
       const a = alphaOf(behind);
       if (a > 0) layers.unshift(behind);
-      if (a === 1) break;
+      if (a === 1) { grounded = true; break; }
     }
+    if (unmeasured === '' && !grounded && darkCanvas) unmeasured = DARK_CANVAS;
     // Where a partly transparent box or a gradient stopped the reading, the colors alone still say whether the text has the color
     // of its ground: opacity never sets a text apart from its ground, and a gradient of one color is that color (finding F-97).
     let nominal: string[] | null | undefined;

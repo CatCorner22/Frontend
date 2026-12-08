@@ -94,7 +94,7 @@ export const CRAFT_RULES: readonly CraftRule[] = [
     what: 'In a price list every digit takes the same width, so that prices stand digit under digit and the eye can run down the column. A telephone number does not shift as it is read. With digits of their own widths, a column of prices looks ragged.',
     instruction: (params) => (params.numerals === 'proportional'
       ? `The Step “${stepName('numerals')}” gives this design digits of their natural widths: set \`font-variant-numeric: normal\` on prices. Set \`font-variant-numeric: tabular-nums\` all the same on telephone numbers, counters, and list numbers. Right-align a column of prices.`
-      : 'Set `font-variant-numeric: tabular-nums` on every number that is compared or that changes: prices in tables, telephone numbers, counters, list numbers. Right-align a column of prices. Keep proportional numerals for numbers inside running text.'),
+      : 'Set `font-variant-numeric: tabular-nums` on every number that a visitor compares or that changes: prices in tables, telephone numbers, counters, list numbers. Right-align a column of prices. Keep proportional numerals for numbers inside running text.'),
     detail: 'font-variant-numeric: var(--numeric); font-weight: 600;',
     holds: (sheet) => /\.fees td \{[^}]*font-variant-numeric: var\(--numeric\)/.test(sheet) && /\.phone \{[^}]*font-variant-numeric: tabular-nums/.test(sheet),
     now: (params) => (params.numerals === 'proportional'

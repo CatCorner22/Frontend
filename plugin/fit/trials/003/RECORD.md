@@ -71,3 +71,17 @@ The receipt was measured again by the program after each repair of the run. The 
 ## The typeface for numerals and one sentence changed (2026-11-22, decision D83)
 
 The stored files in `files/` were written again, because a test keeps them equal to what the core writes today. Two things changed in them, and nothing else: (1) the design value `--font-numeric` is the body typeface, a real list of typefaces, where it was the keyword `inherit` (the owner's decision D83); with it the fingerprint of the design values changed from `7776d35d` to `0fabf790` in all seven files; (2) `VISION.md` says "each carries the fingerprint stated above" where it said "below". The helper's page (`index.html`) is as the helper built it. The receipt was measured again: its fingerprint and the SHA-256 of the Vision files are new, and no count changed.
+
+## Words of the receipt (2026-12-08, review of the repairs: findings FTU-R5 and FTU-R6)
+
+The receipt was measured again. No count and no status changed. Its words changed: the contrast minimum has one name, "minimum", where the receipt said "the usual least"; and the Contrast note now names the minimum and its source once, and says that ratios are cut to two decimals and never rounded up. The list of what still needs a person now says that a page asking for dark mode only is drawn dark even in light mode (finding FTU-R1).
+
+## Floor edition 4 (2026-12-08, decision D97)
+
+The stored `files/VISION.md` was written again in five sentences of its sections 1 to 6, because a test keeps those sections equal to what the core writes today, and the core now writes them in the active voice (swarm finding A2-16): "the owner wrote none", "The owner switched on no Overlay", "which read no outside source", "every number that a visitor compares", "what the Studio measured". Nothing else in the file changed. Its section 7, the first draft of the Floors that the helper received, is left as it was. The receipt was measured again: the file's SHA-256 changed, and the Contrast note now gives large bold text from 18⅔ pixels (14 points), as WCAG does. No count and no status changed.
+
+## The setting’s name (2026-12-08, decision D96)
+
+The setting that the Studio called “Contrast checks” is now called “Use by people with disabilities”, and a new project starts at “Fix for me”. The stored `files/VISION.md` was written again in one line of its section 1, which names the setting, because a test keeps sections 1 to 6 equal to what the core writes today. The value that this trial ran with did not change. The receipt was measured again: the file’s SHA-256 changed, and the “Not checked” note names edition 4 where it named edition 3; no count and no status changed.
+
+On 2026-12-08 the three choices of that setting were renamed (decision D104): “Off” is now “Leave out”, “Warn me” is now “Leave out, but list weak colors”, and “Fix for me” is now “Include, and fix colors”. Line 28 of `files/VISION.md` names the choice, so it was changed to the new name, and the receipt was measured again; only the size and fingerprint of `VISION.md` changed in it.

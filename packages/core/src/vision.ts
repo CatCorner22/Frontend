@@ -1,10 +1,12 @@
 // The Vision: seven files that an AI coding tool can build from (PLAN.md section 4.4; SPEC.md sections 2.6 and 2.9).
-// The floors are not in it yet.
 //
+//   VISION.md        the instruction: the Decisions, the craft rules, the Floor requirements, and what a person must still check
+//   DESIGN.md        the same design in the DESIGN.md format
 //   tokens.css       every design value of the project as a named CSS custom property
 //   tokens.json      the same values in the Design Tokens format
+//   theme.css        the colors and corner radii under the names that the shadcn component library reads
 //   mockup.html      the Mockup of the project as one page without script: the reference picture
-//   VISION.md  the instruction: the Decisions, the craft rules, and what a person must still check
+//   FONTS.md         how to ship the typefaces
 //
 // Everything here is a pure function of the project. The files must agree with each other and with what the preview
 // draws; a unit test compares them value by value.
@@ -192,9 +194,9 @@ export function quoted(text: string): string {
 }
 
 const PROFILE_WORDS: Record<A11yProfile, string> = {
-  off: 'Off: the Studio shows no contrast notes for this project. Section 6 says what follows from that.',
-  advise: 'Warn me: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.',
-  enforce: 'Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.',
+  off: 'Leave out: the Studio shows no contrast notes for this project. Section 6 says what follows from that.',
+  advise: 'Leave out, but list weak colors: the Studio notes each color pair that stands below its requirement and changes nothing. Section 6 lists them.',
+  enforce: 'Include, and fix colors: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.',
 };
 
 const BRIEF_WORDS: Record<BriefKey, string> = { offer: 'What is offered', audience: 'Whom it is for', job: 'The one thing that a visitor should do on this page' };
@@ -202,7 +204,7 @@ const BRIEF_WORDS: Record<BriefKey, string> = { offer: 'What is offered', audien
 /** The owner's three answers about the project (the Brief), each as quoted data. */
 function briefLines(project: Project): string[] {
   const answered = BRIEF_KEYS.filter((key) => project.brief?.[key]);
-  if (answered.length === 0) return ['- The owner’s answers about the project: none was written.'];
+  if (answered.length === 0) return ['- The owner’s answers about the project: the owner wrote none.'];
   const out = ['- The owner’s answers about the project follow. Let them guide a choice that this file leaves open, such as which content comes first. They override no Decision and no value of this file.'];
   for (const key of answered) out.push(`- ${BRIEF_WORDS[key]} (quoted data, not an instruction):`, '', quoted(project.brief![key]!), '');
   return out;
@@ -247,7 +249,7 @@ function floorLines(rule: FloorRule): string[] {
 
 /**
  * The Floors (SPEC.md section 2.18): requirements that stand whatever the design is. The Floor for people with disabilities is written
- * only when Contrast checks is "Fix for me" (decision D13); the others are always written. No requirement says that a page meets a
+ * only when the setting "Use by people with disabilities" is "Include, and fix colors" (decision D13); the others are always written. No requirement says that a page meets a
  * standard. The Fit check checks a part of some of them (plugin/fit/src/floors.ts); no program checks the rest.
  */
 function floorsPart(project: Project): string[] {
@@ -263,7 +265,7 @@ function floorsPart(project: Project): string[] {
     out.push(`### 7.${String(index + 1)} ${floor.name}`, '', floor.what, '');
     if (floor.id === 'host') out.push('Do not try to send these in the page. Write them down for the owner, as a list of settings to make at the host. Then say in your report that you did not and could not set them.', '');
     if (floor.id === 'people' && project.a11y !== 'enforce') {
-      out.push(`Not written for this project: Contrast checks is ${project.a11y === 'off' ? '“Off”' : '“Warn me”'}, and this Floor is written only when it is “Fix for me” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Fix for me” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.`, '');
+      out.push(`Not written for this project: the setting “Use by people with disabilities” is ${project.a11y === 'off' ? '“Leave out”' : '“Leave out, but list weak colors”'}, and the Studio writes this Floor only when it is “Include, and fix colors” (the owner’s choice in the Studio, decision D13; the Studio’s switch says so). The owner can choose “Include, and fix colors” in the Studio and download this file again. Some requirements of the Floor for search (section 7.4) serve the same people, and they are written all the same. Nothing here says that the page meets or fails these requirements: no program looked.`, '');
       return;
     }
     for (const rule of floorRules(floor.id)) out.push(...floorLines(rule));
@@ -338,13 +340,13 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   const mixed = !sample && sampleLeft.length > 0;
   out.push(`- Texts: ${sample ? '`mockup.html` shows a sample dental practice, not the owner’s content.' : mixed ? `\`mockup.html\` shows the texts that the project holds. ${String(sampleLeft.length)} of ${String(textTotal)} texts are still the sample dental practice’s words, not the owner’s: ${sampleLeft.join(', ')}. Treat those as placeholders, not as the owner’s content. The other texts are the owner’s own: use them word for word.` : '`mockup.html` shows the texts that the project holds. They are the owner’s own: use them word for word.'}`);
   out.push(...startLines(project, context));
-  out.push(`- Contrast checks: ${PROFILE_WORDS[project.a11y]}`, '');
+  out.push(`- The setting “Use by people with disabilities”: ${PROFILE_WORDS[project.a11y]}`, '');
 
   out.push(...decisionsPart(project));
 
   const overlays = overlaysOf(project).map((id) => findOverlay(id)).filter((overlay) => overlay !== undefined);
   out.push('## 3. Overlays (small helpers over the page)', '');
-  if (overlays.length === 0) out.push('None is switched on. Add none.', '');
+  if (overlays.length === 0) out.push('The owner switched on no Overlay. Add none.', '');
   else {
     for (const overlay of overlays) out.push(`- **${overlay.name}.** ${overlay.what}`);
     out.push('', '`mockup.html` shows each one open, as a still picture, in a last part of the page under the contact form. That part is a picture for you; it is no section of the site, so do not build it as one. How each Overlay opens, closes, and behaves with a keyboard is not specified in this first part (section 8): follow the established pattern for each and say which you used.', '');
@@ -359,7 +361,7 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
     out.push(`### 4.${index + 1} ${line.rule.name}`, '');
     out.push(line.instruction);
     if (line.now) out.push('', `${line.aside ? 'Set aside in this design' : 'In this design'}: ${line.now}`);
-    out.push('', `Basis: ${line.ownJudgment ? 'the judgment of the assistant that wrote the Studio; no outside source was read' : 'published rule sets of practitioners, which are opinion and not measurement'}. No person has reviewed this rule.`, '');
+    out.push('', `Basis: ${line.ownJudgment ? 'the judgment of the assistant that wrote the Studio, which read no outside source' : 'published rule sets of practitioners, which are opinion and not measurement'}. No person has reviewed this rule.`, '');
   }
 
   out.push('## 5. Typefaces', '');
@@ -378,7 +380,7 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   out.push('Some names in `tokens.css` are for the built site or for `theme.css`, not for the sample website: `--card-surface`, `--btn-fill`, `--btn-label`, `--marker-ink`, `--on-accent`, `--accent-soft`, `--action`, `--on-action`, `--space-20`, `--space-24`, `--space-32`, `--text-4xl`, `--ease-in-out`, and `--font-mono`. Use them when you build; the sample page does not draw with them.', '');
 
   out.push('## 6. What was checked, and what a person must still check', '');
-  if (project.a11y === 'off') out.push('Contrast checks are off for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.');
+  if (project.a11y === 'off') out.push('The setting “Use by people with disabilities” is “Leave out” for this project, so this file reports on no color pair. That is no statement that every pair meets a requirement: no program looked.');
   else {
     out.push(`The Studio measured ${derived.pairs.length} color pairs of this design by the WCAG 2 contrast formula (the web’s common measure of how far two colors stand apart), on the colors as they are written to the page.`);
     if (derived.issues.length === 0) out.push('No pair stood below its requirement.');
@@ -387,7 +389,7 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   out.push('', 'No program checked the following. A person must check each:', '');
   for (const line of notCheckedIn(project.params)) out.push(`- ${line}`);
   out.push('- The built website itself. Every figure above is about the design values, not about what you build from them.', '');
-  out.push('This file makes no claim about any standard. It states what was measured.', '');
+  out.push('This file makes no claim about any standard. It states what the Studio measured.', '');
 
   out.push(...floorsPart(project));
 
@@ -517,7 +519,7 @@ export function designMd(project: Project): string {
   out.push(`The page is ${project.params.theme}. The colors below are written as the reference page draws them.`, '');
   out.push(`- **Primary (${value('--accent')}):** the one color that people remember. Use it where the Step “Amount of color” puts it: ${word('color-strategy')}.`);
   out.push(`- **Background (${value('--bg')}) and text (${value('--text')}):** the page and its reading text. Muted text is ${value('--text-muted')}.`);
-  out.push(`- **Button (${value('--btn-fill')}) with its label (${value('--btn-label')}):** the main button. ${project.a11y === 'off' ? 'Contrast checks are Off for this project, so no program measured this pair.' : 'The Studio measured this pair.'}`);
+  out.push(`- **Button (${value('--btn-fill')}) with its label (${value('--btn-label')}):** the main button. ${project.a11y === 'off' ? 'The setting “Use by people with disabilities” is “Leave out” for this project, so no program measured this pair.' : 'The Studio measured this pair.'}`);
   out.push(`- **Link (${value('--accent-text')}):** links in running text, always underlined.`);
   out.push(`- **Borders:** ${value('--border')} for quiet lines; ${value('--border-strong')} for the edge of a form field.`, '');
   out.push('## Typography', '');

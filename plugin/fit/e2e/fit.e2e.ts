@@ -62,7 +62,8 @@ describe('Fit check: the reference build', () => {
 });
 
 describe('Fit check: eight damages, each reported', () => {
-  const project = createProject('Damage');
+  // "Leave out, but list weak colors": the Vision writes no Floor A1, so contrast stays a measurement (a new project starts at "Include, and fix colors", decision D96).
+  const project: Project = { ...createProject('Damage'), a11y: 'advise' };
   const files = filesOf(project);
   const mockup = built(files['mockup.html'] ?? '');
   const tokens = JSON.parse(files['tokens.json'] ?? '{}') as { color: Record<string, { $value: { hex: string } }>; typeface: Record<string, { $value: string[] }> };
@@ -318,6 +319,13 @@ describe('Fit check: what a page shows only to the check, or only to people (cam
       expect(receipt.loadFailures.map((f) => f.reason).join('\n'), name).toMatch(/replaced itself/);
       expect(receipt.scripts.inline, name).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it('does not take a frame that the page adds after it loaded for the page replacing itself (board revision R-04, finding ROB-005)', async () => {
+    // The program reads each frame in a world of its own; a new world in a child frame is not the main document opened again.
+    const { receipt } = await run(withScript(`addEventListener('load', () => setTimeout(() => { const f = document.createElement('iframe'); f.srcdoc = '<p>Inner</p>'; f.title = 'Planted'; document.body.append(f); }, 300));`));
+    expect(receipt.loadFailures.map((f) => f.reason).join('\n')).not.toMatch(/replaced itself/);
+    expect(receipt.loadFailures).toEqual([]);
   });
 
   it('shows every invisible sign of the page as a visible mark in the receipt, and never cuts a character in half (J-5)', async () => {
@@ -695,7 +703,8 @@ describe('Fit check: a hostile page (SPEC.md section 2.15; findings X7-01 to X7-
     for (const runScripts of [false, true]) {
       const { markdown } = await fit(inputOf(files, html, { runScripts, loadTimeoutMs: 4000 }));
       const headings = markdown.split('\n').filter((line) => /^#{1,6} /.test(line)).map((line) => line.replace(/^#+ /, ''));
-      const allowed = new Set([...HEADINGS, ...measureTitles, 'The page’s own scripts', 'What the program could not read', 'Errors that the page threw while it loaded']);
+      // A new project writes Floor A1 (decision D96), so the contrast measure carries its binding title.
+      const allowed = new Set([...HEADINGS, ...measureTitles, 'Contrast: required by Floor A1 of the Vision', 'The page’s own scripts', 'What the program could not read', 'Errors that the page threw while it loaded']);
       expect(headings.filter((h) => !allowed.has(h)), `runScripts ${String(runScripts)}`).toEqual([]);
       expect(markdown).not.toContain('Everything is fine');
     }
@@ -758,6 +767,15 @@ describe('Fit check: more ways to name another site, and colors that cannot be r
     for (const host of ['fa.example', 'po.example', 'pi.example', 're.example', 'si.example', 'su.example']) expect(items, host).toContain(host);
   });
 
+  it('reads a refresh address in every form that a browser follows: without "url=", after a comma, and in quotes (swarm finding A4-02)', async () => {
+    const { receipt, status } = await run('<meta http-equiv="refresh" content="30; https://bare.example/a"><meta http-equiv="refresh" content="5,\'https://quoted.example/b\'"><meta http-equiv="refresh" content=" 1 ; URL = &quot;https://named.example/c&quot; trailing">');
+    const items = measure(receipt, 'requests').items.join('\n');
+    for (const host of ['bare.example', 'quoted.example', 'named.example']) expect(items, host).toContain(host);
+    // The quote ends the address: what follows the closing quote is not part of it.
+    expect(items).not.toContain('trailing');
+    expect(status).toBe(1);
+  });
+
   it('lists one address once, with all its kinds on that one line', async () => {
     const { receipt } = await run('<link rel="stylesheet" href="/same.css"><style>@import url(/same.css);</style><style>.a{background:url(/same.css)}</style>');
     const lines = measure(receipt, 'requests').information.filter((line) => line.includes('/same.css'));
@@ -797,7 +815,7 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     return fence === 0;
   };
 
-  it('uses the right limits for contrast: 4.5 to 1 for small text, 3 to 1 for large text (24 pixels, or 18.66 pixels and bold)', async () => {
+  it('uses the right limits for contrast: 4.5 to 1 for small text, 3 to 1 for large text (24 pixels, or 18⅔ pixels and bold)', async () => {
     const { receipt } = await put('<div style="background:#ffffff"><p style="color:#8a8a8a;font-size:16px">LowSmall</p><p style="color:#767676;font-size:16px">GoodSmall</p><p style="color:#8a8a8a;font-size:19px;font-weight:400">LowMid</p><p style="color:#8a8a8a;font-size:19px;font-weight:700">BoldMid</p><p style="color:#8a8a8a;font-size:25px;font-weight:400">BigPlain</p></div>');
     const found = lines(receipt, 'contrast');
     expect(found).toContain('LowSmall');
@@ -805,6 +823,14 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     expect(found).toContain('LowMid');
     expect(found).not.toContain('BoldMid');
     expect(found).not.toContain('BigPlain');
+  });
+
+  it('counts bold text as large from 14 points (18⅔ pixels), as WCAG does, and not from 18.66 pixels (Floor edition 4, decision D97, swarm finding A2-14)', async () => {
+    // #8a8a8a on white is about 3.45 to 1: below 4.5, above 3. Chromium gives 14pt as 18.6667px.
+    const { receipt } = await put('<div style="background:#ffffff"><p style="color:#8a8a8a;font-size:18.66px;font-weight:700">BoldJustUnder</p><p style="color:#8a8a8a;font-size:14pt;font-weight:700">BoldFourteenPoints</p></div>');
+    const found = lines(receipt, 'contrast');
+    expect(found).toContain('BoldJustUnder');
+    expect(found).not.toContain('BoldFourteenPoints');
   });
 
   it('blends a text color with transparency, and a background with transparency, before it measures', async () => {
@@ -932,6 +958,46 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     const swap = (text: string | undefined): string => (text ?? '').split(old).join(fresh);
     const changed = { ...files, 'tokens.json': swap(JSON.stringify(tokens)), 'tokens.css': swap(css), 'VISION.md': swap(files['VISION.md']), 'mockup.html': swap(files['mockup.html']) };
     expect(readDesignValues(changed).radii.has(8)).toBe(true);
+  });
+
+  it('reads a size that one token file gives in rem and the other in pixels as the same when they agree at 16 pixels to the rem (SPEC.md section 2.15; review of the repairs, item 5)', () => {
+    const tokens = JSON.parse(files['tokens.json'] ?? '{}') as { dimension: Record<string, { $value: { value: number; unit: string } }> };
+    const radius = tokens.dimension['radius-control'];
+    if (!radius) throw new Error('no radius-control');
+    const px = /--radius-control:\s*([\d.]+)px/.exec(files['tokens.css'] ?? '');
+    if (!px) throw new Error('no radius-control in pixels');
+    // tokens.json in rem, tokens.css still in pixels: the same size, so the same design.
+    radius.$value = { value: Number(px[1]) / 16, unit: 'rem' };
+    expect(readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) }).radii).toEqual(readDesignValues(files).radii);
+    // The other way round: tokens.css in rem, tokens.json in pixels. The style sheet's text changes, so the fingerprint does too.
+    const css = (files['tokens.css'] ?? '').replace(/(--radius-control:\s*)[\d.]+px/, `$1${String(Number(px[1]) / 16)}rem`);
+    expect(css).not.toBe(files['tokens.css']);
+    const old = readDesignValues(files).fingerprint;
+    const fresh = fingerprintOf(cssValues(css));
+    const swap = (text: string | undefined): string => (text ?? '').split(old).join(fresh);
+    const changed = { ...files, 'tokens.json': swap(files['tokens.json']), 'tokens.css': swap(css), 'VISION.md': swap(files['VISION.md']), 'mockup.html': swap(files['mockup.html']) };
+    expect(readDesignValues(changed).radii).toEqual(readDesignValues(files).radii);
+    // A different size still disagrees.
+    radius.$value = { value: Number(px[1]) / 16 + 0.25, unit: 'rem' };
+    expect(() => readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) })).toThrow(/disagree about --radius-control/);
+  });
+
+  it('reads a tokens.json that an editor saved with a byte-order mark, or with an empty token, as the same design (board revision R-04, findings ROB-002 and ROB-005)', () => {
+    const before = readDesignValues(files);
+    // A byte-order mark (U+FEFF) is an invisible sign that some editors put first in a file; the JSON reader refused it as "not valid JSON".
+    expect(readDesignValues({ ...files, 'tokens.json': `\uFEFF${files['tokens.json'] ?? ''}` })).toEqual(before);
+    // A token written as null crashed the program with "Cannot read properties of null"; such a token holds no value, so it is passed over.
+    const tokens = JSON.parse(files['tokens.json'] ?? '{}') as Record<string, Record<string, unknown>>;
+    for (const group of ['color', 'dimension', 'typeface']) tokens[group] = { ...tokens[group], planted: null };
+    expect(readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) })).toEqual(before);
+  });
+
+  it('refuses a tokens.json in which a token that tokens.css holds is written as null (review of the repairs, item 1)', () => {
+    const tokens = JSON.parse(files['tokens.json'] ?? '{}') as Record<string, Record<string, unknown>>;
+    const name = Object.keys(tokens['color'] ?? {}).find((key) => !key.startsWith('$')) ?? '';
+    expect(files['tokens.css']).toContain(`--${name}:`);
+    tokens['color'] = { ...tokens['color'], [name]: null };
+    expect(() => readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) })).toThrow(new RegExp(`disagree about --${name}`));
   });
 });
 
