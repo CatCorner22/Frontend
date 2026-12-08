@@ -31,7 +31,7 @@
 | You read the same letter chart every time | Every Option renders on the same **Mockup** | built; it shows your own texts once you write them on the screen "Your content", and the sample's words until then |
 | You need no knowledge of optics | Each Step teaches its concept in plain words | built |
 | Coatings and extras: anti-glare, a case | An **Overlay**: a small helper over the page (a tooltip, an "Are you sure?" question) | built (first set of six) |
-| No lens that harms you is offered | Contrast checks warn or repair, as you choose | built |
+| No lens that harms you is offered | The setting “Use by people with disabilities” warns or repairs, as you choose | built |
 | The written vision | The **Vision**: a Markdown prompt plus token files | built: seven files and one archive, and the Floors in `VISION.md` (2026-11-16) |
 | The optician fits the glasses and has you read the chart again | The **Fitter** renders the build, measures it, and repairs | built (M7, 2026-11-17): the Fit check, and the commands for building, checking, and repairing; nobody has run the commands in Claude Code yet |
 
@@ -76,7 +76,7 @@ A rule graded C or D is shown as opinion or folklore, never as science.
 3. Every Option carries plain-language text: what it is, when to pick it, and what to watch for. A source and an evidence grade stand behind every Step (hard rule 5). An exemplar is named only where a research record supports it.
 4. Plain words (decision D38): a trade word appears only in round brackets, as a word to learn. One name per thing; a test refuses a second name.
 5. A card's small picture shows the part of the page that the Step changes, at close range where needed. Where a difference stays small at card size, the Step says so.
-6. Contrast checks are your choice per project (decision D13): Off, Warn me, or Fix for me. The Studio never calls its output "compliant" or "accessible"; it states what it checked and what a person must still check.
+6. The setting “Use by people with disabilities” (called “Contrast checks” until decision D96) is your choice per project (decision D13): Off, Warn me, or Fix for me. A new project starts at “Fix for me” (decision D96). The Studio never calls its output "compliant" or "accessible"; it states what it checked and what a person must still check.
 7. Warnings warn; they never forbid. "The brief always wins."
 8. The Studio records each **Decision**: the Option, the rejected Options, your reason. It never changes a Decision silently; when it removes or changes something, it says so and offers the way back.
 9. Every preview is a locked frame with no script (hard rule 6).
@@ -228,7 +228,7 @@ A **taste ledger** records the Decisions of every past project. When a new proje
 | Change | Why | Decision |
 |---|---|---|
 | Directions come before the Steps | You asked for ways to close the gap in look; your own process calls for "genuinely different directions before code" | D23, D42, D51 |
-| Contrast checks are a per-project choice, not a fixed floor | You build private-use apps where accessibility standards do not bind; sites for clients can choose "Warn me" or "Fix for me" | D13 |
+| The setting “Use by people with disabilities” is a per-project choice, not a fixed floor | You build private-use apps where accessibility standards do not bind; sites for clients can choose "Warn me" or "Fix for me" | D13 |
 | "Skip" keeps the current value; it does not apply a default | After a Direction was picked, the earlier skip silently replaced the Direction's values | D31 |
 | The Studio's own color math and type formula; native controls; browser storage | Fewer dependencies; each replaced library was small to write and test | D17, D22, D29, D30 |
 | TypeScript 6.0, not 7.0 | The lint tool supports TypeScript below 6.1 only | D16 |

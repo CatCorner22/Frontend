@@ -883,7 +883,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 
 - **Mood:** Morning light in a workshop: golden, open, optimistic.
 - **Best for:** Makers, cafes, wellness, family businesses.
-- **Watch out:** Yellow buttons need dark labels, and the Studio sets them. It also darkens yellow links, though not all the way to the guideline for reading text; “Fix for me” under “Contrast checks” takes them there.
+- **Watch out:** Yellow buttons need dark labels, and the Studio sets them. It also darkens yellow links, though not all the way to the guideline for reading text; “Fix for me” under “Use by people with disabilities” takes them there.
 - **Source (composed by the assistant that wrote the Studio):** Composed by the assistant that wrote this Studio from the Catalog’s Options and judged by eye on rendered Mockups. No outside source was consulted, and no person has reviewed it.
 
 **Design settings** (the Studio’s own values for this Direction; `DesignParams` in `packages/core/src/params.ts`):
@@ -927,7 +927,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: aea7e7f9. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: fb13dbce. */
 :root {
   --bg: #fdfaf3;
   --surface: #ffffff;
@@ -938,7 +938,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --text-muted: #5d574a;
   --accent: #efbd24;
   --on-accent: #130f06;
-  --accent-text: #b48b00;
+  --accent-text: #8f6e00;
   --accent-soft: #fbecc7;
   --accent-2: #efbd24;
   --on-accent-2: #130f06;
@@ -5860,7 +5860,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: f504b4b0. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 58d6a375. */
 :root {
   --bg: #fff9f0;
   --surface: #ffffff;
@@ -5871,7 +5871,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --text-muted: #5f5443;
   --accent: #de3f25;
   --on-accent: #120706;
-  --accent-text: #de3f25;
+  --accent-text: #d6361c;
   --accent-soft: #ffe7e1;
   --accent-2: #de3f25;
   --on-accent-2: #120706;
@@ -5892,7 +5892,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --selection: rgb(222 63 37 / 0.22);
   --marker: rgb(18 7 6 / 0.3);
   --soft-label-alpha: 0.78;
-  --hero-lede-alpha: 0.88;
+  --hero-lede-alpha: 1;
   --display-scale: 1;
   --media-a: #ffe7e1;
   --media-b: #f7efe3;
@@ -6037,7 +6037,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 1dd37997. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 3f9c578c. */
 :root {
   --bg: #f4fdf7;
   --surface: #ffffff;
@@ -6048,7 +6048,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --text-muted: #4b5b50;
   --accent: #6cbd2e;
   --on-accent: #0c1109;
-  --accent-text: #54a300;
+  --accent-text: #428200;
   --accent-soft: #dff5d4;
   --accent-2: #60a7ff;
   --on-accent-2: #091018;

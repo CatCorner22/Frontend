@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.33. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.35. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -146,7 +146,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
   - [66.11 On a reference build with one defect planted at a time, the Fit check finds every planted defect, and none on the build without a defect](#6611-on-a-reference-build-with-one-defect-planted-at-a-time-the-fit-check-finds-every-planted-defect-and-none-on-the-build-without-a-defect)
   - [66.12 A required text that no visitor can read is not counted as found, and what the program cannot read is counted as not measured](#6612-a-required-text-that-no-visitor-can-read-is-not-counted-as-found-and-what-the-program-cannot-read-is-counted-as-not-measured)
   - [66.13 Superseded on 2026-12-08: a flawed build in `plugin/fit/exit/` shows every planted defect, and contrast is measured through opacity](#6613-superseded-on-2026-12-08-a-flawed-build-in-pluginfitexit-shows-every-planted-defect-and-contrast-is-measured-through-opacity)
-  - [66.14 A dark canvas, a refresh in any form, a later script directive, a ratio just under its least, and an editor's byte-order mark no longer mislead the Fit check](#6614-a-dark-canvas-a-refresh-in-any-form-a-later-script-directive-a-ratio-just-under-its-least-and-an-editors-byte-order-mark-no-longer-mislead-the-fit-check)
+  - [66.14 A dark canvas, a refresh in any form, a later script directive, a ratio just under its minimum, and an editor's byte-order mark no longer mislead the Fit check](#6614-a-dark-canvas-a-refresh-in-any-form-a-later-script-directive-a-ratio-just-under-its-minimum-and-an-editors-byte-order-mark-no-longer-mislead-the-fit-check)
 - [70 How the Studio is built](#70-how-the-studio-is-built)
   - [70.01 The shared core holds no React import and no browser API](#7001-the-shared-core-holds-no-react-import-and-no-browser-api)
   - [70.02 No look changes by accident](#7002-no-look-changes-by-accident)
@@ -269,7 +269,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: opening | placeholder project; slow page database; see also: saving -->
 
-- **Rule.** Until the saved project is open, the Studio commits no change, saves nothing, and keeps no copy; the name field and the "Contrast checks" list are switched off until then. [S3]
+- **Rule.** Until the saved project is open, the Studio commits no change, saves nothing, and keeps no copy; the name field and the list of the setting “Use by people with disabilities” are switched off until then. [S3]
 - **Test.** "saves nothing while the saved project is still opening: leaving, a tab switch, and typing change no copy (finding "saving 0")"; the test fails when the guard is taken out (checked on 2026-11-13).
 - **Examples.** Before 2026-11-13, while the page's database had not answered yet, a tab switch, a reload, or typing wrote an empty placeholder project over the saved one (code review of 2026-11-13, area "saving", finding 0, graded high).
 - Last verified: 2026-11-13
@@ -710,7 +710,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: undo; what it takes back | line beside the button -->
 
-- **Rule.** Beside the Undo button, always, one line says what the next Undo takes back: a Step, several Steps, the whole project, the name, the Contrast checks setting, the Overlays, the texts of the page, or the three answers; or "Nothing to undo." The line is tied to the button with `aria-describedby`, and the button's name stays "Undo". The notice after an Undo says the same in the past tense; before this repair an Undo of a typed text said "your earlier project is back". [S3; S1 at D63]
+- **Rule.** Beside the Undo button, always, one line says what the next Undo takes back: a Step, several Steps, the whole project, the name, the setting “Use by people with disabilities”, the Overlays, the texts of the page, or the three answers; or "Nothing to undo." The line is tied to the button with `aria-describedby`, and the button's name stays "Undo". The notice after an Undo says the same in the past tense; before this repair an Undo of a typed text said "your earlier project is back". [S3; S1 at D63]
 - **Test.** "says beside the Undo button what the next Undo takes back, and ties the line to the button"; "names the texts of the page and the three answers, before and after the Undo, and no longer calls them \"your earlier project\""; "names the whole project when a start from another Direction would be taken back". [S3]
 - **Open.** "Redo" does not exist (finding U6-23's second half).
 - Last verified: 2026-11-16
@@ -838,7 +838,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: Floors section | section 7; contrast setting; no date -->
 
-- **Rule.** `VISION.md` has a section "7. Floors" with one part for each Floor. Security of the page, the host's settings, search, and speed are always written. Use by people with disabilities is written only when Contrast checks is "Fix for me" (decision D13); with "Warn me" or "Off" the section says that it is not written, why, and how to change that. The section says which program checks some of the requirements (the Fit check, since feature F035: a part of some of them), and the file carries no date. The old section 7 is section 8. The other six files and the fingerprint do not change. [S20; S13; S1 at D13 and D69]
+- **Rule.** `VISION.md` has a section "7. Floors" with one part for each Floor. Security of the page, the host's settings, search, and speed are always written. Use by people with disabilities is written only when the setting “Use by people with disabilities” is "Fix for me" (decision D13; a new project starts at "Fix for me", decision D96); with "Warn me" or "Off" the section says that it is not written, why, and how to change that. The section says which program checks some of the requirements (the Fit check, since feature F035: a part of some of them), and the file carries no date. The old section 7 is section 8. The other six files and the fingerprint do not change. [S20; S13; S1 at D13 and D69]
 - **Test.** The tests of "VISION.md: section 7, Floors"; in the browser: "hands over a VISION.md whose section 7 holds the Floors, and writes the Floor for people with disabilities only with “Fix for me”". [S20; S3]
 - **Exceptions.** The stored copies of build trials 001 and 002 were made before the Floors; their test checks that the six other files are equal and that today's `VISION.md`, before its section 7, equals the stored file line for line, except the introduction's one line that the Floors changed (finding CR-01). Trial 003's helper received the first draft of the Floors, not today's; its test checks that the two files are equal outside section 7, except the one sentence on structured data that finding T8-12 corrected.
 - Last verified: 2026-11-17
@@ -863,9 +863,9 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ### [65.11] DESIGN.md claims no measurement that did not happen
 
-<!-- index: DESIGN.md button pair | Contrast checks Off -->
+<!-- index: DESIGN.md button pair | Use by people with disabilities Off -->
 
-- **Rule.** With the Contrast checks setting Off, `DESIGN.md` says that contrast checks are Off for this project and that no program measured the button pair; with "Warn me" or "Fix for me" it says that the Studio measured the pair. [S13; S1 at D68]
+- **Rule.** With the setting “Use by people with disabilities” at "Off", `DESIGN.md` says that the setting is "Off" for this project and that no program measured the button pair; with "Warn me" or "Fix for me" it says that the Studio measured the pair. [S13; S1 at D68]
 - **Test.** The two tests of "DESIGN.md: the sentence about the button pair". [S13]
 - Last verified: 2026-11-16
 
@@ -908,7 +908,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - **Rule.** `plugin/fit/trials/001/` holds the instruction, the seven files that the helper received, the helper's page, the receipt in two forms, and a record that says what the run shows and what it does not show. The seven files equal what the core writes today for the fixed project of `plugin/fit/e2e/trial-project.ts`, and the receipt names their fingerprint. Run again on the stored page, the program gives the stored receipt byte for byte. The record states that it is one run and not a rate, and that the helper cannot be held to the rule of reading no other file. [S19; S1 at D65]
 - **Test.** The five tests of "Build trial 001: the stored record" (the same five run on trials 002 and 003 as well). [S19]
-- **Trial 003.** `plugin/fit/trials/003/` holds a third run, with Contrast checks "Fix for me", so that `VISION.md` carries the Floors. The helper received the first draft of the Floors (48 requirements); the test checks that the stored `VISION.md` equals today's file outside section 7, and that it holds 48 requirements. The program measured no deviation at the time. Today the program checks none of this Vision's Floors, because the stored files are the first draft and state no edition; the receipt counts that as not measured, and the status is 1. The record names what the builder read in the page by searching its text (which is not a measure of any Floor) and says that no program checks a Floor yet.
+- **Trial 003.** `plugin/fit/trials/003/` holds a third run, with the setting “Use by people with disabilities” (then called “Contrast checks”) at "Fix for me", so that `VISION.md` carries the Floors. The helper received the first draft of the Floors (48 requirements); the test checks that the stored `VISION.md` equals today's file outside section 7, and that it holds 48 requirements. The program measured no deviation at the time. Today the program checks none of this Vision's Floors, because the stored files are the first draft and state no edition; the receipt counts that as not measured, and the status is 1. The record names what the builder read in the page by searching its text (which is not a measure of any Floor) and says that no program checks a Floor yet.
 - **Open.** The run found that the "requests" measure counted the font files that `FONTS.md` tells the builder to ship (finding R25-01); this is repaired (decision D67), and the stored receipt is measured again. No run without the Vision exists, so the record cannot say that the files improved the page.
 - Last verified: 2026-11-17
 
@@ -992,13 +992,13 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - **Superseded.** This section stood under a second heading [66.10], an ID that §66.10 already holds, after two lines of work were joined. Its rule said that `plugin/fit/exit/` holds a fixed project's Prescription, a clean build and twelve planted defects, and that contrast is measured through opacity. Neither holds in this repository: the folder and the two tests it named ("the exit test of milestone M7"; "contrast through opacity, as a browser blends it") do not exist, and a text drawn partly transparent has no contrast reading (§66.01, §66.12). The exit test that exists is §66.11. The section keeps its text in the changelog's history and takes a new ID so that no ID repeats (finding A1-02 of the swarm of 2026-12-08).
 - Last verified: 2026-12-08
-### [66.14] A dark canvas, a refresh in any form, a later script directive, a ratio just under its least, and an editor's byte-order mark no longer mislead the Fit check
+### [66.14] A dark canvas, a refresh in any form, a later script directive, a ratio just under its minimum, and an editor's byte-order mark no longer mislead the Fit check
 
 <!-- index: dark color scheme | canvas; meta refresh; script-src-elem; rounding down; empty link; byte-order mark; null token; added frame -->
 
-- **Rule.** Where the page asks for a dark color scheme (by its `color-scheme` tag or by the style of its root) and no box behind a text sets a color, the program does not measure the text against white: it counts the text as not measured and names that reason. Floor S5 reads `script-src-elem` and `script-src-attr` as well as `script-src`. A contrast ratio is cut to two decimals by rounding down, so a ratio below its least never reads as the least itself. Floor Q11 names an unnamed control as an empty link only when it is an `a` element; any other unnamed control stays under A4 alone. [S22] A meta refresh is read in every form that a browser follows: a bare address, a quoted one, and one named by `url=`. A `tokens.json` that an editor saved with a byte-order mark (an invisible sign at the start of a file), or with a token written as `null`, reads as the same design; the receipt's hashes still cover the file's raw bytes. A frame that the page adds after it loaded is not taken for the page replacing itself. [S18] The look reads the same `tokens.json` in the same way. [S23]
+- **Rule.** Where the browser draws the page on a canvas that is not white (the page asks for dark mode only, by its `color-scheme` tag or by its style, in any form that the browser reads; the program asks the browser for the canvas color) and no box behind a text sets a color, the program does not measure the text against white: it counts the text as not measured and names that reason. Floor S5 reads `script-src-elem` and `script-src-attr` as well as `script-src`. A contrast ratio is cut to two decimals by rounding down, so a ratio below its minimum never reads as the minimum itself. Floor Q11 names an unnamed control as an empty link only when it is an `a` element; any other unnamed control stays under A4 alone. [S22] A meta refresh is read in every form that a browser follows: a bare address, a quoted one, and one named by `url=`. A `tokens.json` that an editor saved with a byte-order mark (an invisible sign at the start of a file), or with a token written as `null`, reads as the same design; the receipt's hashes still cover the file's raw bytes. A frame that the page adds after it loaded is not taken for the page replacing itself. [S18] The look reads the same `tokens.json` in the same way. [S23]
 - **Test.** The tests of "the adversarial swarm of 2026-12-08: what the Fit check no longer misreads" and the S5 rows for `script-src-elem` and `script-src-attr` [S22]; "reads a refresh address in every form that a browser follows", "reads a tokens.json that an editor saved with a byte-order mark, or with an empty token, as the same design", and "does not take a frame that the page adds after it loaded for the page replacing itself" [S18]; "The look: Vision files that an editor saved differently" [S23].
-- **Exceptions.** A bold text from 18.66 to 18.667 pixels is still held to 3 to 1, as the text of Floor A1 says ("at least 18.66 px and bold"); WCAG's 14 points are 18.667 pixels, and the number changes in the code and in the Floor's text together, with the owner's approval (row SW-A2-14). A headline hidden by an outline, a line-through, or a text stroke in the color of its ground still passes the Fit check (row SW-A4-01); only the look sees it, and no command of the repair loop runs the look (row SW-ARB-01). Stored trial 002's receipt was measured again for the rounding: three lines read 1.23 where they read 1.24.
+- **Exceptions.** A headline hidden by an outline, a line-through, or a text stroke in the color of its ground still passes the Fit check (row SW-A4-01); only the look sees it, and no command of the repair loop runs the look (row SW-ARB-01). Stored trial 002's receipt was measured again for the rounding: three lines read 1.23 where they read 1.24.
 - Last verified: 2026-12-08
 
 ## [70] How the Studio is built
@@ -1068,6 +1068,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-08 v1.35: the setting "Contrast checks" is now called "Use by people with disabilities", and a new project starts at "Fix for me" (decision D96, row SW-A5-10); §§ that name the setting use the new name, and the rule on Floor section 7 says what a new project starts with.
+- 2026-12-08 v1.34: Floor edition 4 (decision D97): §66.14 no longer states the exception for bold text from 18.66 to 18.667 pixels, because Floor A1 and the code now count bold text as large from 18⅔ pixels (14 points), as WCAG does (row SW-A2-14); §66.14 says that the program asks the browser for the canvas color (finding SEC-R1) and calls the contrast minimum "minimum".
 - 2026-12-08 v1.33: §66.09 and §66.10, rewritten in v1.31, checked again against the code (38 keys in `CHECKED_PART`; `fit-check` and `fit-look` allow only reading) and marked verified on 2026-12-08 (finding TRU-R6); the contrast minimum is called "minimum" in §66.01, §66.09 and §66.11, as the receipt now calls it (finding FTU-R5).
 - 2026-12-08 v1.32: §66.14 added for the repairs of the swarm's findings A3-01, A4-02, A4-03 and the board's revisions R-03 and R-04 (`redteam/campaign-2026-12-08/`); source S23 added for the look's browser tests.
 - 2026-12-08 v1.31: after the adversarial swarm of 2026-12-08 (findings A1-02, A1-03, A1-04, A1-10; `redteam/campaign-2026-12-08/`): one version line; the stale first block of §66.01 (the Prescription, see-through text "measured as a browser blends it") is removed (the section keeps its current text); a second §66.10, which named a folder and tests that do not exist, is marked superseded under the new ID §66.13; §65.13 and §66.09 say 38, not 33; §66.09 names the axe-core measure and the speed requirements of decision D88; §66.10 says that `fit-check` also only reads.
@@ -1211,7 +1213,6 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - content policy — *see* locked frame
 - contrast — *see* contrast check
 - **contrast check** — §40.02; *see also* written color
-- Contrast checks Off — *see* DESIGN.md button pair
 - contrast required — *see* Floors in the Fit check
 - contrast setting — *see* Floors section
 - copy — *see* kept copy
@@ -1534,6 +1535,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **unreadable project** — §10.04; *see also* kept copy
 - **unsaved work** — §10.08; *see also* kept copy
 - upgrade — *see* old project
+- Use by people with disabilities Off — *see* DESIGN.md button pair
 
 **V**
 

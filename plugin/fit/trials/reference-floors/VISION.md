@@ -22,10 +22,10 @@ Reference with every Floor
 ```
 
 - Kind of page: a small-business website (the home page).
-- The owner’s answers about the project: none was written.
+- The owner’s answers about the project: the owner wrote none.
 - Texts: `mockup.html` shows a sample dental practice, not the owner’s content.
 - Start: the plain start (no Direction).
-- Contrast checks: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
+- The setting “Use by people with disabilities”: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
 
 ## 2. The Decisions (0 of 23 Steps decided)
 
@@ -175,7 +175,7 @@ The owner decided no Step: every value below comes from the start.
 
 ## 3. Overlays (small helpers over the page)
 
-None is switched on. Add none.
+The owner switched on no Overlay. Add none.
 
 ## 4. Fine details (craft rules)
 
@@ -184,7 +184,7 @@ A program searched the style sheet of `mockup.html` and found the mark of each o
 
 ### 4.1 Numbers that people compare keep one width.
 
-Set `font-variant-numeric: tabular-nums` on every number that is compared or that changes: prices in tables, telephone numbers, counters, list numbers. Right-align a column of prices. Keep proportional numerals for numbers inside running text.
+Set `font-variant-numeric: tabular-nums` on every number that a visitor compares or that changes: prices in tables, telephone numbers, counters, list numbers. Right-align a column of prices. Keep proportional numerals for numbers inside running text.
 
 In this design: Prices stand digit under digit.
 
@@ -242,7 +242,7 @@ Basis: published rule sets of practitioners, which are opinion and not measureme
 
 On links set `text-underline-offset` to about 0.2em and `text-decoration-thickness` to about 0.07em. Keep the underline on links in running text; color alone does not mark a link.
 
-Basis: the judgment of the assistant that wrote the Studio; no outside source was read. No person has reviewed this rule.
+Basis: the judgment of the assistant that wrote the Studio, which read no outside source. No person has reviewed this rule.
 
 ### 4.10 The browser’s own parts match a light or a dark page.
 
@@ -256,13 +256,13 @@ Basis: published rule sets of practitioners, which are opinion and not measureme
 
 Style `::selection` with a translucent tint of the accent as background. Check that marked text keeps enough contrast against the tint.
 
-Basis: the judgment of the assistant that wrote the Studio; no outside source was read. No person has reviewed this rule.
+Basis: the judgment of the assistant that wrote the Studio, which read no outside source. No person has reviewed this rule.
 
 ### 4.12 A long word or address cannot push the page wider than the screen.
 
 Set `overflow-wrap: anywhere` on the body: a long word then breaks where it must, and a grid or flex child may become narrower than its longest word (`break-word` does not allow that). Keep `white-space: nowrap` only on short labels such as a button. Test every screen at 320 px, with a 40-letter word in the name and the headline, for horizontal scrolling.
 
-Basis: the judgment of the assistant that wrote the Studio; no outside source was read. No person has reviewed this rule.
+Basis: the judgment of the assistant that wrote the Studio, which read no outside source. No person has reviewed this rule.
 
 ## 5. Typefaces
 
@@ -285,7 +285,7 @@ No program checked the following. A person must check each:
 - Anything a person must judge: whether the page reads well in sunlight, with a screen reader, or to a person with low vision.
 - The built website itself. Every figure above is about the design values, not about what you build from them.
 
-This file makes no claim about any standard. It states what was measured.
+This file makes no claim about any standard. It states what the Studio measured.
 
 ## 7. Floors
 
@@ -293,7 +293,7 @@ A Floor is a requirement that stands whatever the design is. Build to each requi
 
 `mockup.html` is a reference for the design only. It carries things that a built page must not copy: its own Content-Security-Policy (which blocks files and forms so that the sample stays still), its title, its lack of a description for search engines (Q8), its lack of a referrer policy (S8), its form that neither posts nor limits the length of its fields (S9, S11), its links without addresses (Q10; they stay still on purpose), and the address `http://www.w3.org/2000/svg` inside its inline pictures (a name only; nothing loads from it). Where `mockup.html` and a requirement below differ, the requirement decides.
 
-Edition 3 of the Floors. (The number rises when the wording of a requirement changes; the Fit check reads only the edition that it knows.)
+Edition 4 of the Floors. (The number rises when the wording of a requirement changes; the Fit check reads only the edition that it knows.)
 
 The Fit check of Frontend Focus checks a part of some of these requirements on a built page, and its receipt says which part. No program checks the rest. Say, for each requirement, whether you built it and how you checked it, and leave the rest to a person.
 
@@ -303,28 +303,28 @@ The letters and numbers of the requirements are those of the research records. A
 
 ### 7.1 Use by people with disabilities
 
-Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. Written only when Contrast checks is “Fix for me” (decision D13).
+Requirements that let a person who cannot see, hear, hold a mouse, or read small text use the page. The Studio writes this Floor only when the setting “Use by people with disabilities” is “Fix for me” (decision D13).
 
-- **A1.** Every piece of text has a contrast ratio of at least 4.5:1 with its background, or 3:1 if it is large (at least 24 px, or at least 18.66 px and bold).
+- **A1.** Every piece of text has a contrast ratio of at least 4.5:1 with its background, or 3:1 if it is large: at least 24 px (18 points), or at least 18⅔ px (14 points) with a font weight of 700 or more.
   - A person must still check: Text over photos, gradients, or video; text in images; text that changes on hover or focus; thin or unusual fonts that look fainter than their color value says.
   - Source: https://www.w3.org/TR/WCAG22/ (“The visual presentation of text and images of text has a contrast ratio of at least 4.5:1”; where the standard states it: 1.4.3 Contrast (Minimum), AA; a published standard states it; long-standing convention)
 - **A2.** Every informative image has alt text that says what it shows or does; every purely decorative image has an empty `alt=""`.
   - A person must still check: Whether the alt text serves the same purpose as the image; whether an image is decorative or informative; information carried only by CSS background images.
   - Source: https://www.w3.org/TR/WCAG22/ (“All non-text content that is presented to the user has a text alternative that serves the equivalent purpose”; where the standard states it: 1.1.1 Non-text Content, A; a published standard states it; long-standing convention)
-- **A3.** Every form field has a visible text label or visible instruction that is tied to the field in markup.
-  - A person must still check: Whether the label says clearly what to enter; format hints; grouping of radio buttons with a legend.
+- **A3.** Every form field has a visible text label or visible instruction that the markup ties to the field.
+  - A person must still check: Whether the label names what to enter and in which form; format hints; a legend that groups radio buttons.
   - Source: https://www.w3.org/TR/WCAG22/ (“Labels or instructions are provided when content requires user input.”; where the standard states it: 3.3.2 Labels or Instructions, A (with 4.1.2 and 1.3.1); a published standard states it; long-standing convention)
-- **A4.** Every link and every button has a name that says its purpose; icon-only controls get text or a name that assistive technology can read.
+- **A4.** Every link and every button has a name that assistive technology can read, and the name, alone or with the text around it, says the control's purpose; an icon-only control gets text or such a name.
   - A person must still check: Whether the name really describes the destination or action.
-  - Source: https://www.w3.org/TR/WCAG22/ (“The purpose of each link can be determined from the link text alone”; where the standard states it: 2.4.4 Link Purpose (In Context), A; 4.1.2 Name, Role, Value, A; a published standard states it; long-standing convention)
+  - Source: https://www.w3.org/TR/WCAG22/ (“The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context”; where the standard states it: 2.4.4 Link Purpose (In Context), A; 4.1.2 Name, Role, Value, A; a published standard states it; long-standing convention)
 - **A5.** The `<html>` element carries a valid `lang` value that matches the language of the page.
   - A person must still check: That the language code matches the actual text (the ACT rule for this is proposed).
   - Source: https://www.w3.org/TR/WCAG22/ (“The default human language of each web page can be programmatically determined.”; where the standard states it: 3.1.1 Language of Page, A; a published standard states it; long-standing convention)
 - **A6.** Borders, icons, and state marks that a person needs in order to find or use a control have at least 3:1 contrast with the colors next to them.
   - A person must still check: Which graphic parts are "required to understand"; gradients; chart lines.
   - Source: https://www.w3.org/TR/WCAG22/ (“have a contrast ratio of at least 3:1 against adjacent color(s)”; where the standard states it: 1.4.11 Non-text Contrast, AA; a published standard states it; long-standing convention)
-- **A7.** Every focusable element shows a visible focus indicator when reached by keyboard, and the page never sets `outline: none` without a replacement.
-  - A person must still check: Whether the indicator is easy to see in context.
+- **A7.** Every focusable element shows a visible focus indicator when a keyboard user reaches it, and the page never sets `outline: none` without a replacement.
+  - A person must still check: Whether the indicator differs from its surroundings at a glance, on every color behind it.
   - Source: https://www.w3.org/TR/WCAG22/ (“Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.”; where the standard states it: 2.4.7 Focus Visible, AA (the indicator also falls under 1.4.11); a published standard states it; long-standing convention)
 - **A8.** Every control that works with a mouse also works with the keyboard; the builder uses native `a`, `button`, `input`, `select`.
   - A person must still check: Menus, sliders, carousels, and custom widgets actually work by keyboard; no keyboard trap (the ACT trap rules are proposed).
@@ -332,12 +332,12 @@ Requirements that let a person who cannot see, hear, hold a mouse, or read small
 - **A9.** Every pointer target is at least 24 by 24 CSS pixels, or has enough space around it that a 24 px circle on it touches no other target.
   - A person must still check: The inline, equivalent-control, and essential exceptions.
   - Source: https://www.w3.org/TR/WCAG22/ (“The size of the target for pointer inputs is at least 24 by 24 CSS pixels”; where the standard states it: 2.5.8 Target Size (Minimum), AA; a published standard states it; long-standing convention)
-- **A10.** The page marks up headings, lists, navigation, and the main content with the matching HTML elements, so structure shown by looks also exists in markup.
+- **A10.** The page marks up headings, lists, navigation, and the main content with the matching HTML elements, so the structure that the looks show also exists in markup.
   - A person must still check: Whether the structure matches the visual meaning.
   - Source: https://www.w3.org/TR/WCAG22/ (“Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text.”; where the standard states it: 1.3.1 Info and Relationships, A; a published standard states it; long-standing convention)
-- **A11.** The page offers a way to jump past the repeated header and navigation: a skip link as the first focusable element, plus a `main` landmark.
+- **A11.** The page offers a way to jump past the repeated header and navigation: a skip link as the first focusable element, plus a `main` landmark. (WCAG 2.2 criterion 2.4.1 asks only for a way to bypass repeated blocks; the skip link is the way that this Vision chooses.)
   - A person must still check: That the skip link becomes visible on focus and moves focus to the right place.
-  - Source: https://www.w3.org/TR/WCAG22/ (“A mechanism is available to bypass blocks of content that are repeated on multiple web pages.”; where the standard states it: 2.4.1 Bypass Blocks, A; a published standard states it; long-standing convention)
+  - Source: https://www.w3.org/TR/WCAG22/ (“A mechanism is available to bypass blocks of content that are repeated on multiple web pages.”; where the standard states it: 2.4.1 Bypass Blocks, A; long-standing convention)
 - **A12.** The page has a non-empty `<title>` that names its topic or purpose.
   - A person must still check: Whether the title describes this page and not just the site.
   - Source: https://www.w3.org/TR/WCAG22/ (“Web pages have titles that describe topic or purpose.”; where the standard states it: 2.4.2 Page Titled, A; a published standard states it; long-standing convention)
@@ -347,10 +347,10 @@ Requirements that let a person who cannot see, hear, hold a mouse, or read small
 - **A14.** At a width of 320 CSS pixels, the page needs no sideways scrolling, except for data tables or similar content that need two dimensions.
   - A person must still check: Whether anything was lost or hidden at that width; whether an excepted element is truly a table or map.
   - Source: https://www.w3.org/TR/WCAG22/ (“Vertical scrolling content at a width equivalent to 320 CSS pixels”; where the standard states it: 1.4.10 Reflow, AA; a published standard states it; long-standing convention)
-- **A15.** If a visitor sets line height 1.5, paragraph spacing 2, letter spacing 0.12, and word spacing 0.16 (as multiples of font size), no text is cut off or overlaps.
+- **A15.** If a visitor sets line height 1.5, paragraph spacing 2, letter spacing 0.12, and word spacing 0.16 (as multiples of font size), the page cuts off no text and no text overlaps other text.
   - A person must still check: Whether any cut-off or overlapping text is visible.
   - Source: https://www.w3.org/TR/WCAG22/ (“no loss of content or functionality occurs by setting all of the following and by changing no other style property”; where the standard states it: 1.4.12 Text Spacing, AA; a published standard states it; long-standing convention)
-- **A16.** Color is never the only signal: links inside text are also underlined or otherwise marked, and errors or required fields carry text or an icon as well as color.
+- **A16.** Color is never the only signal: a link inside text is also underlined or carries another mark that is not a color (a heavier weight, an icon), and an error or a required field carries text or an icon as well as color.
   - A person must still check: Charts, status colors, and any meaning carried by color in images.
   - Source: https://www.w3.org/TR/WCAG22/ (“Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element.”; where the standard states it: 1.4.1 Use of Color, A; a published standard states it; long-standing convention)
 - **A17.** Keyboard focus moves in an order that matches the meaning of the page; the builder uses no positive `tabindex` and keeps the HTML order equal to the visual order.
@@ -435,8 +435,8 @@ Do not try to send these in the page. Write them down for the owner, as a list o
 
 What a search engine needs on the page in order to find it, read it, and describe it. Some of these requirements (language, title, text for images, link text, zooming) also serve people with disabilities; they stand here for search whatever the contrast setting is.
 
-- **Q2.** The page carries no `noindex`, `none`, or `nosnippet` rule, in a robots meta tag or an X-Robots-Tag header, unless the owner chose to hide the page.
-  - A person must still check: Whether the owner wants this page hidden (a staging copy should be hidden; the live page should not).
+- **Q2.** The page carries no `noindex`, `none`, or `nosnippet` rule, in a robots meta tag or an X-Robots-Tag header.
+  - A person must still check: Whether the owner wants a staging copy kept out of search. If so, the owner adds `noindex` to the staging copy only, and the Fit check reports it as a deviation there.
   - Source: https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag (“Do not show this page, media, or resource in search results.”; long-standing convention)
 - **Q3.** The page has exactly one non-empty `<title>` in `<head>` that names the business, says what or where, is not generic, and does not repeat words.
   - A person must still check: That the title is accurate and says something a searcher would recognise; that the location or service is the right one.
@@ -470,11 +470,11 @@ What a search engine needs on the page in order to find it, read it, and describ
 
 Limits on how fast the page appears and how steady it stays while it loads.
 
-- **P1.** Aim for a largest contentful paint of 2.5 seconds or less after navigation starts, judged at the 75th percentile of page loads (the source states the threshold for real visitors; one test load does not prove it).
-  - A person must still check: A person must still judge the page in a real browser on real devices. One load on one machine is one sample; the published limits are judged at the 75th percentile of real page loads.
+- **P1.** On the Fit check's lab load, the largest contentful paint comes 2.5 seconds or less after navigation starts. The source states this limit for real visitors, at the 75th percentile of page loads; one lab load does not prove it.
+  - A person must still check: Whether real visitors get the page within the limit: a person measures it in real browsers on real devices, where the source applies the limit to the 75th percentile of page loads.
   - Source: https://web.dev/articles/lcp (“sites should strive to have Largest Contentful Paint of 2.5 seconds or less”; long-standing convention)
-- **P2.** Aim for layout shift during load that totals 0.1 or less, counting only the worst burst of shifts, judged at the 75th percentile of page loads (the source states the threshold for real visitors; one test load does not prove it).
-  - A person must still check: A person must still judge the page in a real browser on real devices. One load on one machine is one sample; the published limits are judged at the 75th percentile of real page loads.
+- **P2.** On the Fit check's lab load, the layout shift during load totals 0.1 or less, counting only the worst burst of shifts. The source states this limit for real visitors, at the 75th percentile of page loads; one lab load does not prove it.
+  - A person must still check: Whether real visitors see the page settle within the limit: a person measures it in real browsers on real devices, where the source applies the limit to the 75th percentile of page loads.
   - Source: https://web.dev/articles/cls (“sites should strive to have a CLS score of 0.1 or less”; long-standing convention)
 - **P4.** Every image, video and iframe states its size before it loads, with `width` and `height` attributes or CSS `aspect-ratio`.
   - A person must still check: Whether the stated size matches the real proportions of each image; a wrong size still shifts the layout.
@@ -485,7 +485,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 - **P6.** When the largest contentful element is an image, it is an `<img>` whose address is in the first HTML response, and it starts downloading no later than the first other resource.
   - A person must still check: Whether the browser really finds the image early: look at the order of requests in the browser's network panel.
   - Source: https://web.dev/articles/optimize-lcp (“your LCP resource should be discoverable from the HTML source”; long-standing convention)
-- **P7.** The likely largest image has `fetchpriority="high"`, and no more than two images carry it.
+- **P7.** The image that the browser reports as the page's largest contentful element carries `fetchpriority="high"`, and no more than two images carry it.
   - A person must still check: Which image is the largest on a phone and on a desktop; the two may differ.
   - Source: https://web.dev/articles/optimize-lcp (“setting a high priority on more than one or two images makes priority setting unhelpful in reducing LCP”; long-standing convention)
 - **P8.** Every `@font-face` sets `font-display` to a value other than `auto` or `block`; body text uses `optional` or `swap`.
@@ -497,8 +497,8 @@ Limits on how fast the page appears and how steady it stays while it loads.
 - **P12.** No script in `<head>` blocks rendering: each such script carries `defer` or `async`, or the page has no script.
   - A person must still check: Whether the first screen appears quickly on a real phone, and whether any script in the head is needed at all.
   - Source: https://web.dev/articles/optimize-lcp (“It is almost never necessary to add synchronous scripts”; long-standing convention)
-- **P13.** Animations and transitions use only `transform` and `opacity`, never layout properties such as `top`, `left`, `width`, `height`, `margin`, except in direct response to a tap or key press.
-  - A person must still check: Read each `transition` and `animation` in the style sheet and confirm that none moves layout properties except in direct response to a tap or key press.
+- **P13.** Animations and transitions never change a property that makes the browser lay the page out again (for example `top`, `left`, `width`, `height`, `margin`), except in direct response to a tap or a key press; a hover is neither. They may change `transform`, `opacity`, colors, and shadows; movement uses `transform`.
+  - A person must still check: Read each `transition` and `animation` in the style sheet and confirm that none changes a layout property except in direct response to a tap or a key press.
   - Source: https://web.dev/articles/top-cwv (“never animate or transition CSS properties that require the browser to update the page layout”; long-standing convention)
 
 ## 8. What this file leaves out

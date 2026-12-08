@@ -91,3 +91,11 @@ The stored files in `files/` were written again, because a test keeps them equal
 ## Words of the receipt (2026-12-08, review of the repairs: findings FTU-R5 and FTU-R6)
 
 The receipt was measured again. No count and no status changed. Its words changed: the contrast minimum has one name, "minimum", where the receipt said "the usual least"; and the Contrast note now names the minimum and its source once, and says that ratios are cut to two decimals and never rounded up. The list of what still needs a person now says that a page asking for dark mode only is drawn dark even in light mode (finding FTU-R1).
+
+## Floor edition 4 (2026-12-08, decision D97)
+
+The stored `files/VISION.md` was written again in five sentences of its sections 1 to 6, because a test keeps those sections equal to what the core writes today, and the core now writes them in the active voice (swarm finding A2-16): "the owner wrote none", "The owner switched on no Overlay", "which read no outside source", "every number that a visitor compares", "what the Studio measured". Nothing else in the file changed. The receipt was measured again: the file's SHA-256 changed, and the Contrast note now gives large bold text from 18⅔ pixels (14 points), as WCAG does. No count and no status changed.
+
+## The setting’s name (2026-12-08, decision D96)
+
+The setting that the Studio called “Contrast checks” is now called “Use by people with disabilities”, and a new project starts at “Fix for me”. The stored `files/VISION.md` was written again in one line of its section 2, which names the setting, because a test keeps sections 1 to 6 equal to what the core writes today. The value that this trial ran with did not change. The receipt was measured again: the file’s SHA-256 changed; no count and no status changed.

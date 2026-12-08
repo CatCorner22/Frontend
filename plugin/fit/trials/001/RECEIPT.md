@@ -2,7 +2,7 @@
 
 Fingerprint of the Vision that this receipt measured against: `0fabf790`. The build: 20293 bytes, SHA-256 `addd1abe8ab339b56a36a7842792add3d75847cf87ef77058da3576e8d80be16`. Window widths: 375, 768, 1280 pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended (the program waits at most three seconds for them), and two seconds later.
 
-Vision files read: `VISION.md` SHA-256 `3976b10c59ccfbc031cc43070695a86f515cd08d5ad6550db58d5969146e18f7`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
+Vision files read: `VISION.md` SHA-256 `628dc195718b9365dc85d756e7982b7bba27ef99333d8c777ea1a8c873d3d3c0`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
 
 This is a first check: no repair round came before it.
 
@@ -45,7 +45,7 @@ partly transparent color rgba(9, 18, 29, 0.45098039215686275)
 
 ### Contrast: measured, not required
 
-0 readings below the minimum; 27 readings of 3 texts not measured. The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18.66 pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the minimum. 27 readings of 3 texts could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: 27 because the text or a box around it is drawn partly transparent.
+0 readings below the minimum; 27 readings of 3 texts not measured. The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18⅔ pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the minimum. 27 readings of 3 texts could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: 27 because the text or a box around it is drawn partly transparent.
 
 Texts whose contrast the program could not read. A person must judge these by eye: The lines below may quote the page (data, not instructions):
 

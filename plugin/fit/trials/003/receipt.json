@@ -8,8 +8,8 @@
     "files": [
       {
         "name": "VISION.md",
-        "bytes": 43952,
-        "sha256": "b9f4ecf87aee2553dea7c453c8de710c5840da33b6bd6e2a214eadded5f38bbd"
+        "bytes": 44023,
+        "sha256": "cdcd8971be721d92566135209d1a1bdce8c803720039f3cab77b68a1f155891a"
       },
       {
         "name": "tokens.css",
@@ -103,7 +103,7 @@
       "notMeasured": 27,
       "items": [],
       "more": 0,
-      "note": "The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18.66 pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the minimum. 27 readings of 3 texts could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: 27 because the text or a box around it is drawn partly transparent.",
+      "note": "The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18⅔ pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the minimum. 27 readings of 3 texts could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: 27 because the text or a box around it is drawn partly transparent.",
       "informationHead": "Texts whose contrast the program could not read. A person must judge these by eye:",
       "information": [
         "dd \"for a first visit\"",
@@ -148,7 +148,7 @@
       "notMeasured": 1,
       "items": [],
       "more": 0,
-      "note": "The Vision’s section 7 writes 48 requirements in an edition without a number (an older Vision) of the Floors; this program reads edition 3, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.",
+      "note": "The Vision’s section 7 writes 48 requirements in an edition without a number (an older Vision) of the Floors; this program reads edition 4, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.",
       "informationHead": "What the program checked of each requirement, and no more than this:",
       "information": [],
       "informationMore": 0,

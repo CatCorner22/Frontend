@@ -22,10 +22,10 @@ Harbor Street Dental trial
 ```
 
 - Kind of page: a small-business website (the home page).
-- The owner’s answers about the project: none was written.
+- The owner’s answers about the project: the owner wrote none.
 - Texts: `mockup.html` shows a sample dental practice, not the owner’s content.
 - Start: the plain start (no Direction).
-- Contrast checks: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
+- The setting “Use by people with disabilities”: Fix for me: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
 
 ## 2. The Decisions (6 of 23 Steps decided)
 
@@ -184,7 +184,7 @@ A calm green, so that the practice does not feel clinical.
 
 ## 3. Overlays (small helpers over the page)
 
-None is switched on. Add none.
+The owner switched on no Overlay. Add none.
 
 ## 4. Fine details (craft rules)
 
@@ -193,7 +193,7 @@ A program searched the style sheet of `mockup.html` and found the mark of each o
 
 ### 4.1 Numbers that people compare keep one width.
 
-Set `font-variant-numeric: tabular-nums` on every number that is compared or that changes: prices in tables, telephone numbers, counters, list numbers. Right-align a column of prices. Keep proportional numerals for numbers inside running text.
+Set `font-variant-numeric: tabular-nums` on every number that a visitor compares or that changes: prices in tables, telephone numbers, counters, list numbers. Right-align a column of prices. Keep proportional numerals for numbers inside running text.
 
 In this design: Prices stand digit under digit.
 
@@ -251,7 +251,7 @@ Basis: published rule sets of practitioners, which are opinion and not measureme
 
 On links set `text-underline-offset` to about 0.2em and `text-decoration-thickness` to about 0.07em. Keep the underline on links in running text; color alone does not mark a link.
 
-Basis: the judgment of the assistant that wrote the Studio; no outside source was read. No person has reviewed this rule.
+Basis: the judgment of the assistant that wrote the Studio, which read no outside source. No person has reviewed this rule.
 
 ### 4.10 The browser’s own parts match a light or a dark page.
 
@@ -265,13 +265,13 @@ Basis: published rule sets of practitioners, which are opinion and not measureme
 
 Style `::selection` with a translucent tint of the accent as background. Check that marked text keeps enough contrast against the tint.
 
-Basis: the judgment of the assistant that wrote the Studio; no outside source was read. No person has reviewed this rule.
+Basis: the judgment of the assistant that wrote the Studio, which read no outside source. No person has reviewed this rule.
 
 ### 4.12 A long word or address cannot push the page wider than the screen.
 
 Set `overflow-wrap: anywhere` on the body: a long word then breaks where it must, and a grid or flex child may become narrower than its longest word (`break-word` does not allow that). Keep `white-space: nowrap` only on short labels such as a button. Test every screen at 320 px, with a 40-letter word in the name and the headline, for horizontal scrolling.
 
-Basis: the judgment of the assistant that wrote the Studio; no outside source was read. No person has reviewed this rule.
+Basis: the judgment of the assistant that wrote the Studio, which read no outside source. No person has reviewed this rule.
 
 ## 5. Typefaces
 
@@ -295,7 +295,7 @@ No program checked the following. A person must check each:
 - Anything a person must judge: whether the page reads well in sunlight, with a screen reader, or to a person with low vision.
 - The built website itself. Every figure above is about the design values, not about what you build from them.
 
-This file makes no claim about any standard. It states what was measured.
+This file makes no claim about any standard. It states what the Studio measured.
 
 ## 7. Floors
 

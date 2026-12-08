@@ -134,12 +134,12 @@ describe('DESIGN.md: the sentence about the button pair', () => {
   it('says that no program measured the pair when contrast checks are Off', () => {
     const md = designMd(withSetting('off'));
     expect(md).not.toContain('The Studio measured this pair.');
-    expect(md).toContain('Contrast checks are Off for this project, so no program measured this pair.');
+    expect(md).toContain('The setting “Use by people with disabilities” is “Off” for this project, so no program measured this pair.');
   });
   it('keeps the sentence word for word with "Warn me" and with "Fix for me"', () => {
     for (const a11y of ['advise', 'enforce'] as const) {
       expect(designMd(withSetting(a11y))).toContain('The Studio measured this pair.');
-      expect(designMd(withSetting(a11y))).not.toContain('Contrast checks are Off');
+      expect(designMd(withSetting(a11y))).not.toContain('is “Off” for this project');
     }
   });
 });

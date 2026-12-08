@@ -1180,7 +1180,7 @@ export const useStudio = create<StudioState>((set, get) => {
       set({
         confirmation: {
           title: 'Start a new project?',
-          body: `This clears ${hasOwnWords(project) ? 'your own texts and answers on “Your content”, ' : ''}the Direction, ${plural(Object.keys(project.decisions).length, 'Decision', 'Decisions')}, ${plural(overlaysOf(project).length, 'switched-on Overlay', 'switched-on Overlays')}, the project name, and the Contrast checks setting. ${UNDO_PROMISE}. The Studio also keeps a copy of the replaced project where this browser allows it; the Summary lists every kept copy.`,
+          body: `This clears ${hasOwnWords(project) ? 'your own texts and answers on “Your content”, ' : ''}the Direction, ${plural(Object.keys(project.decisions).length, 'Decision', 'Decisions')}, ${plural(overlaysOf(project).length, 'switched-on Overlay', 'switched-on Overlays')}, the project name, and the setting “Use by people with disabilities”. ${UNDO_PROMISE}. The Studio also keeps a copy of the replaced project where this browser allows it; the Summary lists every kept copy.`,
           confirmLabel: 'Yes, clear this project',
           cancelLabel: 'Keep it',
           danger: true,

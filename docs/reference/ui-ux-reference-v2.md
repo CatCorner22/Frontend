@@ -64,7 +64,7 @@ The numbers below were read from the code on 2026-12-07.
 | Fit check | The Fitter's measurement of a build | 3 window widths (375, 768, 1280 px); 3 repair rounds at most; checks a part of 38 of the 56 Floor requirements |
 | Taste ledger | The record of Decisions across past projects | Planned (milestone M12); not started |
 
-The five Floors are: use by people with disabilities (20 requirements, A1 to A20), the page's security (11, S1 to S11), the host's settings (5, H1 to H5), search (10, Q), and speed (10, P). Four Floors always apply. The owner chooses per project whether the Floor for people with disabilities applies, with the setting "Contrast checks": Off, Warn me, or Fix for me (decision D13). The requirements A1 to A20 are written only under "Fix for me".
+The five Floors are: use by people with disabilities (20 requirements, A1 to A20), the page's security (11, S1 to S11), the host's settings (5, H1 to H5), search (10, Q), and speed (10, P). Four Floors always apply. The owner chooses per project whether the Floor for people with disabilities applies, with the setting "Use by people with disabilities": Off, Warn me, or Fix for me (decision D13). A new project starts at "Fix for me" (decision D96). The requirements A1 to A20 are written only under "Fix for me".
 
 **One truth from choice to build.** The Studio and the Vision use one renderer for the Mockup (`renderSmallBusiness`) and one list of measured color pairs (`PAIRS` in `packages/core/src/tokens.ts`, with what the check leaves out in `NOT_CHECKED`). A color pair that the Studio calls passing therefore passes in the Vision, and the guarantees reference tests it (`docs/reference/guarantees.md`, 40.02 and 40.05). What can go wrong: a later change that gives the Studio a pair list of its own. Those two guarantees exist to catch that.
 
@@ -80,7 +80,7 @@ One list for one project. Each item says what you do, why, and what can go wrong
 
 1. **Write the Brief** on the screen "Your content": what is offered, for whom, the one thing a visitor should do on the page, and the page's real texts. *Why:* the Mockup and the Vision use your words, not placeholder text. *What can go wrong:* placeholder text hides the layout problems that real texts cause (long names, long headings).
 2. **Pick the Template** that matches the page. Today only the small-business website is built; the others follow the milestone order.
-3. **Decide whether the Floor for people with disabilities applies** (the "Contrast checks" setting). *Why:* the setting decides which requirements `VISION.md` carries and what the Fit check measures. *What can go wrong:* "Off" leaves contrast and twenty other requirements out of the Vision; nothing later puts them back except a new export.
+3. **Decide whether the Floor for people with disabilities applies** (the setting "Use by people with disabilities"). *Why:* the setting decides which requirements `VISION.md` carries and what the Fit check measures. *What can go wrong:* "Off" leaves contrast and twenty other requirements out of the Vision; nothing later puts them back except a new export.
 
 ### 2.2 In the Studio (the eye exam)
 

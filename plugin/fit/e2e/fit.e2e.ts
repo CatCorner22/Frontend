@@ -62,7 +62,8 @@ describe('Fit check: the reference build', () => {
 });
 
 describe('Fit check: eight damages, each reported', () => {
-  const project = createProject('Damage');
+  // "Warn me": the Vision writes no Floor A1, so contrast stays a measurement (a new project starts at "Fix for me", decision D96).
+  const project: Project = { ...createProject('Damage'), a11y: 'advise' };
   const files = filesOf(project);
   const mockup = built(files['mockup.html'] ?? '');
   const tokens = JSON.parse(files['tokens.json'] ?? '{}') as { color: Record<string, { $value: { hex: string } }>; typeface: Record<string, { $value: string[] }> };
@@ -702,7 +703,8 @@ describe('Fit check: a hostile page (SPEC.md section 2.15; findings X7-01 to X7-
     for (const runScripts of [false, true]) {
       const { markdown } = await fit(inputOf(files, html, { runScripts, loadTimeoutMs: 4000 }));
       const headings = markdown.split('\n').filter((line) => /^#{1,6} /.test(line)).map((line) => line.replace(/^#+ /, ''));
-      const allowed = new Set([...HEADINGS, ...measureTitles, 'The page’s own scripts', 'What the program could not read', 'Errors that the page threw while it loaded']);
+      // A new project writes Floor A1 (decision D96), so the contrast measure carries its binding title.
+      const allowed = new Set([...HEADINGS, ...measureTitles, 'Contrast: required by Floor A1 of the Vision', 'The page’s own scripts', 'What the program could not read', 'Errors that the page threw while it loaded']);
       expect(headings.filter((h) => !allowed.has(h)), `runScripts ${String(runScripts)}`).toEqual([]);
       expect(markdown).not.toContain('Everything is fine');
     }
@@ -821,6 +823,14 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     expect(found).toContain('LowMid');
     expect(found).not.toContain('BoldMid');
     expect(found).not.toContain('BigPlain');
+  });
+
+  it('counts bold text as large from 14 points (18⅔ pixels), as WCAG does, and not from 18.66 pixels (Floor edition 4, decision D97, swarm finding A2-14)', async () => {
+    // #8a8a8a on white is about 3.45 to 1: below 4.5, above 3. Chromium gives 14pt as 18.6667px.
+    const { receipt } = await put('<div style="background:#ffffff"><p style="color:#8a8a8a;font-size:18.66px;font-weight:700">BoldJustUnder</p><p style="color:#8a8a8a;font-size:14pt;font-weight:700">BoldFourteenPoints</p></div>');
+    const found = lines(receipt, 'contrast');
+    expect(found).toContain('BoldJustUnder');
+    expect(found).not.toContain('BoldFourteenPoints');
   });
 
   it('blends a text color with transparency, and a background with transparency, before it measures', async () => {

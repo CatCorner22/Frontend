@@ -24,7 +24,7 @@ afterAll(async () => {
   await browser.close();
 });
 
-/** A project whose Vision writes every Floor: Contrast checks is "Fix for me". */
+/** A project whose Vision writes every Floor: the setting “Use by people with disabilities” is “Fix for me”. */
 const strict = (): Project => ({ ...applyDirection(createProject('Exit test'), 'paper-and-ink'), a11y: 'enforce' });
 const files = { ...writeVision(strict()) };
 const reference = built(files['mockup.html'] ?? '');

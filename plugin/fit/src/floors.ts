@@ -314,7 +314,7 @@ export function writtenFloorIds(visionMd: string): string[] {
 }
 
 /** The edition of the Floors whose wording this program reads. The Studio's core writes the same number into `VISION.md` section 7. */
-export const FLOORS_EDITION = 3;
+export const FLOORS_EDITION = 4;
 
 /**
  * A measure over its aim, printed with its last decimal rounded up, so that a value just over the aim never prints as the aim

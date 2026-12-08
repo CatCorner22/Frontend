@@ -191,7 +191,7 @@ function TopBar(): React.JSX.Element {
         <a href="#content" aria-current={s.view === 'content' ? 'page' : undefined}>Your content</a>
       </nav>
       <div className="profile">
-        <label htmlFor="a11y-profile">Contrast checks</label>
+        <label htmlFor="a11y-profile">Use by people with disabilities</label>
         <select id="a11y-profile" value={s.project.a11y} aria-describedby="a11y-meaning" disabled={!s.ready} onChange={(e) => s.setProfile(e.target.value as A11yProfile)}>
           <option value="off">Off</option>
           <option value="advise">Warn me</option>
@@ -763,7 +763,7 @@ function StepsView(): React.JSX.Element {
                 <summary>{large.issues.length === 1 ? '1 contrast note' : `${large.issues.length} contrast notes`} ({s.project.a11y === 'enforce' ? 'adjusted for you' : 'advice; nothing was changed'})</summary>
                 <p>Contrast is how far apart two colors are in lightness, as a ratio. 1 to 1 means no difference; 21 to 1 is black on white. Text is usually easy to read from 4.5 to 1 upward.</p>
                 <ul>{large.issues.map((i) => <li key={i.id}>{describeIssue(i)}</li>)}</ul>
-                {s.project.a11y === 'advise' && <p>To fix a note, pick a darker or lighter color on the Step that sets it, or set “Contrast checks” to “Fix for me”.</p>}
+                {s.project.a11y === 'advise' && <p>To fix a note, pick a darker or lighter color on the Step that sets it, or set “Use by people with disabilities” to “Fix for me”.</p>}
                 <p>The Studio does not check:</p>
                 <ul>{NOT_CHECKED.map((line) => <li key={line}>{line}</li>)}</ul>
               </details>
@@ -1218,7 +1218,7 @@ function VisionSection(): React.JSX.Element {
         <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files as one archive (.zip)</button>
       </div>
       {said?.name === 'all' && <p className="note" role="status">{said.text}</p>}
-      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on the host’s settings (a list of settings that you or your host must make; the page cannot make them), on being found by search, and on speed, each with its source, and, when Contrast checks is “Fix for me”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
+      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on the host’s settings (a list of settings that you or your host must make; the page cannot make them), on being found by search, and on speed, each with its source, and, when the setting “Use by people with disabilities” is “Fix for me”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
     </section>
   );
 }

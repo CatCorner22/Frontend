@@ -255,6 +255,18 @@ const aurora = DIRECTIONS.find((d) => d.id === 'midnight-aurora')!;
 const worked = (name: string): Project => pick(applyDirection(createProject(name), 'paper-and-ink'), 'nav', 'side-rail', '2026-11-13T09:00:00.000Z');
 
 describe('Studio: first screen', () => {
+  it('starts a new project with the Floor for people with disabilities applied, under a switch that bears the Floor’s name, and keeps a saved project’s own setting (decision D96)', async () => {
+    const fresh = await open();
+    await fresh.page.waitForSelector('#a11y-profile');
+    expect(await fresh.page.getByLabel('Use by people with disabilities', { exact: true }).inputValue()).toBe('enforce');
+    expect(await fresh.page.locator('label[for="a11y-profile"]').innerText()).toBe('Use by people with disabilities');
+    await fresh.context.close();
+    const saved = await open({ storage: { [LOCAL_KEY]: envelope({ ...worked('Saved with Warn me'), a11y: 'advise' }) } });
+    await waitForStep(saved.page, 'First screen');
+    expect(await saved.page.locator('#a11y-profile').inputValue()).toBe('advise');
+    await saved.context.close();
+  });
+
   it('opens on the Directions with working, sandboxed pictures, no errors, and no outside request', async () => {
     const { context, page, errors, requests } = await open();
     await page.waitForSelector('.direction iframe');
@@ -290,9 +302,10 @@ describe('Studio: first screen', () => {
 
   it('says at the contrast switch what it decides for the Vision, and speaks plainly on the Summary (M6 gate, U8-03, U8-04, U8-09, U8-14, U8-15)', async () => {
     // Sticker Pop starts with contrast notes, so the Summary shows the list of what the Studio does not check.
-    const { context, page } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(applyDirection(createProject('Plain words'), 'sticker-pop')) } });
+    // The project is set to "Warn me" (a new project starts at "Fix for me", decision D96).
+    const { context, page } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope({ ...applyDirection(createProject('Plain words'), 'sticker-pop'), a11y: 'advise' }) } });
     await page.waitForSelector('.summary');
-    // The switch says, for the default "Warn me", that the Vision leaves out the requirements for people with disabilities.
+    // The switch says, for "Warn me", that the Vision leaves out the requirements for people with disabilities.
     expect(await page.locator('#a11y-meaning').innerText()).toContain('leaves out the requirements for people with disabilities');
     const summary = await page.locator('.summary').innerText();
     expect(summary).not.toContain('npm run fit');
@@ -2233,7 +2246,7 @@ describe('Studio: Overlays, small helpers over the page (decision D52)', () => {
     const second = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(project) } });
     await second.page.waitForSelector('.summary');
     await second.page.getByRole('button', { name: 'Start a new project…' }).click();
-    expect(await second.page.locator('#confirm-body').innerText()).toContain('This clears the Direction, 1 Decision, 3 switched-on Overlays, the project name, and the Contrast checks setting.');
+    expect(await second.page.locator('#confirm-body').innerText()).toContain('This clears the Direction, 1 Decision, 3 switched-on Overlays, the project name, and the setting “Use by people with disabilities”.');
     await second.page.getByRole('button', { name: 'Keep it' }).click();
     await second.context.close();
   });
@@ -2480,7 +2493,7 @@ describe('Studio: opening a file', () => {
     await page.locator('.top-nav a', { hasText: 'Summary' }).click();
     await page.getByRole('button', { name: 'Start a new project…' }).click();
     const text = await dialog.innerText();
-    for (const word of ['Direction', '1 Decision', 'project name', 'Contrast checks']) expect(text).toContain(word);
+    for (const word of ['Direction', '1 Decision', 'project name', 'Use by people with disabilities']) expect(text).toContain(word);
     await context.close();
   });
 
@@ -3581,12 +3594,12 @@ describe('Studio: the screens say what is true today, where the owner looks (SPE
       const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download VISION.md', exact: true }).click()]);
       return readFileSync(await file.path(), 'utf8');
     };
-    const warn = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(worked('Floors warn')) } });
+    const warn = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope({ ...worked('Floors warn'), a11y: 'advise' }) } });
     await warn.page.waitForSelector('#vision');
     const md = await download(warn.page);
     expect(md).toContain('## 7. Floors');
     expect(md).toContain('### 7.2 Security of the page');
-    expect(md).toContain('Not written for this project: Contrast checks is “Warn me”');
+    expect(md).toContain('Not written for this project: the setting “Use by people with disabilities” is “Warn me”');
     expect(md).not.toContain('- **A1.**');
     expect(md).toContain('The Fit check of Frontend Focus checks a part of some of these requirements on a built page, and its receipt says which part. No program checks the rest.');
     expect(warn.errors).toEqual([]);

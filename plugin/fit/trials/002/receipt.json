@@ -8,8 +8,8 @@
     "files": [
       {
         "name": "VISION.md",
-        "bytes": 17844,
-        "sha256": "3976b10c59ccfbc031cc43070695a86f515cd08d5ad6550db58d5969146e18f7"
+        "bytes": 17915,
+        "sha256": "628dc195718b9365dc85d756e7982b7bba27ef99333d8c777ea1a8c873d3d3c0"
       },
       {
         "name": "tokens.css",
@@ -134,7 +134,7 @@
         "1.23 to 1, below the minimum of 4.5 to 1, on p.promise \"No work starts until you have seen the p…\" at 768 pixels"
       ],
       "more": 0,
-      "note": "The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18.66 pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the minimum.",
+      "note": "The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18⅔ pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the minimum.",
       "informationHead": "Texts whose contrast the program could not read. A person must judge these by eye:",
       "information": [],
       "informationMore": 0,

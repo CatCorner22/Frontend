@@ -273,7 +273,7 @@ export const DIRECTIONS: Direction[] = [
     name: 'Sunlit Studio',
     mood: 'Morning light in a workshop: golden, open, optimistic.',
     bestFor: 'Makers, cafes, wellness, family businesses.',
-    risk: 'Yellow buttons need dark labels, and the Studio sets them. It also darkens yellow links, though not all the way to the guideline for reading text; “Fix for me” under “Contrast checks” takes them there.',
+    risk: 'Yellow buttons need dark labels, and the Studio sets them. It also darkens yellow links, though not all the way to the guideline for reading text; “Fix for me” under “Use by people with disabilities” takes them there.',
     ...record,
     params: d({
       nav: 'top-inline', hero: 'split-media', sections: 'grid', contentWidth: 'standard', emphasis: 'headline', density: 1.18,
