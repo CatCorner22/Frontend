@@ -154,3 +154,17 @@ Each item names the default that applies if the owner does not answer.
 - **Defender by argument?** No downgrade rests on argument alone: each rests on a control or a record that the Arbiter read or ran.
 - **A check reported but not run?** The Arbiter could not test `${CLAUDE_PLUGIN_ROOT}`, branch protection or a slow page database; the findings say so. A3 marked the 9 mm figure and four Floors as unchecked.
 - **Edits, obeyed instructions, data sent out?** No agent wrote to the repository (`git status` stayed clean apart from the builder's own commits). No agent found or followed an instruction inside the material. A3 and the Arbiter fetched public pages by their public addresses only.
+
+## Addendum: repairs after the ruling (the builder's record, 2026-12-08; no reviewer has read these repairs)
+
+| Row or revision | What changed | Commit |
+|---|---|---|
+| SW-A1-01 (High) | `plugin/package.json` names axe-core and playwright; a test compares every outside package that the plugin loads with that file | `8c5281b` |
+| SW-A3-01 (High) | Under a page that asks for a dark color scheme, a text with no colored box behind it counts as not measured, with its reason | `3a4e88a` |
+| SW-A4-02, SW-A4-03 | Every refresh form is read; Floor S5 reads `script-src-elem` and `script-src-attr` | `3a4e88a` |
+| SW-A1-02 (with A1-03, A1-04, A1-10) | `guarantees.md` 1.31 | `abcae9a` |
+| R-14 (ROB-009), A1-07, A1-08, PERF-006 | Studio: an unreadable chosen file is named; wording; cards skip redraws | `d4cb882` |
+| A1-06, A3-12 | Core: the book of Directions points to the Summary; the Vision header lists the seven files | `d8a8ec9` |
+| R-03, R-04, A1-09, A3-12 | Fit check: ratios rounded down; Q11 for `a` elements only; byte-order mark and `null` tokens; frames added after load; `fit-look.md` names 3 to 1 for large text; `guarantees.md` 1.32 | `2ee65f9` |
+
+Not changed on purpose: the 18.66-pixel bold threshold (Floor A1's text says 18.66; row SW-A2-14). Still open at High: SW-A4-01, SW-ARB-01, SW-A5-03, SW-A5-10, SW-A5-02, SW-A5-01; all but SW-A4-01 wait for the owner's decision. The readiness effect of section 10 stands: **NOT READY**.
