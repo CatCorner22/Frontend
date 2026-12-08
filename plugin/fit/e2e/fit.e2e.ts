@@ -815,7 +815,7 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     return fence === 0;
   };
 
-  it('uses the right limits for contrast: 4.5 to 1 for small text, 3 to 1 for large text (24 pixels, or 18.66 pixels and bold)', async () => {
+  it('uses the right limits for contrast: 4.5 to 1 for small text, 3 to 1 for large text (24 pixels, or 18⅔ pixels and bold)', async () => {
     const { receipt } = await put('<div style="background:#ffffff"><p style="color:#8a8a8a;font-size:16px">LowSmall</p><p style="color:#767676;font-size:16px">GoodSmall</p><p style="color:#8a8a8a;font-size:19px;font-weight:400">LowMid</p><p style="color:#8a8a8a;font-size:19px;font-weight:700">BoldMid</p><p style="color:#8a8a8a;font-size:25px;font-weight:400">BigPlain</p></div>');
     const found = lines(receipt, 'contrast');
     expect(found).toContain('LowSmall');

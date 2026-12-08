@@ -1179,7 +1179,7 @@ export function lookMarkdown(look: Look): string {
   out.push('### The three required texts: drawn or not', '');
   if (look.widths.length === 0) out.push('Not read.', '');
   else {
-    out.push('| Text | Window width | Reading | Letters against what stands behind them | Minimum |', '|---|---|---|---|---|');
+    out.push('| Text | Window width | Reading | Letters against what stands behind them | Minimum (WCAG 2.x, level AA) |', '|---|---|---|---|---|');
     REQUIRED_TEXTS.forEach((text, index) => {
       for (const at of look.widths) {
         const read = at.texts[index];

@@ -918,7 +918,7 @@ The owner asked for a board review and an adversarial swarm on 2026-12-08. The f
 | SW-A3-06 | 2026-12-08 | Fact auditor | Medium | "Reviewed on" for content nobody reviewed; an AI estimate graded `expert-opinion` (with A5-16, A3-08) | `campaign-2026-12-08/swarm/a3.md` | Needs the owner |
 | SW-A5-13 | 2026-12-08 | Future analyst | Medium | Nothing enforces CI before a merge, or one building session at a time | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
 | SW-A2-17 | 2026-12-08 | Style prosecutor | Medium | No test guards active voice or one term per concept in generated files | `campaign-2026-12-08/swarm/a2.md` | Open |
-| SW-A2-04 | 2026-12-08 | Style prosecutor | Medium | Long rows, four names for the Mockup, receipt titles stated as fact, passives, "Floor A1" for a requirement (with A2-06, A2-07, A2-08, A2-16, A1-05) | `campaign-2026-12-08/swarm/a2.md` | Open (A2-16 needs the owner) |
+| SW-A2-04 | 2026-12-08 | Style prosecutor | Medium | Long rows, four names for the Mockup, receipt titles stated as fact, passives, "Floor A1" for a requirement (with A2-06, A2-07, A2-08, A2-16, A1-05) | `campaign-2026-12-08/swarm/a2.md` | Open (A2-16 needs the owner); the A2-16 part (passives that the core writes into VISION.md) fixed in Floor edition 4 (D97); the other parts stay open |
 | SW-A5-04 | 2026-12-08 | Future analyst | Medium | An older Vision loses every Floor line; no project file in the Vision (with A2-18) | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
 | SW-A5-08 | 2026-12-08 | Future analyst | Medium | No re-run detects a change of the building model | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
 | SW-A5-09 | 2026-12-08 | Future analyst | Medium | The receipt does not record the browser version; Dependabot does not watch `/plugin` | `campaign-2026-12-08/swarm/a5.md` | Open |
@@ -926,7 +926,7 @@ The owner asked for a board review and an adversarial swarm on 2026-12-08. The f
 | SW-A5-12 | 2026-12-08 | Future analyst | Medium | Every recorded approval took the recommended option | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
 | SW-A5-14 | 2026-12-08 | Future analyst | Medium | The private page is Version 26 and stale | `campaign-2026-12-08/swarm/a5.md` | Open |
 | SW-A5-15 | 2026-12-08 | Future analyst | Medium | The Fit check's threat model is not written down | `campaign-2026-12-08/swarm/a5.md` | Needs the owner |
-| SW-A2-14 | 2026-12-08 | Style prosecutor | Low | "18.66 px" sits below 14 pt; S7 and Q2 say more than their sources; "long-standing convention" (with A3-05, A3-11, A3-09) | `campaign-2026-12-08/swarm/a2.md` | Fixed in Floor edition 4 (D97): A1 and the code count bold text as large from 18⅔ px (14 points). Tests: `floors.test.ts`; `fit.e2e.ts`, "counts bold text as large from 14 points", seen failing with 18.66 planted |
+| SW-A2-14 | 2026-12-08 | Style prosecutor | Low | "18.66 px" sits below 14 pt; S7 and Q2 say more than their sources; "long-standing convention" (with A3-05, A3-11, A3-09) | `campaign-2026-12-08/swarm/a2.md` | Fixed in Floor edition 4 (D97): A1 and the code count bold text as large from 18⅔ px (14 points). Tests: `floors.test.ts`; `fit.e2e.ts`, "counts bold text as large from 14 points", seen failing with 18.66 planted. Only the 18⅔-pixel part is fixed; S7 and Q2 against their sources, and "long-standing convention" (vision.ts), stay open (review 2, TRU2-4) |
 | SW-A4-05 | 2026-12-08 | Break-it tester | Low | Single-stop gradient or covering inset shadow off-palette at Colors 0/0 (stated limit, D81) | `campaign-2026-12-08/swarm/a4.md` | Open |
 | SW-A1-06 | 2026-12-08 | Proofreader | Low | Wording and grammar slips, names of the contrast minimum, fit-look's large-text threshold, README claims, stale comments (with A2-05, A2-10, A2-12, A2-13, A1-07, A1-08, A1-09, A1-11, A1-12, A1-14, A3-07, A3-10, A3-12) | `campaign-2026-12-08/swarm/a1.md` | Partly fixed: A1-06 and A3-12 (vision.ts) in d8a8ec9; A1-07 and A1-08 in d4cb882; A1-09 and A3-12 (fit.ts) in 2ee65f9. Open: A2-05, A2-10, A2-12, A2-13, A1-11, A1-12, A1-14, A3-07, A3-10 |
 | SW-A1-13 | 2026-12-08 | Proofreader | Low | "prescription" as a metaphor in reference Version 2 | `campaign-2026-12-08/swarm/a1.md` | Needs the owner |
@@ -966,3 +966,25 @@ The owner approved four reviewers for the repairs of 2026-12-08 (commits `8c5281
 | RV-5 | 2026-12-08 | Reviewer subagent | Low (older) | A size in rem in one token file and in pixels in the other was refused, against SPEC.md section 2.15 | same | Fixed: the two agree at 16 pixels to the rem, either way round. Test: `fit.e2e.ts`, "…item 5" |
 | RV-6 | 2026-12-08 | Reviewer subagent | Low (older) | The layout-shift line could print the aim while failing it (0.1004 as "0.100"); the paint time had the same flaw (2500.4 as "2500 ms") | same | Fixed: both print rounded up (`roundedUp` in `floors.ts`). Test: `exit.e2e.ts`, "…item 6" |
 | RV-7 | 2026-12-08 | Reviewer subagent | Low (older) | A tab after a policy directive's name; an empty directive flagged | same | Fixed with SEC-R2 |
+
+## Review of D95 to D99 (2026-12-08, decision D100)
+
+Reports: `redteam/reports/2026-12-08-review2-*.md`. The `reviewer` subagent's report was lost: the container restarted twice, and it saved no file. No Blocker was reported.
+
+| ID | Date | Reviewer | Severity | Finding | Status |
+|---|---|---|---|---|---|
+| SEC2-1 | 2026-12-08 | Security attacker | Major | `fit-repair` trusted a `look/look.json` left by an earlier page, so a hidden headline could pass | Fixed: `fit-repair` runs the look at the start of every round, even when `look.json` exists |
+| SEC2-2 | 2026-12-08 | Security attacker | Major | A tiny, faint copy of the headline counts as "drawn", so a hidden headline passes the look at status 0 (re-opens SW-A4-01 by a decoy) | Needs the owner: it changes D99 |
+| FTU2-1 | 2026-12-08 | Confused first-time user | Major | "The look" names a program and also a design's appearance | Needs the owner: a defined term |
+| FTU2-2 | 2026-12-08 | Confused first-time user | Major | "Warn me" sounds stricter than "Off" but drops the Floor just as "Off" does | Needs the owner: the option names |
+| FTU2-3 | 2026-12-08 | Confused first-time user | Minor | Direction cards count notes under "Warn me", which a new project no longer starts at | Open |
+| FTU2-4 | 2026-12-08 | Confused first-time user | Minor | "Contrast notes" and "contrast checks" remain inside the renamed setting's texts | Open |
+| FTU2-5 | 2026-12-08 | Confused first-time user | Minor | A status row of the README stands twice | Not reproduced: the row stands once (`plugin/README.md` line 60) |
+| FTU2-6 | 2026-12-08 | Confused first-time user | Minor | The README's row for `fit-look` is hard to follow | Fixed: four short sentences |
+| FTU2-7 | 2026-12-08 | Confused first-time user | Minor | Two names for the receipt; a bare decision number in `LOOK.md` | Open |
+| FTU2-8 | 2026-12-08 | Confused first-time user | Minor | The column "Minimum" names no source | Fixed: "Minimum (WCAG 2.x, level AA)" |
+| TRU2-1 | 2026-12-08 | Drift and truth auditor | Minor | Records said the setting's line is in section 2 of `VISION.md`; it is in section 1 | Fixed in the three RECORDs and PROGRESS |
+| TRU2-2 | 2026-12-08 | Drift and truth auditor | Minor | Trial 003's receipt also changed its "Not checked" edition | Fixed in PROGRESS and trial 003's RECORD |
+| TRU2-3 | 2026-12-08 | Drift and truth auditor | Minor | SW-A2-04 still called its A2-16 part open | Fixed: the row says which part D97 fixed |
+| TRU2-4 | 2026-12-08 | Drift and truth auditor | Minor | SW-A2-14 said "Fixed" for parts that stay open | Fixed: the row names the open parts |
+| TRU2-5 | 2026-12-08 | Drift and truth auditor | Minor | A test name still said "18.66 pixels and bold" | Fixed: the name says 18⅔ |
