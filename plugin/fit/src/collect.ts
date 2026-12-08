@@ -212,12 +212,17 @@ export function collect(): Collected {
   const radii: Collected['radii'] = [];
   const texts: TextRead[] = [];
   // The canvas behind every box is white, unless the page asks for a dark color scheme only (finding A3-01 of the swarm of
-  // 2026-12-08). The root's own `color-scheme` decides; where it is `normal`, the page's `<meta name="color-scheme">` does. The
-  // program reads with a light preference, so a scheme that also offers `light` keeps the canvas white.
-  const rootScheme = getComputedStyle(document.documentElement).colorScheme;
-  const askedScheme = (rootScheme === '' || rootScheme === 'normal' ? (document.querySelector('meta[name="color-scheme" i]')?.getAttribute('content') ?? '') : rootScheme).trim().toLowerCase().split(/\s+/);
-  const darkCanvas = askedScheme.includes('dark') && !askedScheme.includes('light');
-  const DARK_CANVAS = 'the page asks for a dark color scheme, and no box behind the text sets a color';
+  // 2026-12-08). The program reads with a light preference, so a scheme that also offers `light` keeps the canvas white.
+  // The canvas behind every box without a color: the browser's own answer, from the system color `Canvas` under the scheme that the
+  // page asked for. Reading the page's `color-scheme` tag here missed forms that the browser honors (an empty tag first, a CSS comment
+  // or escape in its content; security review SEC-R1). The probe exists only while its color is read.
+  const probe = document.createElement('div');
+  probe.style.setProperty('color', 'Canvas', 'important');
+  document.documentElement.append(probe);
+  const canvasColor = getComputedStyle(probe).color.replace(/\s+/g, '');
+  probe.remove();
+  const darkCanvas = canvasColor !== 'rgb(255,255,255)';
+  const DARK_CANVAS = 'the browser draws the page on a canvas that is not white, because the page asks for dark mode only (its color-scheme), and no box behind the text has a background color of its own; give the page’s body a background color from the Vision to make the text measurable';
   const skip = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'HEAD', 'TITLE', 'META', 'LINK', 'BASE']);
   const corners = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'] as const;
   const sides = [['borderTopWidth', 'borderTopStyle', 'borderTopColor'], ['borderRightWidth', 'borderRightStyle', 'borderRightColor'], ['borderBottomWidth', 'borderBottomStyle', 'borderBottomColor'], ['borderLeftWidth', 'borderLeftStyle', 'borderLeftColor']] as const;

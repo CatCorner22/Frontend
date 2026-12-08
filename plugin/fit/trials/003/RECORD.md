@@ -71,3 +71,7 @@ The receipt was measured again by the program after each repair of the run. The 
 ## The typeface for numerals and one sentence changed (2026-11-22, decision D83)
 
 The stored files in `files/` were written again, because a test keeps them equal to what the core writes today. Two things changed in them, and nothing else: (1) the design value `--font-numeric` is the body typeface, a real list of typefaces, where it was the keyword `inherit` (the owner's decision D83); with it the fingerprint of the design values changed from `7776d35d` to `0fabf790` in all seven files; (2) `VISION.md` says "each carries the fingerprint stated above" where it said "below". The helper's page (`index.html`) is as the helper built it. The receipt was measured again: its fingerprint and the SHA-256 of the Vision files are new, and no count changed.
+
+## Words of the receipt (2026-12-08, review of the repairs: findings FTU-R5 and FTU-R6)
+
+The receipt was measured again. No count and no status changed. Its words changed: the contrast minimum has one name, "minimum", where the receipt said "the usual least"; and the Contrast note now names the minimum and its source once, and says that ratios are cut to two decimals and never rounded up. The list of what still needs a person now says that a page asking for dark mode only is drawn dark even in light mode (finding FTU-R1).

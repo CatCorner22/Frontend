@@ -167,4 +167,4 @@ Each item names the default that applies if the owner does not answer.
 | A1-06, A3-12 | Core: the book of Directions points to the Summary; the Vision header lists the seven files | `d8a8ec9` |
 | R-03, R-04, A1-09, A3-12 | Fit check: ratios rounded down; Q11 for `a` elements only; byte-order mark and `null` tokens; frames added after load; `fit-look.md` names 3 to 1 for large text; `guarantees.md` 1.32 | `2ee65f9` |
 
-Not changed on purpose: the 18.66-pixel bold threshold (Floor A1's text says 18.66; row SW-A2-14). Still open at High: SW-A4-01, SW-ARB-01, SW-A5-03, SW-A5-10, SW-A5-02, SW-A5-01; all but SW-A4-01 wait for the owner's decision. The readiness effect of section 10 stands: **NOT READY**.
+Not changed on purpose: the 18.66-pixel bold threshold (Floor A1's text says 18.66; row SW-A2-14). Still open at High: SW-A4-01, SW-ARB-01 (decided in D95, not yet built), SW-A5-10 (decided in D96, not yet built), SW-A5-03, SW-A5-02, SW-A5-01; SW-A5-03, SW-A5-02 and SW-A5-01 wait for the owner's decision (corrected, finding TRU-R3). The readiness effect of section 10 stands: **NOT READY**.

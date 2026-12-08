@@ -13,7 +13,7 @@ import { built } from './built.ts';
 import { FitError, fit, unreadConditions, type Receipt } from '../src/fit.ts';
 import { hundredthsDown } from '../src/color.ts';
 import { receiptMarkdown } from '../src/receipt.ts';
-import { CHECKED_PART, FLOORS_EDITION, floorsThisLoad, statedEdition, writtenFloorIds } from '../src/floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, floorsThisLoad, roundedUp, statedEdition, writtenFloorIds } from '../src/floors.ts';
 
 const LOCAL_BROWSER = process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {};
 let browser: Browser;
@@ -288,6 +288,8 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['S5: a script-src that allows data: scripts', () => once(reference, "script-src 'none'", 'script-src data:'), 'floors', /^S5: the policy’s script-src holds something other than 'none' or the hashes of scripts/m],
   ['S5: no script-src at all', () => once(reference, " script-src 'none';", ''), 'floors', /^S5: the policy has no script-src rule/m],
   ['S5: a script-src-elem that lets inline scripts run, past a script-src of none (swarm finding A4-03)', () => once(reference, "script-src 'none'", "script-src 'none'; script-src-elem 'unsafe-inline'"), 'floors', /^S5: the policy’s script-src-elem holds something other than 'none' or the hashes of scripts/m],
+  ['S5: a script-src-elem written with a tab before its value (security review SEC-R2)', () => once(reference, "script-src 'none'", "script-src 'none'; script-src-elem\t'unsafe-inline'"), 'floors', /^S5: the policy’s script-src-elem holds something other than 'none' or the hashes of scripts/m],
+  ['S5: a script-src-attr written with a line break before its value (security review SEC-R2)', () => once(reference, "script-src 'none'", "script-src 'none'; script-src-attr\n'unsafe-inline'"), 'floors', /^S5: the policy’s script-src-attr holds something other than 'none' or the hashes of scripts/m],
   ['S5: a script-src-attr that lets inline handlers run, past a script-src of none (swarm finding A4-03)', () => once(reference, "script-src 'none'", "script-src 'none'; script-src-attr 'unsafe-inline'"), 'floors', /^S5: the policy’s script-src-attr holds something other than 'none' or the hashes of scripts/m],
   ['S5: the policy before the character set', () => once(once(reference, /<meta charset="[^"]*">/, ''), '<meta name="viewport"', '<meta charset="utf-8"><meta name="viewport"'), 'floors', /^S5: the policy tag does not stand after the character set tag/m],
   ['S6: a form-action rule that allows every site', () => once(reference, "form-action 'self'", 'form-action *'), 'floors', /^S6: the policy’s form-action rule allows any site/m],
@@ -912,11 +914,16 @@ describe('the gate review of 2026-11-17: what a hostile page or folder can no lo
     expect(cases['trial 001'].status).toBe(0);
     expect(cases['trial 001'].line).toContain('the contrast of 27 readings of 3 texts could not be read');
     expect(cases['the Vision’s own page of trial 001'].receipt.measured.find((m) => m.id === 'floors')?.nothingToCheck).toBe(true);
-    // Trial 002: its Vision does not require contrast, so readings below the usual least are information, in the receipt and in the line.
+    // Trial 002: its Vision does not require contrast, so readings below the minimum are information, in the receipt and in the line.
     // 34 deviations since the corners of drawn rectangles are compared as the screen shows them, at the picture's own scale in each
     // window (25 before, when a corner was compared in the picture's own units; 22 before that: findings G-S08 and F-102).
-    expect(cases['trial 002'].line).toMatch(/^34 deviations; 3 readings of 1 text below the usual contrast \(information: this Vision does not require it\)\. Status 1\./);
-    expect(cases['trial 002'].text).toContain('3 readings of 1 text below the usual least (information: not counted as deviations); 0 readings not measured.');
+    expect(cases['trial 002'].line).toMatch(/^34 deviations; 3 readings of 1 text below the minimum contrast \(information: this Vision does not require it\)\. Status 1\./);
+    expect(cases['trial 002'].text).toContain('3 readings of 1 text below the minimum (information: not counted as deviations); 0 readings not measured.');
+    // One word for the minimum, as the first-time user's review asked (finding FTU-R5): "least" as a noun read like a typo.
+    for (const each of Object.values(cases)) expect(each.text).not.toMatch(/usual least|below the least|its least/);
+    // axe-core's findings are information: the count line says why "0 deviations" stands above a listed finding (seen in passing
+    // by the first-time user's review of the repairs).
+    expect(cases['trial 002'].text).toContain('0 deviations, because axe-core findings are information only (1 line listed below); 0 not measured.');
     // Trial 003: a Vision of an edition that the program does not read. None of its Floor requirements is checked: the status is 1,
     // the line and the receipt say "none of the 48", and neither presents the number 1 as a count of requirements (row R-U03).
     const three = cases['trial 003'];
@@ -1342,7 +1349,7 @@ describe('the adversarial swarm of 2026-12-08: what the Fit check no longer misr
     expect(page).toContain('<meta name="color-scheme" content="light">');
     return scheme === 'light' ? page : once(page, '<meta name="color-scheme" content="light">', `<meta name="color-scheme" content="${scheme}">`);
   };
-  const DARK_CANVAS = 'the page asks for a dark color scheme, and no box behind the text sets a color';
+  const DARK_CANVAS = 'the browser draws the page on a canvas that is not white, because the page asks for dark mode only (its color-scheme), and no box behind the text has a background color of its own; give the page’s body a background color from the Vision to make the text measurable';
 
   it('does not measure a text against white where the page asks for a dark canvas and sets no color behind the text (finding A3-01)', async () => {
     const light = await fit({ files, html: bare('light'), browser });
@@ -1360,9 +1367,42 @@ describe('the adversarial swarm of 2026-12-08: what the Fit check no longer misr
     }
   }, 300_000);
 
+  it('asks the browser for the canvas color, so no way of writing dark mode slips past (security review SEC-R1)', async () => {
+    const meta = '<meta name="color-scheme" content="light">';
+    for (const [name, written] of [
+      ['an empty tag first', '<meta name="color-scheme"><meta name="color-scheme" content="dark">'],
+      ['an empty content first', '<meta name="color-scheme" content=""><meta name="color-scheme" content="dark">'],
+      ['a CSS comment', '<meta name="color-scheme" content="/**/dark">'],
+      ['a CSS escape', '<meta name="color-scheme" content="\\64 ark">'],
+    ] as const) {
+      const { receipt, status } = await fit({ files, html: once(bare('light'), meta, written), browser });
+      const contrast = measure(receipt, 'contrast');
+      expect(JSON.stringify(contrast), name).toContain(DARK_CANVAS);
+      expect(contrast.deviations, name).toBe(0);
+      expect(status, name).toBe(1);
+    }
+  }, 600_000);
+
+  it('reads a directive with no sources as none, as a browser does (security review SEC-R2)', async () => {
+    const { receipt } = await fit({ files, html: once(reference, "script-src 'none'", "script-src 'none'; script-src-attr"), browser });
+    expect(measure(receipt, 'floors').items.join('\n')).not.toMatch(/script-src-attr holds something other/);
+  }, 300_000);
+
+  it('counts the Floors as not measured when a list of unnamed controls is cut at 200, so an empty link after the cut cannot pass (review of the repairs, item 2)', async () => {
+    const buttons = Array.from({ length: 201 }, () => '<button type="button"></button>').join('');
+    const { receipt, status } = await fit({ files, html: inBody(`${buttons}<a href="#main"></a>`), browser });
+    const floors = measure(receipt, 'floors');
+    expect(floors.note).toContain('an entry after the first 200 was not read');
+    expect(floors.note).toContain('links and buttons without a name');
+    expect(floors.notMeasured).toBeGreaterThanOrEqual(1);
+    expect(status).toBe(1);
+  }, 300_000);
+
   it('keeps measuring against white where the page offers both schemes and the reader asks for light', async () => {
     const both = await fit({ files, html: bare('light dark'), browser });
     expect(JSON.stringify(measure(both.receipt, 'contrast'))).not.toContain(DARK_CANVAS);
+    // "Light mode" and "dark mode only" stand in one receipt: the note says how the two meet (finding FTU-R1).
+    expect(receiptMarkdown(both.receipt)).toContain('A page that asks for dark mode only is drawn dark even so, as a visitor’s browser draws it; the Contrast measure names each text that this leaves unmeasured.');
   }, 300_000);
 
   it('writes a ratio just under the least with its hundredths rounded down, never as the least itself (board revision R-03, finding ACC-004)', async () => {
@@ -1373,9 +1413,23 @@ describe('the adversarial swarm of 2026-12-08: what the Fit check no longer misr
     expect(hundredthsDown(21)).toBe(21);
     const { receipt } = await fit({ files, html: inBody('<p style="color:#7f7477;background:#ffffff;font-size:16px">Planted near text</p>'), browser });
     const contrast = measure(receipt, 'contrast').items.join('\n');
-    expect(contrast).toMatch(/4\.49 to 1, where 4\.5 to 1 is the usual least, on p[^\n]*Planted near text/);
-    expect(contrast).not.toMatch(/4\.50 to 1, where 4\.5 to 1/);
+    expect(contrast).toMatch(/4\.49 to 1, below the minimum of 4\.5 to 1, on p[^\n]*Planted near text/);
+    expect(contrast).not.toMatch(/4\.50 to 1, below/);
+    // The receipt says how it cuts a ratio, so that a ratio that moves from 1.24 to 1.23 on the same page does not read as a worse
+    // page, and names the minimum once with its source (findings FTU-R5 and FTU-R6).
+    const note = measure(receipt, 'contrast').note;
+    expect(note).toContain('Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum.');
+    expect(note).toContain('The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text');
   }, 300_000);
+
+  it('prints a speed measure just over its aim rounded up, never as the aim itself (review of the repairs, item 6)', () => {
+    // A layout shift of 0.1004 is over the aim of 0.1, but toFixed(3) printed it "0.100"; a paint at 2500.4 ms printed "2500 ms".
+    expect(roundedUp(0.1004, 3)).toBe('0.101');
+    expect(roundedUp(0.1, 3)).toBe('0.100');
+    expect(roundedUp(0.123, 3)).toBe('0.123');
+    expect(roundedUp(2500.4, 0)).toBe('2501');
+    expect(roundedUp(2600, 0)).toBe('2600');
+  });
 
   it('reports an unnamed control that is not a link under A4 only, not as an empty link under Q11 (board revision R-03, finding ACC-009)', async () => {
     const { receipt } = await fit({ files, html: inBody('<article role="button" tabindex="0"></article>'), browser });

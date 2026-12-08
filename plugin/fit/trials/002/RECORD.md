@@ -96,3 +96,7 @@ The receipt was measured again. A new measure, "axe-core", lists serious and cri
 ## Ratios rounded down (2026-12-08, board revision R-03)
 
 The receipt was measured again. One thing changed: the program now cuts a contrast ratio to two decimals by rounding down, so a ratio just under a least (for example 4.4997) reads 4.49, never 4.50. The promise sentence measures between 1.23 and 1.24 to 1, so its three lines now read 1.23 where they read 1.24. Every other line, every count, and the status are unchanged.
+
+## Words of the receipt (2026-12-08, review of the repairs: findings FTU-R5 and FTU-R6)
+
+The receipt was measured again. No count and no status changed. Its words changed: the contrast minimum has one name, "minimum", where the receipt said "the usual least"; and the Contrast note now names the minimum and its source once, and says that ratios are cut to two decimals and never rounded up. The list of what still needs a person now says that a page asking for dark mode only is drawn dark even in light mode (finding FTU-R1). The three contrast lines now read "1.23 to 1, below the minimum of 4.5 to 1", and the axe-core measure's first line says why it shows 0 deviations above a listed finding.

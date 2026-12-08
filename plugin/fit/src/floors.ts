@@ -276,10 +276,10 @@ export function collectFloorFacts(sample?: { lcpMs?: unknown; cls?: unknown; lcp
     cspAfterCharset: policyTag !== null && charsetTag !== null && before(charsetTag, policyTag),
     cspBeforeLoaders: policyTag !== null && (firstLoader === null || before(policyTag, firstLoader)),
     cspInHead: policyTag !== null && policyTag.parentElement === document.head,
-    imagesWithoutAlt: all('img, input[type="image" i]').filter((i) => !i.hasAttribute('alt')).map(label).slice(0, MAX),
-    fieldsWithoutLabel: fields.filter((f) => !labelled(f)).map(label).slice(0, MAX),
-    controlsWithoutName: all('a[href], button, input[type="submit" i], input[type="button" i], [role="button"]').filter((c) => !named(c)).map(label).slice(0, MAX),
-    genericLinks: all('a[href]').filter((a) => GENERIC.has(words(a))).map(label).slice(0, MAX),
+    imagesWithoutAlt: capped('imagesWithoutAlt', all('img, input[type="image" i]').filter((i) => !i.hasAttribute('alt')).map(label)),
+    fieldsWithoutLabel: capped('fieldsWithoutLabel', fields.filter((f) => !labelled(f)).map(label)),
+    controlsWithoutName: capped('controlsWithoutName', all('a[href], button, input[type="submit" i], input[type="button" i], [role="button"]').filter((c) => !named(c)).map(label)),
+    genericLinks: capped('genericLinks', all('a[href]').filter((a) => GENERIC.has(words(a))).map(label)),
     mainCount: all('main, [role="main"]').length,
     h1Count: all('h1').length,
     headingLevels: capped('headingLevels', all('h1, h2, h3, h4, h5, h6').map((h) => Number(h.tagName.slice(1)))),
@@ -315,6 +315,16 @@ export function writtenFloorIds(visionMd: string): string[] {
 
 /** The edition of the Floors whose wording this program reads. The Studio's core writes the same number into `VISION.md` section 7. */
 export const FLOORS_EDITION = 3;
+
+/**
+ * A measure over its aim, printed with its last decimal rounded up, so that a value just over the aim never prints as the aim
+ * (a layout shift of 0.1004 read "0.100" beside "the aim is 0.1 or less"; review of the repairs of 2026-12-08, item 6). The small
+ * allowance keeps a value that binary fractions store a hair above its own decimals, such as 0.123, from rising to 0.124.
+ */
+export function roundedUp(value: number, decimals: number): string {
+  const scale = 10 ** decimals;
+  return (Math.ceil(value * scale - 1e-9) / scale).toFixed(decimals);
+}
 
 /** The edition that a Vision states, or null (a Vision from before the editions were numbered, or one without Floors). */
 export function statedEdition(visionMd: string): number | null {
@@ -420,9 +430,11 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   if (facts.csp === null) say(['S5', 'S6'], 'the page has no Content-Security-Policy tag');
   else {
     const policy = facts.csp.toLowerCase();
+    // A directive's name ends at the first run of ASCII white space, as a browser reads it: a tab or a line break counts as a space
+    // (security review SEC-R2). The first directive of a name decides; a browser ignores the later ones.
     const rule = (name: string): string | null => {
-      const found = policy.split(';').map((r) => r.trim()).find((r) => r === name || r.startsWith(`${name} `));
-      return found === undefined ? null : found.slice(name.length).trim();
+      const found = policy.split(';').map((r) => r.trim().split(/[\t\n\f\r ]+/)).find((parts) => parts[0] === name);
+      return found === undefined ? null : found.slice(1).join(' ');
     };
     if (!facts.cspInHead) say(['S5'], 'the policy tag does not stand in the head, where alone a browser reads it');
     if (!facts.cspAfterCharset) say(['S5'], 'the policy tag does not stand after the character set tag');
@@ -434,7 +446,8 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
     if (rule('script-src') === null) say(['S5'], 'the policy has no script-src rule');
     for (const name of ['script-src', 'script-src-elem', 'script-src-attr']) {
       const sources = rule(name);
-      if (sources !== null && !sources.split(/\s+/).every((source) => source === "'none'" || /^'sha(256|384|512)-[a-z0-9+/=_-]+'$/.test(source))) say(['S5'], `the policy’s ${name} holds something other than 'none' or the hashes of scripts`);
+      // A directive with no sources allows nothing, as 'none' does.
+      if (sources !== null && !sources.split(/\s+/).filter((source) => source !== '').every((source) => source === "'none'" || /^'sha(256|384|512)-[a-z0-9+/=_-]+'$/.test(source))) say(['S5'], `the policy’s ${name} holds something other than 'none' or the hashes of scripts`);
     }
     const formAction = rule('form-action');
     if (formAction === null) say(['S6'], 'the policy has no form-action rule');
@@ -464,8 +477,8 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   if (facts.blockingHeadScripts > 0) say(['P12'], `${some(facts.blockingHeadScripts, 'script in the head blocks', 'scripts in the head block')} rendering`);
   listed(['P13'], facts.layoutAnimations, 'animation or transition touches a layout property', 'animations or transitions touch a layout property');
   // A missing sample is not a deviation line. The receipt leaves P1 or P2 off the checked list instead of calling a missing sample a pass (PR31-01).
-  if (facts.lcpMs !== null && facts.lcpMs > 2500) say(['P1'], `largest-contentful-paint was ${String(Math.round(facts.lcpMs))} ms on this load (the aim is 2500 ms or less; one load is not the 75th percentile)`);
-  if (facts.cls !== null && facts.cls > 0.1) say(['P2'], `layout-shift session window was ${facts.cls.toFixed(3)} on this load (the aim is 0.1 or less; one load is not the 75th percentile)`);
+  if (facts.lcpMs !== null && facts.lcpMs > 2500) say(['P1'], `largest-contentful-paint was ${roundedUp(facts.lcpMs, 0)} ms on this load (the aim is 2500 ms or less; one load is not the 75th percentile)`);
+  if (facts.cls !== null && facts.cls > 0.1) say(['P2'], `layout-shift session window was ${roundedUp(facts.cls, 3)} on this load (the aim is 0.1 or less; one load is not the 75th percentile)`);
   return out;
 }
 

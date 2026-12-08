@@ -514,7 +514,26 @@ describe('The look: Vision files that an editor saved differently (board revisio
     tokens['typeface'] = { ...tokens['typeface'], planted: null };
     const edited = { ...files, 'tokens.json': `\uFEFF${JSON.stringify(tokens)}` };
     const result = await look(inputOf(reference, { files: edited }));
-    expect(result.look.fingerprint).toBe((await look(inputOf(reference))).look.fingerprint);
+    const plain = await look(inputOf(reference));
+    expect(result.look.fingerprint).toBe(plain.look.fingerprint);
+    // The same design means the same typefaces too, not only the same fingerprint (review of the repairs, item 4).
+    const faces = (of: LookResult): string[][] => of.look.widths.map((at) => at.typefaces.map((face) => face.family));
+    expect(faces(plain).flat().length).toBeGreaterThan(0);
+    expect(faces(result)).toEqual(faces(plain));
+  }, 300_000);
+});
+
+describe('The look: ratios (board revision R-03; review of the repairs, item 3)', () => {
+  it('cuts a ratio to two decimals by rounding down, so a ratio just under 4.5 never prints as 4.50', async () => {
+    // #7f7477 on white measures 4.4997 to 1. Rounded to the nearest hundredth it would read 4.50.
+    const result = await look(inputOf(inHead(reference, 'h1{color:#7f7477 !important;background:#ffffff !important;text-shadow:none !important;font-weight:900 !important;font-size:120px !important;line-height:1.1 !important;-webkit-text-stroke:8px #7f7477 !important}')));
+    for (const headline of textOf(result, 'headline')) {
+      expect(headline.state).toBe('drawn');
+      expect(headline.contrast).toBe(4.49);
+    }
+    expect(result.markdown).toMatch(/\| 4\.49 to 1 \||between \d\.\d\d and 4\.49 to 1/);
+    expect(result.markdown).not.toContain('4.50 to 1');
+    expect(result.markdown).toContain('Ratios are cut to two decimals and never rounded up');
   }, 300_000);
 });
 

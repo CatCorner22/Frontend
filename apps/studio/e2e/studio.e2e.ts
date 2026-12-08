@@ -524,6 +524,11 @@ describe('Studio: saved work is never replaced without a word', () => {
       const banner = page.locator('.banner');
       await banner.waitFor();
       expect(await banner.innerText(), label).toContain('Your saved project could not be read');
+      // The saved copy lives in the browser, not in a folder: the notice never calls it "the file", and it names a next step (finding FTU-R3).
+      expect(await banner.innerText(), label).not.toMatch(/\bthe file\b|this file/i);
+      expect(await banner.innerText(), label).toMatch(label === 'a newer version' ? /A newer Studio can open it: download the unreadable copy, change the end of its name from \.txt to \.json, and open it in that Studio with “Open a project file”\./ : /If you downloaded a project file earlier, you can open it on the Summary with “Open a project file”\./);
+      // The button says where the kept copy goes (finding FTU-R4).
+      expect(await banner.getByRole('button', { name: 'Start a new project (the Studio keeps the unreadable copy on the Summary, under “Copies the Studio kept for you”)' }).count(), label).toBe(1);
       expect(await banner.getByRole('button', { name: 'Download the unreadable copy' }).count(), label).toBe(1);
       expect(await banner.getByRole('button', { name: 'Dismiss' }).count(), label).toBe(0);
       // The person works on; nothing is saved over the unreadable copy.
@@ -538,6 +543,11 @@ describe('Studio: saved work is never replaced without a word', () => {
       await settle(page);
       expect((await stored(page))?.name, label).toBe('Something newer');
       expect((await keptCopies(page))[0]!.text.length, label).toBeGreaterThan(100);
+      // The kept copy's line keeps the reason that the notice gave (finding FTU-R4).
+      // The kept text is the project inside the stored record (or the whole text, when the record is cut off).
+      const unreadable = (await keptCopies(page)).find((copy) => copy.why.startsWith('A saved copy that could not be read'));
+      expect(unreadable?.why, label).toMatch(/^A saved copy that could not be read\. \S/);
+      expect(unreadable?.why, label).not.toMatch(/\bthe file\b|this file/i);
       await context.close();
     }
   });
@@ -2433,7 +2443,8 @@ describe('Studio: opening a file', () => {
       };
     });
     await choose(page, 'project.json', '{}');
-    await expect.poll(() => status(page)).toBe('That file could not be read. Your open project is unchanged.');
+    // The message names the file, the usual causes, and the next step; "could not be read" stays for content that is wrong (finding FTU-R2).
+    await expect.poll(() => status(page)).toBe('Your browser could not open “project.json”. The file may have been moved, renamed, or deleted after you chose it, or it may still be downloading. Your open project is unchanged. Check that the file is in its folder, then choose it again with “Open a project file”.');
     await context.close();
   });
 
@@ -3150,6 +3161,22 @@ describe('Studio: a Direction of the owner’s own (SPEC.md section 2.3; docs/re
     await context.close();
   });
 
+  it('says so when the browser cannot read the chosen file of own Directions, names it as text, and changes nothing (finding FTU-R2)', async () => {
+    const { context, page, errors } = await twoKept('Unreadable file');
+    const kept = await rawStored(page, OWN_KEY);
+    await page.evaluate(() => {
+      FileReader.prototype.readAsText = function readAsText(this: FileReader): void {
+        setTimeout(() => this.dispatchEvent(new ProgressEvent('error')), 0);
+      };
+    });
+    await page.locator('#own-file').setInputFiles({ name: 'mine<img src=x onerror=alert(1)>.json', mimeType: 'application/json', buffer: Buffer.from('[]') });
+    await expect.poll(() => page.locator('#own-direction [role="status"]').innerText()).toBe('Your browser could not open “mine<img src=x onerror=alert(1)>.json”. The file may have been moved, renamed, or deleted after you chose it, or it may still be downloading. Your own Directions are unchanged. Check that the file is in its folder, then choose it again with “Open a file of own Directions”.');
+    expect(await rawStored(page, OWN_KEY)).toBe(kept);
+    expect(await page.locator('#own-direction img').count()).toBe(0);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
   // ───── Feature F006: hardening (SPEC.md section 2.4.1) ─────
   const entry = (id: string, name: string, over: Record<string, unknown> = {}): Record<string, unknown> => ({ id, name, mood: 'A mood.', bestFor: 'Something.', risk: 'Something else.', params: worked('x').params, madeAt: '2026-11-15T12:00:00.000Z', ...over });
   const listText = (...entries: unknown[]): string => JSON.stringify({ kind: 'refraction-own-directions', version: 1, directions: entries });
@@ -3159,7 +3186,7 @@ describe('Studio: a Direction of the owner’s own (SPEC.md section 2.3; docs/re
     const before = listText(entry('own-good1', 'Good one'), entry('own-clash', 'Paper and Ink'), entry('own-value', 'Odd value', { params: { ...worked('x').params, theme: 'sepia' } }));
     const { context, page } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(worked('Partial list')), [OWN_KEY]: before } });
     await page.waitForSelector('#own-direction');
-    expect(await page.locator('#own-direction .own-note').innerText()).toBe('This browser holds 2 Directions of your own that this version of the Studio cannot show: another Direction has the name now, or a value is unknown. They stay stored. Before your next change to your own Directions, the Studio keeps the stored list as it is among the kept copies.');
+    expect(await page.locator('#own-direction .own-note').innerText()).toBe('This browser holds 2 Directions of your own that this version of the Studio cannot show: another Direction has the name now, or a value is unknown. They stay stored. Before your next change to your own Directions, the Studio keeps the stored list as it is among the copies on the Summary, under “Copies the Studio kept for you”.');
     // Nothing is written by looking.
     expect(await rawStored(page, OWN_KEY)).toBe(before);
     expect(await keptCopies(page)).toEqual([]);
@@ -3182,7 +3209,7 @@ describe('Studio: a Direction of the owner’s own (SPEC.md section 2.3; docs/re
     const second = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(worked('No download')), [OWN_KEY]: '{"kind":"refraction-own-directions","version":1,"directions":[{' } });
     await second.page.waitForSelector('#own-direction');
     expect(await second.page.getByRole('button', { name: /^Download my own Directions/ }).count()).toBe(0);
-    expect(await second.page.locator('#own-direction .own-note').innerText()).toBe('This browser holds a list of your own Directions that the Studio cannot read, so it shows none and offers no download. The list stays stored. Before your next change to your own Directions, the Studio keeps it as it is among the kept copies.');
+    expect(await second.page.locator('#own-direction .own-note').innerText()).toBe('This browser holds a list of your own Directions that the Studio cannot read, so it shows none and offers no download. The list stays stored. Before your next change to your own Directions, the Studio keeps it as it is among the copies on the Summary, under “Copies the Studio kept for you”.');
     await second.context.close();
   });
 
@@ -3409,7 +3436,7 @@ describe('Studio: the Vision on the Summary (SPEC.md section 2.6)', () => {
     expect(Object.keys(core)).toEqual([...VISION_FILES]);
     for (const name of VISION_FILES) expect(name === 'mockup.html' ? mockup : await fetchFile(page, name), name).toBe(core[name]);
     // One archive: its name carries the fingerprint, and it holds the seven files letter for letter.
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files as one file' }).click()]);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files as one archive (.zip)' }).click()]);
     const mark = /Fingerprint: ([0-9a-f]{8})\./.exec(core['tokens.css'])![1]!;
     expect(download.suggestedFilename()).toBe(`frontend-focus-vision-${mark}.zip`);
     const bytes = new Uint8Array(readFileSync(await download.path()));
@@ -3457,7 +3484,7 @@ describe('Studio: the Vision on the Summary (SPEC.md section 2.6)', () => {
     expect(await page.locator('#vision [role="status"]').innerText()).toContain('it was saved as “tokens.css.txt”. Take “.txt” off its name');
     await page.getByRole('button', { name: 'Download VISION.md', exact: true }).click();
     await expect.poll(names).toEqual(['tokens.css.txt', 'VISION.md']);
-    await page.getByRole('button', { name: 'Download all seven files as one file' }).click();
+    await page.getByRole('button', { name: 'Download all seven files as one archive (.zip)' }).click();
     await expect.poll(async () => (await names()).length).toBe(3);
     expect((await names())[2]).toMatch(/^frontend-focus-vision-[0-9a-f]{8}\.zip$/);
     expect(errors).toEqual([]);
@@ -3584,7 +3611,7 @@ describe('Studio: the screens say what is true today, where the owner looks (SPE
     await page.waitForSelector('#vision');
     const words = await page.locator('#vision').innerText();
     expect(words).not.toContain('You have not picked a Direction');
-    for (const part of ['The Vision has all seven of its files', 'security', 'found by search', 'speed', 'people with disabilities', 'no program checks the rest', 'structured data for your business', 'how an Overlay opens and closes', 'every page but the home page', 'section 7', 'section 8', 'section 6', 'To use them: put the seven files into one folder']) expect(words, part).toContain(part);
+    for (const part of ['The Vision has all seven of its files', 'security', 'on the host’s settings (a list of settings that you or your host must make; the page cannot make them)', 'found by search', 'speed', 'or download them as one archive and unpack it into a folder', 'people with disabilities', 'no program checks the rest', 'structured data for your business', 'how an Overlay opens and closes', 'every page but the home page', 'section 7', 'section 8', 'section 6', 'To use them: put the seven files into one folder']) expect(words, part).toContain(part);
     // Since feature F034 the Fit check measures some Floors; the Summary no longer says that no program checks one (finding RV-04).
     expect(words).not.toContain('No program checks a Floor yet');
     expect(words).not.toMatch(/the font files themselves|says the same|two more files|one download that holds/);

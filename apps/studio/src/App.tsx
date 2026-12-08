@@ -1200,7 +1200,7 @@ function VisionSection(): React.JSX.Element {
   return (
     <section id="vision" aria-labelledby="vision-heading">
       <h2 id="vision-heading">The Vision: files that an AI coding tool builds from</h2>
-      <p className="hint">These seven files carry your design out of the Studio. Each is written afresh from the project as it stands when you press its button, so download them again after you change a Decision. To use them: put the seven files into one folder, open that folder with your AI coding tool, and ask it to build the home page from VISION.md.</p>
+      <p className="hint">These seven files carry your design out of the Studio. Each is written afresh from the project as it stands when you press its button, so download them again after you change a Decision. To use them: put the seven files into one folder, or download them as one archive and unpack it into a folder; then open that folder with your AI coding tool, and ask it to build the home page from VISION.md.</p>
       {untouched && <p className="note">You have not picked a Direction or decided a Step yet, so these files describe the plain start.</p>}
       <ul className="vision-files">
         {VISION_FILES.map((name) => (
@@ -1215,10 +1215,10 @@ function VisionSection(): React.JSX.Element {
         ))}
       </ul>
       <div className="button-row">
-        <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files as one file</button>
+        <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files as one archive (.zip)</button>
       </div>
       {said?.name === 'all' && <p className="note" role="status">{said.text}</p>}
-      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on being found by search, and on speed, each with its source, and, when Contrast checks is “Fix for me”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
+      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on the host’s settings (a list of settings that you or your host must make; the page cannot make them), on being found by search, and on speed, each with its source, and, when Contrast checks is “Fix for me”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
     </section>
   );
 }
@@ -1230,6 +1230,14 @@ const OWN_FIELDS = [
 ] as const;
 const NO_TEXTS = { name: '', mood: '', bestFor: '', risk: '' };
 const OWN_FILE_NAME = 'frontend-focus-own-directions.json';
+
+/**
+ * The words for a file that the browser could not open at all: a file moved, renamed, or deleted after it was chosen, or one that a
+ * cloud drive is still downloading. "Could not be read" stays for a file whose content is wrong (finding FTU-R2).
+ */
+function unopened(fileName: string, unchanged: string, button: string): string {
+  return `Your browser could not open “${plainName(fileName)}”. The file may have been moved, renamed, or deleted after you chose it, or it may still be downloading. ${unchanged} Check that the file is in its folder, then choose it again with “${button}”.`;
+}
 
 /** Keep the design on screen as a Direction of the owner's own (PLAN.md section 4.7). */
 function OwnDirectionForm({ notes, clashes }: { notes: number; clashes: number }): React.JSX.Element {
@@ -1285,7 +1293,7 @@ function OwnDirectionForm({ notes, clashes }: { notes: number; clashes: number }
       }
       setSaid(openOwn(data));
     };
-    reader.onerror = () => setSaid('That file could not be read. Your own Directions are unchanged.');
+    reader.onerror = () => setSaid(unopened(file.name, 'Your own Directions are unchanged.', 'Open a file of own Directions'));
     reader.readAsText(file);
   };
   return (
@@ -1386,7 +1394,7 @@ function SummaryView(): React.JSX.Element {
       const error = s.requestImport(data, file.name);
       setMessage(error ? `That file was not opened. ${error} Your open project is unchanged.` : null);
     };
-    reader.onerror = () => setMessage('That file could not be read. Your open project is unchanged.');
+    reader.onerror = () => setMessage(unopened(file.name, 'Your open project is unchanged.', 'Open a project file'));
     reader.readAsText(file);
   };
 

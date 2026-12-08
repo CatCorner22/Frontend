@@ -72,8 +72,13 @@ function disagreements(tokens: TokensJson, css: readonly [string, string][]): st
   const out: string[] = [];
   for (const [group, entries] of Object.entries({ color: tokens.color, dimension: tokens.dimension, typeface: tokens.typeface })) {
     for (const [name, token] of Object.entries(entries ?? {})) {
-      if (typeof token !== 'object' || token === null || !('$value' in token)) continue;
       const there = byName.get(`--${name}`);
+      // A token with no value disagrees with a tokens.css that gives the same name a value: otherwise a value written as null would
+      // leave the design without it and no refusal (review of the repairs of 2026-12-08, item 1).
+      if (typeof token !== 'object' || token === null || !('$value' in token)) {
+        if (there !== undefined && !name.startsWith('$')) out.push(`--${name}`);
+        continue;
+      }
       const value = token.$value;
       let same = true;
       if (there === undefined) same = false;
@@ -86,7 +91,12 @@ function disagreements(tokens: TokensJson, css: readonly [string, string][]): st
         else if (rgb) same = `#${[rgb[1], rgb[2], rgb[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('')}` === value.hex.toLowerCase() && Math.abs(Number(rgb[4]) - alpha) < 0.0005;
         else same = false;
       }
-      else if (group === 'dimension' && value && !Array.isArray(value) && typeof value.value === 'number') same = there === `${String(value.value)}${value.unit ?? ''}`;
+      else if (group === 'dimension' && value && !Array.isArray(value) && typeof value.value === 'number') {
+        // A size in rem agrees with the same size in pixels at 16 pixels to the rem, either way round (SPEC.md section 2.15).
+        const css = /^(\d+(?:\.\d+)?)(px|rem)$/.exec(there);
+        const pixels = (amount: number, unit: string | undefined): number => (unit === 'rem' ? amount * 16 : amount);
+        same = there === `${String(value.value)}${value.unit ?? ''}` || (css !== null && (value.unit === 'px' || value.unit === 'rem') && Math.abs(pixels(Number(css[1]), css[2]) - pixels(value.value, value.unit)) < 1e-9);
+      }
       else if (group === 'typeface' && Array.isArray(value)) same = there.split(',')[0]?.trim().replace(/^"|"$/g, '') === value[0];
       if (!same) out.push(`--${name}`);
     }

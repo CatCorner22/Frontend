@@ -77,7 +77,7 @@ export const STILL_NEEDS_A_PERSON: readonly string[] = [
   'A page that recognizes the check. The program reads the page as a visitor’s browser would, when it has loaded and again two seconds later, but a page can still find signs of the check and show it another design.',
   'Whether the typefaces drawn are the Vision’s. The site’s font files are not there during the check, so the program compares the names that the page gives its typefaces, not the letters that it draws.',
   'Other window heights. The program reads the page in a window 800 pixels tall; a page can show another design at any other height.',
-  'Dark mode, touch screens, high-density screens, and other settings. The program reads the page in light mode, with a mouse, on a screen of ordinary pixel density. Where the page’s style rules name another such setting in a media condition that the Vision’s Mockup does not hold, the program lists the condition and counts the page as not measured. A condition that the Mockup holds too (a mouse that can point at a thing, for one) is read in one state only, the one of the reading; under the other state the page can show another design. A page can still show another design there by a way that names no media condition (a set of pictures by density, a script), and in print or in another language setting.',
+  'Dark mode, touch screens, high-density screens, and other settings. The program reads the page in light mode, with a mouse, on a screen of ordinary pixel density. A page that asks for dark mode only is drawn dark even so, as a visitor’s browser draws it; the Contrast measure names each text that this leaves unmeasured. Where the page’s style rules name another such setting in a media condition that the Vision’s Mockup does not hold, the program lists the condition and counts the page as not measured. A condition that the Mockup holds too (a mouse that can point at a thing, for one) is read in one state only, the one of the reading; under the other state the page can show another design. A page can still show another design there by a way that names no media condition (a set of pictures by density, a script), and in print or in another language setting.',
   'What happens later. The program stops reading about five seconds after the page has loaded. A page can change after that, or when a person scrolls, clicks, or types.',
   'The Vision folder itself. The program takes the files in the Vision folder as the owner’s own and measures the page against them as they are. A folder from elsewhere, or a file that was changed in it, can state other texts, values, and requirements; the top of this receipt names each file that was read by its SHA-256.',
   'The count of repair rounds. The number of the round comes from whoever runs the program (a model, or a person); the program records it and cannot know how many repairs were made.',
@@ -129,8 +129,10 @@ function headOf(m: Measure, advisory: boolean): string {
   const causes = (n: number): string => `${count(n, 'cause', 'causes')} left the page, or a part of it, unread (see “What the program could not read” below)`;
   if (m.nothingToCheck) return `Nothing to check.${m.notMeasured > 0 ? ` ${causes(m.notMeasured)}.` : ''}`;
   if (m.noneCheckedOf !== undefined) return `Not checked: none of the ${count(m.noneCheckedOf, 'Floor requirement', 'Floor requirements')} that the Vision writes.${m.notMeasured > 1 ? ` Besides, ${causes(m.notMeasured - 1)}.` : ''}`;
+  const listed = m.information.length + m.informationMore;
+  if (m.id === 'axe' && m.deviations === 0 && listed > 0) return `0 deviations, because axe-core findings are information only (${count(listed, 'line', 'lines')} listed below); ${String(m.notMeasured)} not measured.`;
   if (m.id !== 'contrast' || m.texts === undefined) return `${count(m.deviations, 'deviation', 'deviations')}; ${String(m.notMeasured)} not measured.`;
-  const below = m.deviations === 0 ? (advisory ? '0 readings below the usual least' : '0 deviations') : advisory ? `${readingsOf(m.deviations, m.texts.below)} below the usual least (information: not counted as deviations)` : `${count(m.deviations, 'deviation', 'deviations')} (${readingsOf(m.deviations, m.texts.below)} below the least)`;
+  const below = m.deviations === 0 ? (advisory ? '0 readings below the minimum' : '0 deviations') : advisory ? `${readingsOf(m.deviations, m.texts.below)} below the minimum (information: not counted as deviations)` : `${count(m.deviations, 'deviation', 'deviations')} (${readingsOf(m.deviations, m.texts.below)} below the minimum)`;
   const other = m.notMeasured - m.texts.unreadReadings;
   const unread = m.texts.unreadReadings === 0 ? '0 readings not measured' : `${readingsOf(m.texts.unreadReadings, m.texts.unread)} not measured`;
   return `${below}; ${unread}${other > 0 ? `, and ${causes(other)}` : ''}.`;
@@ -157,7 +159,7 @@ export function receiptMarkdown(receipt: Receipt): string {
   out.push('## Measured', '');
   for (const m of receipt.measured) {
     out.push(`### ${m.title}`, '');
-    // Contrast that the Vision does not require: its lines are texts below the usual least, and the receipt does not call them
+    // Contrast that the Vision does not require: its lines are texts below the minimum, and the receipt does not call them
     // deviations, so that no count in it disagrees with the summary line (retest finding R-U02).
     const advisory = m.id === 'contrast' && !m.title.startsWith('Contrast: required');
     out.push(`${headOf(m, advisory)} ${m.note}`, '');

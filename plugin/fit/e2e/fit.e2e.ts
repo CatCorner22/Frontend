@@ -950,6 +950,28 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     expect(readDesignValues(changed).radii.has(8)).toBe(true);
   });
 
+  it('reads a size that one token file gives in rem and the other in pixels as the same when they agree at 16 pixels to the rem (SPEC.md section 2.15; review of the repairs, item 5)', () => {
+    const tokens = JSON.parse(files['tokens.json'] ?? '{}') as { dimension: Record<string, { $value: { value: number; unit: string } }> };
+    const radius = tokens.dimension['radius-control'];
+    if (!radius) throw new Error('no radius-control');
+    const px = /--radius-control:\s*([\d.]+)px/.exec(files['tokens.css'] ?? '');
+    if (!px) throw new Error('no radius-control in pixels');
+    // tokens.json in rem, tokens.css still in pixels: the same size, so the same design.
+    radius.$value = { value: Number(px[1]) / 16, unit: 'rem' };
+    expect(readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) }).radii).toEqual(readDesignValues(files).radii);
+    // The other way round: tokens.css in rem, tokens.json in pixels. The style sheet's text changes, so the fingerprint does too.
+    const css = (files['tokens.css'] ?? '').replace(/(--radius-control:\s*)[\d.]+px/, `$1${String(Number(px[1]) / 16)}rem`);
+    expect(css).not.toBe(files['tokens.css']);
+    const old = readDesignValues(files).fingerprint;
+    const fresh = fingerprintOf(cssValues(css));
+    const swap = (text: string | undefined): string => (text ?? '').split(old).join(fresh);
+    const changed = { ...files, 'tokens.json': swap(files['tokens.json']), 'tokens.css': swap(css), 'VISION.md': swap(files['VISION.md']), 'mockup.html': swap(files['mockup.html']) };
+    expect(readDesignValues(changed).radii).toEqual(readDesignValues(files).radii);
+    // A different size still disagrees.
+    radius.$value = { value: Number(px[1]) / 16 + 0.25, unit: 'rem' };
+    expect(() => readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) })).toThrow(/disagree about --radius-control/);
+  });
+
   it('reads a tokens.json that an editor saved with a byte-order mark, or with an empty token, as the same design (board revision R-04, findings ROB-002 and ROB-005)', () => {
     const before = readDesignValues(files);
     // A byte-order mark (U+FEFF) is an invisible sign that some editors put first in a file; the JSON reader refused it as "not valid JSON".
@@ -958,6 +980,14 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     const tokens = JSON.parse(files['tokens.json'] ?? '{}') as Record<string, Record<string, unknown>>;
     for (const group of ['color', 'dimension', 'typeface']) tokens[group] = { ...tokens[group], planted: null };
     expect(readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) })).toEqual(before);
+  });
+
+  it('refuses a tokens.json in which a token that tokens.css holds is written as null (review of the repairs, item 1)', () => {
+    const tokens = JSON.parse(files['tokens.json'] ?? '{}') as Record<string, Record<string, unknown>>;
+    const name = Object.keys(tokens['color'] ?? {}).find((key) => !key.startsWith('$')) ?? '';
+    expect(files['tokens.css']).toContain(`--${name}:`);
+    tokens['color'] = { ...tokens['color'], [name]: null };
+    expect(() => readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) })).toThrow(new RegExp(`disagree about --${name}`));
   });
 });
 
