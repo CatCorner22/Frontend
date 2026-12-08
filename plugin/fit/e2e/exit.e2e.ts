@@ -392,6 +392,19 @@ describe('the plugin’s files (SPEC.md section 2.23)', () => {
     expect(manifest.description).not.toMatch(/\baccessible\b|\bcompliant\b/i);
   });
 
+  it('lists in its own package file every outside package that its programs load, at the version the repository pins (swarm finding A1-01)', () => {
+    // A copy of the folder `plugin` stands alone: its programs find only the packages that `plugin/package.json` lists.
+    const source = readdirSync(join(process.cwd(), 'plugin/fit/src')).filter((name) => name.endsWith('.ts')).map((name) => read(`fit/src/${name}`)).join('\n');
+    const loaded = new Set([...source.matchAll(/(?:from |import\(|resolve\()'([^'.][^']*)'/g)].map((m) => m[1] ?? '').filter((name) => !name.startsWith('node:')).map((name) => name.split('/')[0] ?? ''));
+    expect([...loaded].sort()).toEqual(['axe-core', 'playwright']);
+    const own = (JSON.parse(read('package.json')) as { dependencies: Record<string, string> }).dependencies;
+    const root = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    for (const name of loaded) {
+      expect(own[name], name).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(own[name], name).toBe(root.dependencies?.[name] ?? root.devDependencies?.[name]);
+    }
+  });
+
   it('has commands that run the Fit check by a path inside the plugin, treat what they read as data, and claim no standard', () => {
     for (const name of ['fit-build', 'fit-check', 'fit-repair']) {
       const text = read(`commands/${name}.md`);
