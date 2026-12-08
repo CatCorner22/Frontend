@@ -401,6 +401,19 @@ describe('The look: what prevents status 0 of the repair loop (decisions D95 and
     expect(absent.look.blocking.join('\n')).toContain('The headline, at 1280 pixels: not found (');
   }, 120_000);
 
+  it('prevents status 0 when the only drawn copy of a hidden text is a decoy too faint or too small to read (review 2, SEC2-2; decision D101)', async () => {
+    const hidden = (copy: string): string => insertOnce(inHead(reference, 'h1 { clip-path: inset(50%) }'), /<\/body>/, copy);
+    const headline = 'Dental care that explains itself before it begins.';
+    for (const [what, copy] of [
+      ['faint', `<p style="font-size:16px;color:#f4f6fa">${headline}</p>`],
+      ['tiny', `<p style="font-size:3px;color:#000000">${headline}</p>`],
+    ] as const) {
+      const result = await look(inputOf(hidden(copy)));
+      expect(result.status, what).toBe(1);
+      expect(result.look.blocking.join('\n'), what).toMatch(/The headline, at 1280 pixels: drawn only where no visitor can read it/);
+    }
+  }, 120_000);
+
   it('marks a text drawn in fewer places, and a ratio below the minimum, for a look, and keeps status 0', async () => {
     // The business name once more as text for screen readers only, and the button's label at 4.54 to 1 by its colors.
     const page = inHead(afterBodyTag(reference, `${SR_ONLY}Harbor Street Dental</span>`), '.btn-primary { background: #ffffff !important; color: #767676 !important; border-color: #ffffff !important; box-shadow: none !important; text-shadow: none !important; font-weight: 400 !important; font-size: 16px !important }');

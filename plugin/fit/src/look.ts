@@ -120,6 +120,11 @@ export interface LookText {
    * text (at least 24 pixels, or at least 18⅔ pixels and bold), otherwise 4.5. Null for every other state.
    */
   minimum: 3 | 4.5 | null;
+  /**
+   * For `drawn`: in how many of the drawn places a visitor can read the letters at all: they read at least `READABLE_RATIO` to 1 and
+   * stand at least `READABLE_PIXELS` tall (decision D101). A text drawn only in places below that withholds status 0. 0 otherwise.
+   */
+  readable: number;
 }
 
 export interface LookWidth {
@@ -178,6 +183,13 @@ export const COLOR_TOLERANCE = 10;
 const COLORS_LISTED = 8;
 /** How many places of one required text the program reads. A page holds a business name or a button's words in a few places, not in many. */
 export const PLACES_MAX = 8;
+/**
+ * The lowest ratio, and the smallest letters, at which a drawn place counts as one that a visitor can read (decision D101). They lie far
+ * below what correct letters read: the thinnest correct letters measured read 2.07 to 1 (weight 100 at 12 pixels). A copy fainter or
+ * smaller than this is a decoy, not a place where a visitor reads the text (review 2, finding SEC2-2).
+ */
+export const READABLE_RATIO = 1.5;
+export const READABLE_PIXELS = 9;
 /** A pixel counts as changed by the hidden letters when one of its channels changes by at least this much (0 to 255). */
 export const INK_LEAST = 3;
 /** A text counts as drawn when hiding it changes at least this many pixels for each of its letters. One letter at 6 pixels changes more. */
@@ -306,6 +318,8 @@ interface Place {
   room: number;
   /** True when every letter of the place is large text as the WCAG 2.x rules define it: at least 24 pixels, or at least 18⅔ pixels and bold. */
   large: boolean;
+  /** The smallest font size of the place's letters, in pixels (0 when it has none). */
+  size: number;
 }
 
 /**
@@ -407,6 +421,7 @@ function locateTexts(wanted: string[], key: string, max: number): { found: numbe
         let special = false;
         let room = 0;
         let large = true;
+        let smallest = Infinity;
         nodes.forEach((node, n) => {
           const start = starts[n] ?? 0;
           const a = Math.max(from, start);
@@ -421,6 +436,7 @@ function locateTexts(wanted: string[], key: string, max: number): { found: numbe
           const size = letters ? Number.parseFloat(letters.fontSize) : 0;
           const weight = letters ? Number(letters.fontWeight) : 400;
           if (!(size >= 24 || (size * 3 >= 56 - 1e-9 && weight >= 700))) large = false;
+          smallest = Math.min(smallest, Number.isFinite(size) ? size : 0);
           const hard = node.parentElement ? hardOf(node.parentElement) : { fills: [], own: false };
           if (hard.fills.length > 0 || hard.own) {
             special = true;
@@ -438,7 +454,7 @@ function locateTexts(wanted: string[], key: string, max: number): { found: numbe
           }
         });
         const none = left === Infinity;
-        (places[index] as Place[]).push({ x: none ? 0 : left + window.scrollX, y: none ? 0 : top + window.scrollY, width: none ? 0 : right - left, height: none ? 0 : bottom - top, special, room, large: large && !none });
+        (places[index] as Place[]).push({ x: none ? 0 : left + window.scrollX, y: none ? 0 : top + window.scrollY, width: none ? 0 : right - left, height: none ? 0 : bottom - top, special, room, large: large && !none, size: smallest === Infinity ? 0 : smallest });
       }
     });
   }
@@ -561,7 +577,7 @@ async function shootTexts(page: Page, wanted: readonly string[], shoot: () => Pr
         const list = Array.isArray(located.places) ? (located.places as unknown[])[at] : undefined;
         return (Array.isArray(list) ? list : []).slice(0, PLACES_MAX).map((raw) => {
           const place = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
-          return { x: finite(place['x']), y: finite(place['y']), width: Math.max(0, finite(place['width'])), height: Math.max(0, finite(place['height'])), special: place['special'] === true, room: Math.max(0, finite(place['room'])), large: place['large'] === true };
+          return { x: finite(place['x']), y: finite(place['y']), width: Math.max(0, finite(place['width'])), height: Math.max(0, finite(place['height'])), special: place['special'] === true, room: Math.max(0, finite(place['room'])), large: place['large'] === true, size: Math.max(0, finite(place['size'])) };
         });
       });
       const hidden: (Buffer | null)[] = [];
@@ -997,7 +1013,7 @@ const WHY = {
 function textsOf(wanted: readonly string[], shots: TextShots | null | undefined, read: DrawnPlace[][] | null, pictured: number): LookText[] {
   const ratioOf = (c: readonly number[]): number => contrastRatio({ r: c[0] ?? 0, g: c[1] ?? 0, b: c[2] ?? 0, a: 1 }, { r: c[3] ?? 0, g: c[4] ?? 0, b: c[5] ?? 0, a: 1 });
   return REQUIRED_TEXTS.map((text, index): LookText => {
-    const not = (state: 'not drawn' | 'not found' | 'not read', why: string, places = 0): LookText => ({ text, state, why, places, drawn: 0, contrast: null, least: null, minimum: null });
+    const not = (state: 'not drawn' | 'not found' | 'not read', why: string, places = 0): LookText => ({ text, state, why, places, drawn: 0, contrast: null, least: null, minimum: null, readable: 0 });
     const signs = (wanted[index] ?? '').replace(/\s+/g, '');
     // A picture sign (an emoji) keeps its colors when its text is painted in no color, so it is no letter that the program can hide.
     const letters = signs.replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u200d\ufe0f]/gu, '').length;
@@ -1011,6 +1027,7 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
     let least: number | null = null;
     let drawn = 0;
     let allLarge = true;
+    let readable = 0;
     const unsure: string[] = [];
     const hidden: string[] = [];
     places.forEach((place, at) => {
@@ -1029,6 +1046,7 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
         drawn++;
         if (!place.large) allLarge = false;
         const ratio = ratioOf([...seen.ink, ...seen.ground]);
+        if (ratio >= READABLE_RATIO && place.size >= READABLE_PIXELS) readable++;
         const weakest = Math.min(ratio, ...seen.cells.map(ratioOf));
         if (best === null || ratio > best) best = ratio;
         if (least === null || weakest < least) least = weakest;
@@ -1036,7 +1054,7 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
       else if (place.special) unsure.push(WHY.special);
       else hidden.push(seen.changed > 0 ? WHY.few : WHY.nothing);
     });
-    if (best !== null && least !== null) return { text, state: 'drawn', why: '', places: found, drawn, contrast: hundredthsDown(best), least: hundredthsDown(least), minimum: allLarge ? 3 : 4.5 };
+    if (best !== null && least !== null) return { text, state: 'drawn', why: '', places: found, drawn, contrast: hundredthsDown(best), least: hundredthsDown(least), minimum: allLarge ? 3 : 4.5, readable };
     if (unsure.length > 0) return not('not read', unsure[0] ?? WHY.unread, found);
     // Where one place is in the page and hidden, that says more than a place outside the page.
     return not('not drawn', hidden.find((why) => why !== WHY.nowhere) ?? WHY.nowhere, found);
@@ -1045,7 +1063,7 @@ function textsOf(wanted: readonly string[], shots: TextShots | null | undefined,
 
 /**
  * The readings that withhold status 0 (decision D95) and those that the owner looks at (decision D99), one fixed sentence each, in
- * the order of `REQUIRED_TEXTS` and then of the window widths. Only a text drawn nowhere, or not held by the page, withholds status 0:
+ * the order of `REQUIRED_TEXTS` and then of the window widths. Only a text drawn nowhere (or only as an unreadable decoy, D101), or not held by the page, withholds status 0:
  * the pixels read lower than the colors' own ratio (a pair of 4.54 to 1 read 3.89 to 4.17 at 12 to 18 pixels), and correct pages hold
  * a text in places that no visitor sees (text for screen readers only, a menu parked off the screen).
  */
@@ -1058,6 +1076,7 @@ function verdictOf(widths: readonly LookWidth[]): { blocking: string[]; lookAt: 
       if (!read) continue;
       const where = `The ${text}, at ${String(at.width)} pixels`;
       if (read.state === 'not drawn' || read.state === 'not found') blocking.push(`${where}: ${read.state} (${read.why}).`);
+      else if (read.state === 'drawn' && read.readable === 0) blocking.push(`${where}: drawn only where no visitor can read it (fainter than ${String(READABLE_RATIO)} to 1, or smaller than ${String(READABLE_PIXELS)} pixels, in every place that draws it).`);
       else if (read.state === 'not read') lookAt.push(`${where}: not read (${read.why}); look for it in the pictures yourself.`);
       else {
         const of = Math.min(read.places, PLACES_MAX);
@@ -1110,7 +1129,7 @@ export function lookMarkdown(look: Look): string {
   if (look.blocking.length > 0) for (const line of look.blocking) out.push(`- ${line}`);
   else if (look.widths.length === 0) out.push('Not read: no window width was pictured.');
   else out.push(allDrawn ? 'Nothing. Each of the three required texts is drawn at every window width that was pictured.' : 'Nothing. No required text is drawn nowhere or missing; the next section says what to look at.');
-  out.push('', 'The repair loop reports status 0 only when the Fit check and the look both give status 0 (decision D95). The look withholds it for a required text that is drawn nowhere at a window width, or that the page does not hold, and for a window width that it could not picture. A visitor who cannot find the business name, the headline, or the button has no page.', '');
+  out.push('', 'The repair loop reports status 0 only when the Fit check and the look both give status 0 (decision D95). The look withholds it for a required text that is drawn nowhere at a window width, drawn only too faint or too small to read, or not held by the page, and for a window width that it could not picture. A visitor who cannot find the business name, the headline, or the button has no page.', '');
   if (look.lookAt.length > 0) {
     out.push('## Look at these', '');
     for (const line of look.lookAt) out.push(`- ${line}`);

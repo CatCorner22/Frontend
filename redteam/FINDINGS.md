@@ -974,7 +974,7 @@ Reports: `redteam/reports/2026-12-08-review2-*.md`. The `reviewer` subagent's re
 | ID | Date | Reviewer | Severity | Finding | Status |
 |---|---|---|---|---|---|
 | SEC2-1 | 2026-12-08 | Security attacker | Major | `fit-repair` trusted a `look/look.json` left by an earlier page, so a hidden headline could pass | Fixed: `fit-repair` runs the look at the start of every round, even when `look.json` exists |
-| SEC2-2 | 2026-12-08 | Security attacker | Major | A tiny, faint copy of the headline counts as "drawn", so a hidden headline passes the look at status 0 (re-opens SW-A4-01 by a decoy) | Needs the owner: it changes D99 |
+| SEC2-2 | 2026-12-08 | Security attacker | Major | A tiny, faint copy of the headline counts as "drawn", so a hidden headline passes the look at status 0 (re-opens SW-A4-01 by a decoy) | Fixed 2026-12-08 (decision D101): a required text drawn only fainter than 1.5 to 1 or smaller than 9 pixels in every place prevents status 0; test "prevents status 0 when the only drawn copy of a hidden text is a decoy…" in `look.e2e.ts` |
 | FTU2-1 | 2026-12-08 | Confused first-time user | Major | "The look" names a program and also a design's appearance | Needs the owner: a defined term |
 | FTU2-2 | 2026-12-08 | Confused first-time user | Major | "Warn me" sounds stricter than "Off" but drops the Floor just as "Off" does | Needs the owner: the option names |
 | FTU2-3 | 2026-12-08 | Confused first-time user | Minor | Direction cards count notes under "Warn me", which a new project no longer starts at | Open |

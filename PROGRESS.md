@@ -108,6 +108,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-08: D101 (the decoy) and D102 (the books in full)
+
+- **D101.** The look now gives status 1 when a required text is drawn only fainter than 1.5 to 1, or smaller than 9 pixels, in every place that draws it (finding SEC2-2, fixed). The new test in `plugin/fit/e2e/look.e2e.ts` was seen failing first ("faint: expected +0 to be 1"), then passing.
+- **D102.** Four notes files in `docs/knowledge/books/` cover both books, every line; `docs/knowledge/INDEX.md` lists them. Nobody has reviewed the notes yet.
+- **Evidence.** `npm run check`: 383 of 383 unit tests pass. `look.e2e.ts` and `exit.e2e.ts`: 186 of 186 pass. The full browser suite has not run on this commit; it runs after D103 and D104.
+
 ### 2026-12-08: the repair loop runs the look before it reports status 0 (decisions D95 and D99)
 - Feature worked on (ID): none in the list. The owner chose "Run the look" (D95); after the builder's measurements, the owner chose twice "Report, don't block" (D99).
 - Measured before building: on correct pages the look's pixels read below the colors' own ratio (a pair of 4.54 to 1 read 3.89 to 4.17 at 12 to 18 pixels, 3.36 at weight 300, 2.07 at weight 100; large text of 3.03 to 1 read 2.88 to 2.99), and text for screen readers only or a menu parked off the screen reads "drawn in 4 of 5 places". The three cover-ups of row SW-A4-01 read "not drawn" at every width. Scratch pages only; nothing of them is in the repository.
