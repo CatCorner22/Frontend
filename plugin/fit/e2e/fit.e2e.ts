@@ -758,6 +758,15 @@ describe('Fit check: more ways to name another site, and colors that cannot be r
     for (const host of ['fa.example', 'po.example', 'pi.example', 're.example', 'si.example', 'su.example']) expect(items, host).toContain(host);
   });
 
+  it('reads a refresh address in every form that a browser follows: without "url=", after a comma, and in quotes (swarm finding A4-02)', async () => {
+    const { receipt, status } = await run('<meta http-equiv="refresh" content="30; https://bare.example/a"><meta http-equiv="refresh" content="5,\'https://quoted.example/b\'"><meta http-equiv="refresh" content=" 1 ; URL = &quot;https://named.example/c&quot; trailing">');
+    const items = measure(receipt, 'requests').items.join('\n');
+    for (const host of ['bare.example', 'quoted.example', 'named.example']) expect(items, host).toContain(host);
+    // The quote ends the address: what follows the closing quote is not part of it.
+    expect(items).not.toContain('trailing');
+    expect(status).toBe(1);
+  });
+
   it('lists one address once, with all its kinds on that one line', async () => {
     const { receipt } = await run('<link rel="stylesheet" href="/same.css"><style>@import url(/same.css);</style><style>.a{background:url(/same.css)}</style>');
     const lines = measure(receipt, 'requests').information.filter((line) => line.includes('/same.css'));

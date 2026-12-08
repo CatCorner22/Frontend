@@ -286,6 +286,8 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['S5: a policy without base-uri', () => once(reference, "; base-uri 'none'", ''), 'floors', /^S5: the policy does not set base-uri 'none'/m],
   ['S5: a script-src that allows data: scripts', () => once(reference, "script-src 'none'", 'script-src data:'), 'floors', /^S5: the policy’s script-src holds something other than 'none' or the hashes of scripts/m],
   ['S5: no script-src at all', () => once(reference, " script-src 'none';", ''), 'floors', /^S5: the policy has no script-src rule/m],
+  ['S5: a script-src-elem that lets inline scripts run, past a script-src of none (swarm finding A4-03)', () => once(reference, "script-src 'none'", "script-src 'none'; script-src-elem 'unsafe-inline'"), 'floors', /^S5: the policy’s script-src-elem holds something other than 'none' or the hashes of scripts/m],
+  ['S5: a script-src-attr that lets inline handlers run, past a script-src of none (swarm finding A4-03)', () => once(reference, "script-src 'none'", "script-src 'none'; script-src-attr 'unsafe-inline'"), 'floors', /^S5: the policy’s script-src-attr holds something other than 'none' or the hashes of scripts/m],
   ['S5: the policy before the character set', () => once(once(reference, /<meta charset="[^"]*">/, ''), '<meta name="viewport"', '<meta charset="utf-8"><meta name="viewport"'), 'floors', /^S5: the policy tag does not stand after the character set tag/m],
   ['S6: a form-action rule that allows every site', () => once(reference, "form-action 'self'", 'form-action *'), 'floors', /^S6: the policy’s form-action rule allows any site/m],
   ['S8: a second referrer tag with a weak value', () => inHead('<meta name="referrer" content="unsafe-url">'), 'floors', /^S8: a referrer tag holds a value that is not on the allowed list/m],
@@ -1330,4 +1332,35 @@ describe('the audit round of the repair run (2026-11-22): what the seven reviewe
     expect(faint.status).toBe(1);
     expect(faint.markdown).toMatch(/1 of these texts is not among the texts that the Mockup leaves unread, so the page counts as not measured/);
   }, 900_000);
+});
+
+describe('the adversarial swarm of 2026-12-08: what the Fit check no longer misreads', () => {
+  /** The reference build with every box see-through, so that nothing of the page itself lies behind its texts: only the canvas. */
+  const bare = (scheme: string, rootStyle = ''): string => {
+    const page = inHead(`<style>html, body, body * { background-color: transparent !important; background-image: none !important; }${rootStyle}</style>`);
+    expect(page).toContain('<meta name="color-scheme" content="light">');
+    return scheme === 'light' ? page : once(page, '<meta name="color-scheme" content="light">', `<meta name="color-scheme" content="${scheme}">`);
+  };
+  const DARK_CANVAS = 'the page asks for a dark color scheme, and no box behind the text sets a color';
+
+  it('does not measure a text against white where the page asks for a dark canvas and sets no color behind the text (finding A3-01)', async () => {
+    const light = await fit({ files, html: bare('light'), browser });
+    const darkByMeta = await fit({ files, html: bare('dark'), browser });
+    const darkByStyle = await fit({ files, html: bare('light', ':root { color-scheme: dark; }'), browser });
+    // The light twin: the canvas is white, so the program measures against white as before.
+    expect(JSON.stringify(measure(light.receipt, 'contrast'))).not.toContain(DARK_CANVAS);
+    for (const [name, dark] of [['by the meta tag', darkByMeta], ['by the root style', darkByStyle]] as const) {
+      const contrast = measure(dark.receipt, 'contrast');
+      // Chromium paints this canvas near-black; white was a guess that passed dark text and flagged light text.
+      expect(JSON.stringify(contrast), name).toContain(DARK_CANVAS);
+      expect(contrast.deviations, name).toBe(0);
+      expect(contrast.notMeasured, name).toBeGreaterThan(measure(light.receipt, 'contrast').notMeasured);
+      expect(dark.status, name).toBe(1);
+    }
+  }, 300_000);
+
+  it('keeps measuring against white where the page offers both schemes and the reader asks for light', async () => {
+    const both = await fit({ files, html: bare('light dark'), browser });
+    expect(JSON.stringify(measure(both.receipt, 'contrast'))).not.toContain(DARK_CANVAS);
+  }, 300_000);
 });

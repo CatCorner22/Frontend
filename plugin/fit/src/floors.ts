@@ -429,9 +429,13 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
     if (!facts.cspBeforeLoaders) say(['S5'], 'the policy tag stands after an element that loads something');
     if (rule('object-src') !== "'none'") say(['S5'], "the policy does not set object-src 'none'");
     if (rule('base-uri') !== "'none'") say(['S5'], "the policy does not set base-uri 'none'");
-    const scripts = rule('script-src');
-    if (scripts === null) say(['S5'], 'the policy has no script-src rule');
-    else if (!scripts.split(/\s+/).every((source) => source === "'none'" || /^'sha(256|384|512)-[a-z0-9+/=_-]+'$/.test(source))) say(['S5'], 'the policy’s script-src holds something other than \'none\' or the hashes of scripts');
+    // script-src-elem and script-src-attr override script-src for script elements and for handler attributes, so each one that
+    // the policy writes must pass the same test (swarm finding A4-03).
+    if (rule('script-src') === null) say(['S5'], 'the policy has no script-src rule');
+    for (const name of ['script-src', 'script-src-elem', 'script-src-attr']) {
+      const sources = rule(name);
+      if (sources !== null && !sources.split(/\s+/).every((source) => source === "'none'" || /^'sha(256|384|512)-[a-z0-9+/=_-]+'$/.test(source))) say(['S5'], `the policy’s ${name} holds something other than 'none' or the hashes of scripts`);
+    }
     const formAction = rule('form-action');
     if (formAction === null) say(['S6'], 'the policy has no form-action rule');
     else if (formAction.split(/\s+/).some((source) => source === '*' || source === 'https:' || source === 'http:')) say(['S6'], 'the policy’s form-action rule allows any site');
