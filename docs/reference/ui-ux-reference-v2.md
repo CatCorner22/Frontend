@@ -47,7 +47,7 @@ Hard rule 8: never "accessible", "WCAG compliant", "ADA compliant", "production-
 
 ## 1. What Frontend Focus is
 
-Frontend Focus is a personal tool for its owner. The governing metaphor is the eye exam and the fitting: the **Studio** is the eye exam, where the owner compares Options one Step at a time and the Studio writes down the prescription (the **Vision**); the **Fitter** is the fitting, where Claude builds a page from the Vision, measures it, and repairs it.
+Frontend Focus is a personal tool for its owner. The governing metaphor is the eye exam and the fitting: the **Studio** is the eye exam, where the owner compares Options one Step at a time and the Studio writes down the **Vision** (in the eye-exam picture, the prescription; "Prescription" is no longer a name for it, decision D75); the **Fitter** is the fitting, where Claude builds a page from the Vision, measures it, and repairs it.
 
 The numbers below were read from the code on 2026-12-07.
 
@@ -90,7 +90,7 @@ One list for one project. Each item says what you do, why, and what can go wrong
 7. **Read the Summary**: every Decision, the contrast notes, the research rules, and the list of what no program checked. **Stop** if a research rule does not hold and you do not accept the reason.
 8. **Read the status line before you leave.** It must say "Saved in this browser, on this computer", or "Saved on this page" on the private page. **Stop** if it says "Cannot save here" or "Not saving": follow the notice and download the project file (chapter 6).
 
-### 2.3 Hand-over (the prescription becomes the Vision)
+### 2.3 Hand-over (in the eye-exam picture, the prescription becomes the Vision)
 
 9. **Export the Vision**: seven files, singly or as one archive. Unpack the archive into one folder. Check that no browser renamed a file (for example `tokens (1).css`); the Fitter refuses files that do not belong together.
 10. **Get the font files** that `FONTS.md` names, if you want the look (`fit-look`) to draw your typefaces.
