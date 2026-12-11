@@ -3449,7 +3449,7 @@ describe('Studio: the Vision on the Summary (SPEC.md section 2.6)', () => {
     expect(Object.keys(core)).toEqual([...VISION_FILES]);
     for (const name of VISION_FILES) expect(name === 'mockup.html' ? mockup : await fetchFile(page, name), name).toBe(core[name]);
     // One archive: its name carries the fingerprint, and it holds the seven files letter for letter.
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files as one archive (.zip)' }).click()]);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files, and your project file, as one archive (.zip)' }).click()]);
     const mark = /Fingerprint: ([0-9a-f]{8})\./.exec(core['tokens.css'])![1]!;
     expect(download.suggestedFilename()).toBe(`frontend-focus-vision-${mark}.zip`);
     const bytes = new Uint8Array(readFileSync(await download.path()));
@@ -3466,8 +3466,23 @@ describe('Studio: the Vision on the Summary (SPEC.md section 2.6)', () => {
       inside[new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength))] = new TextDecoder().decode(bytes.subarray(start, start + size));
       at += 46 + nameLength;
     }
-    expect(inside).toEqual(core);
-    expect(await page.locator('#vision [role="status"]').innerText()).toContain('one archive file with all seven files inside');
+    // The eighth file is the project file that made the Vision, as the Summary's own download writes it (decision D105):
+    // it opens again with "Open a project file", so the design can be checked again after a rule changes.
+    expect(Object.keys(inside)).toEqual([...VISION_FILES, 'project.json']);
+    // The same project as the saved one, value for value (the order of the names inside may differ), written on lines of
+    // its own as the Summary's project download writes it.
+    expect(JSON.parse(inside['project.json']!)).toEqual((await stored(page))!);
+    expect(inside['project.json']).toMatch(/^\{\n  "schemaVersion": \d+,\n/);
+    const { 'project.json': _project, ...seven } = inside;
+    expect(seven).toEqual(core);
+    const status = await page.locator('#vision [role="status"]').innerText();
+    expect(status).toContain('all seven files inside, and an eighth, “project.json”');
+    expect(status).toContain('The AI coding tool does not need it');
+    // The eighth file is a project file that the Studio itself reads: it offers to open it, under the project's own name.
+    await page.locator('#project-file').setInputFiles({ name: 'project.json', mimeType: 'application/json', buffer: Buffer.from(inside['project.json']!) });
+    const offer = await page.locator('#confirm-body').innerText();
+    expect(offer).toContain('Seven files');
+    expect(offer).toContain('Opening it replaces the project on screen.');
     expect(errors).toEqual([]);
     await context.close();
   });
@@ -3497,7 +3512,7 @@ describe('Studio: the Vision on the Summary (SPEC.md section 2.6)', () => {
     expect(await page.locator('#vision [role="status"]').innerText()).toContain('it was saved as “tokens.css.txt”. Take “.txt” off its name');
     await page.getByRole('button', { name: 'Download VISION.md', exact: true }).click();
     await expect.poll(names).toEqual(['tokens.css.txt', 'VISION.md']);
-    await page.getByRole('button', { name: 'Download all seven files as one archive (.zip)' }).click();
+    await page.getByRole('button', { name: 'Download all seven files, and your project file, as one archive (.zip)' }).click();
     await expect.poll(async () => (await names()).length).toBe(3);
     expect((await names())[2]).toMatch(/^frontend-focus-vision-[0-9a-f]{8}\.zip$/);
     expect(errors).toEqual([]);
