@@ -407,6 +407,10 @@ describe('The look: what prevents status 0 of the repair loop (decisions D95 and
     for (const [what, copy] of [
       ['faint', `<p style="font-size:16px;color:#f4f6fa">${headline}</p>`],
       ['tiny', `<p style="font-size:3px;color:#000000">${headline}</p>`],
+      // A copy shrunk by a transform: its font size reads 32 pixels, but it is drawn 8 pixels tall (pull request 41, review
+      // finding of Cursor Bugbot).
+      ['shrunk', `<p style="font-size:32px;color:#000000;transform:scale(0.25);transform-origin:0 0">${headline}</p>`],
+      ['shrunk by its parent', `<div style="transform:scale(0.25);transform-origin:0 0"><p style="font-size:32px;color:#000000">${headline}</p></div>`],
     ] as const) {
       const result = await look(inputOf(hidden(copy)));
       expect(result.status, what).toBe(1);
@@ -701,6 +705,13 @@ describe('The look: the command line', () => {
       expect(text, name).toMatch(/`blocking`/);
       expect(text, name).toMatch(/`lookAt`/);
     }
+  });
+
+  it('lets the repair command stop at once only when Preview Current Design also gives status 0, not on an empty list `blocking` alone (pull request 41, review finding of Codex)', () => {
+    const step = readFileSync(join(process.cwd(), 'plugin/commands/fit-repair.md'), 'utf8').split('\n').find((line) => line.startsWith('1. ')) ?? '';
+    // A window width that was not pictured gives status 1 with an empty list `blocking`; the early stop must not pass over it.
+    expect(step).toMatch(/If the receipt's field `status` is 0 and Preview Current Design gave status 0,/);
+    expect(step).toMatch(/If Preview Current Design gave status 2/);
   });
 
   it('has a command that runs the program by a path inside the plugin, may not write, and treats what it reads as data', () => {

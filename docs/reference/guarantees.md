@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.38. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.39. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -1006,7 +1006,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: look status | blocking; look at these; minimum per row; repair loop -->
 
-- **Rule.** `fit-build` and `fit-repair` run the look after the Fit check and report status 0 only when both programs give status 0. The look gives status 1 when a window width was not pictured, or when the business name, the headline, or the primary action is "not drawn" or "not found" at a window width, or is drawn only where no visitor can read it: fainter than 1.5 to 1, or smaller than 9 pixels, in every place that draws it (decision D101, finding SEC2-2); `look.json` lists each such reading under `blocking`, and `LOOK.md` lists them first, under "What prevents status 0". A text drawn in fewer places than the page holds it, a text "not read", and a pixel reading below the minimum are listed under `lookAt` ("Look at these") and never withhold status 0, because correct pages read so too (decision D99). Each row of `LOOK.md`'s table of required texts gives its minimum: 3 to 1 when every place that draws the text holds large text, otherwise 4.5 to 1. [S23]
+- **Rule.** `fit-build` and `fit-repair` run the look after the Fit check and report status 0 only when both programs give status 0. The look gives status 1 when a window width was not pictured, or when the business name, the headline, or the primary action is "not drawn" or "not found" at a window width, or is drawn only where no visitor can read it: fainter than 1.5 to 1, or smaller than 9 pixels as drawn (a transform that shrinks the letters counts), in every place that draws it (decision D101, finding SEC2-2); `look.json` lists each such reading under `blocking`, and `LOOK.md` lists them first, under "What prevents status 0". A text drawn in fewer places than the page holds it, a text "not read", and a pixel reading below the minimum are listed under `lookAt` ("Look at these") and never withhold status 0, because correct pages read so too (decision D99). Each row of `LOOK.md`'s table of required texts gives its minimum: 3 to 1 when every place that draws the text holds large text, otherwise 4.5 to 1. [S23]
 - **Test.** "The look: what prevents status 0 of the repair loop (decisions D95 and D99)", "ends with status 1, and says why in its one line, when a required text is drawn nowhere", and "is run by the build and repair commands after the Fit check", and "prevents status 0 when the only drawn copy of a hidden text is a decoy too faint or too small to read" [S23].
 - **Exceptions.** No program can make the model run the look: the commands tell it to. The pixels read below the colors' own ratio, so a ratio under "Look at these" asks a person to look and proves nothing by itself.
 - Last verified: 2026-12-08
@@ -1078,6 +1078,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-11 v1.39: §66.15: the 9-pixel bar reads the size as drawn, so a copy shrunk by a transform counts as unreadable (finding PR41-2).
 - 2026-12-08 v1.38: the three choices of the setting "Use by people with disabilities" are now "Leave out", "Leave out, but list weak colors", and "Include, and fix colors" (decision D104); §40.03 and §65.14 renamed to match.
 - 2026-12-08 v1.37: §66.15: the look also withholds status 0 when a required text is drawn only too faint (below 1.5 to 1) or too small (below 9 pixels) to read in every place (decision D101, finding SEC2-2).
 - 2026-12-08 v1.36: §66.15 added: the repair loop runs the look, and the look withholds status 0 only for a required text drawn nowhere or not held by the page (decisions D95 and D99; rows SW-ARB-01, FTU-R7); §66.14's exception updated.
