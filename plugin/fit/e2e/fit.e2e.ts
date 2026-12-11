@@ -999,6 +999,17 @@ describe('Fit check: faults that no test caught (the seventh review’s test aud
     tokens['color'] = { ...tokens['color'], [name]: null };
     expect(() => readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) })).toThrow(new RegExp(`disagree about --${name}`));
   });
+
+  it('refuses a tokens.json in which a token that tokens.css holds has the value null, in each of the three groups (pull request 41, review finding of Cursor Bugbot)', () => {
+    const source = JSON.parse(files['tokens.json'] ?? '{}') as Record<string, Record<string, unknown>>;
+    for (const group of ['color', 'dimension', 'typeface']) {
+      const tokens = JSON.parse(files['tokens.json'] ?? '{}') as Record<string, Record<string, Record<string, unknown>>>;
+      const name = Object.keys(source[group] ?? {}).find((key) => !key.startsWith('$') && (files['tokens.css'] ?? '').includes(`--${key}:`)) ?? '';
+      expect(name, group).not.toBe('');
+      tokens[group] = { ...tokens[group], [name]: { ...tokens[group]?.[name], $value: null } };
+      expect(() => readDesignValues({ ...files, 'tokens.json': JSON.stringify(tokens) }), group).toThrow(new RegExp(`disagree about --${name}`));
+    }
+  });
 });
 
 describe('Fit check: the color math (the seventh review, rows Q7-20 and Q7-21)', () => {

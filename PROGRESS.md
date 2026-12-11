@@ -108,6 +108,13 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-11: three findings of the outside reviews of pull request 41 (PR41-1 to PR41-3)
+
+- **PR41-1.** `fit-repair` stops at once only when Preview Current Design also gives status 0; an empty `blocking` with status 1 names the window width that was not pictured.
+- **PR41-2.** The 9-pixel bar of D101 reads the size as drawn, so a copy shrunk by a transform no longer counts as readable.
+- **PR41-3.** A token whose `$value` is null disagrees with `tokens.css`, so the Fit check refuses the files.
+- **Evidence.** Each new test was seen failing before its repair. `npm run check`: 383 of 383 pass. `npm run e2e`: 629 of 629 pass, exit status 0.
+
 ### 2026-12-08: D103 (Preview Current Design) and D104 (clearer choice names)
 
 - **D103.** The Fitter's picture program is now called "Preview Current Design" in the plugin's README, its commands, the title of `LOOK.md`, and its messages; `CLAUDE.md` defines the term. File and command names stay (finding FTU2-1, fixed).

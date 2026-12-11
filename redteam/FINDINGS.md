@@ -988,3 +988,13 @@ Reports: `redteam/reports/2026-12-08-review2-*.md`. The `reviewer` subagent's re
 | TRU2-3 | 2026-12-08 | Drift and truth auditor | Minor | SW-A2-04 still called its A2-16 part open | Fixed: the row says which part D97 fixed |
 | TRU2-4 | 2026-12-08 | Drift and truth auditor | Minor | SW-A2-14 said "Fixed" for parts that stay open | Fixed: the row names the open parts |
 | TRU2-5 | 2026-12-08 | Drift and truth auditor | Minor | A test name still said "18.66 pixels and bold" | Fixed: the name says 18⅔ |
+
+## Review of pull request 41 by two outside review programs (2026-12-08; repaired 2026-12-11)
+
+Codex and Cursor Bugbot reviewed commit `00eecfc` after it was marked ready. The builder checked each finding against the code before acting on it.
+
+| ID | Date | Source | Severity | Finding | Status |
+|---|---|---|---|---|---|
+| PR41-1 | 2026-12-08 | Codex | Major | `fit-repair` step 1 stopped at once when the receipt's status was 0 and `blocking` was empty, without asking Preview Current Design's own status; a window width that was not pictured gives status 1 with an empty `blocking` | Fixed 2026-12-11: the early stop needs Preview Current Design's status 0; status 1 with an empty `blocking` names the width that was not pictured and stops; status 2 shows its line and stops. Test "lets the repair command stop at once only when…" in `look.e2e.ts`, seen failing first |
+| PR41-2 | 2026-12-08 | Cursor Bugbot | Medium | The 9-pixel bar of D101 read the font size, not the drawn size, so a copy shrunk by a transform counted as readable | Fixed 2026-12-11: the size is scaled by the element's drawn height over its laid-out height. The decoy test gained two shrunk copies (32 pixels drawn at 8); without the fix they passed with nothing blocking |
+| PR41-3 | 2026-12-08 | Cursor Bugbot | Medium | A token in `tokens.json` whose `$value` is null agreed with `tokens.css`, so it dropped out of the measured design | Fixed 2026-12-11: a token agrees only when one of the three known forms matches. Test "refuses a tokens.json in which a token that tokens.css holds has the value null, in each of the three groups" in `fit.e2e.ts`, seen failing first |
