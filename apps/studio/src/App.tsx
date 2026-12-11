@@ -1,5 +1,5 @@
 import {
-  DIRECTION_GROUPS, DIRECTIONS, FONTS, NOT_CHECKED, OVERLAYS, OWN_NAME_MAX, OWN_TEXT_MAX, VISION_FILES, STEPS, activeTunables, isSampleContent, plainName, sampleTextsLeft, zipFiles, BRIEF_KEYS, BRIEF_MAX, ITEM_LIMITS, LIST_LIMITS, NAV_WORD_MAX, REQUIRED_TEXTS, SAMPLE_CONTENT, TEXT_LIMITS, canAddContentItem, canRemoveContentItem, emphasisIsInHeadline, asDirection, conflicts, craftReport, findDirection, writeVision, ownDirectionsFile, findOverlay, findSkin, findStep, heldOptionId, matchingOptionId, nearestSliderValue, nextSliderValue, overlaysOf, researchReport, resolvePatch, startDeparture, skinParams, skinsOf, toCss,
+  DIRECTION_GROUPS, DIRECTIONS, FONTS, NOT_CHECKED, OVERLAYS, OWN_NAME_MAX, OWN_TEXT_MAX, VISION_FILES, VISION_PROJECT_FILE, STEPS, activeTunables, isSampleContent, plainName, sampleTextsLeft, zipFiles, BRIEF_KEYS, BRIEF_MAX, ITEM_LIMITS, LIST_LIMITS, NAV_WORD_MAX, REQUIRED_TEXTS, SAMPLE_CONTENT, TEXT_LIMITS, canAddContentItem, canRemoveContentItem, emphasisIsInHeadline, asDirection, conflicts, craftReport, findDirection, writeVision, ownDirectionsFile, findOverlay, findSkin, findStep, heldOptionId, matchingOptionId, nearestSliderValue, nextSliderValue, overlaysOf, researchReport, resolvePatch, startDeparture, skinParams, skinsOf, toCss,
   type A11yProfile, type BriefKey, type ContentList, type ContentTextKey, type DesignParams, type Direction, type FontId, type MockupFocus, type VisionFile, type Project, type SourceRef, type Step, type TokenIssue, type Tunable,
 } from '@refraction/core';
 import { Component, Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
@@ -1189,8 +1189,9 @@ function VisionSection(): React.JSX.Element {
     // The archive's name carries the fingerprint of the design values, so that two archives can be told apart.
     const mark = /Fingerprint: ([0-9a-f]{8})\./.exec(files['tokens.css'])?.[1] ?? 'design';
     const archive = `frontend-focus-vision-${mark}.zip`;
-    const outcome = await saveFile(archive, zipFiles(files));
-    setSaidOf({ name: 'all', text: outcome === 'saved' || outcome === 'renamed' ? `The file “${archive}” was handed to your browser to save, usually into your Downloads folder. It is one archive file with all seven files inside; open it (on most computers by a double click) and give the seven files to the AI coding tool that builds your page.`
+    // The eighth file: the project that made these seven, in the form that "Open a project file" reads (decision D105).
+    const outcome = await saveFile(archive, zipFiles({ ...files, [VISION_PROJECT_FILE]: JSON.stringify(s.project, null, 2) }));
+    setSaidOf({ name: 'all', text: outcome === 'saved' || outcome === 'renamed' ? `The file “${archive}” was handed to your browser to save, usually into your Downloads folder. It is one archive file with all seven files inside, and an eighth, “${VISION_PROJECT_FILE}”: your project file, which keeps this design so that you can open it here again. The AI coding tool does not need it. Open the archive (on most computers by a double click) and give the folder to the AI coding tool that builds your page.`
       : outcome === 'declined' ? 'The download was cancelled. Nothing was saved to a file.'
         : 'This page cannot hand over files here. Use the “Copy” button of each file and paste the text into a file of that name.' });
   };
@@ -1215,7 +1216,7 @@ function VisionSection(): React.JSX.Element {
         ))}
       </ul>
       <div className="button-row">
-        <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files as one archive (.zip)</button>
+        <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files, and your project file, as one archive (.zip)</button>
       </div>
       {said?.name === 'all' && <p className="note" role="status">{said.text}</p>}
       <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on the host’s settings (a list of settings that you or your host must make; the page cannot make them), on being found by search, and on speed, each with its source, and, when the setting “Use by people with disabilities” is “Include, and fix colors”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>

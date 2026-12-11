@@ -66,7 +66,7 @@ describe('the Vision as its recipient gets it: downloaded, unpacked by an outsid
       await page.locator('#content-business').focus();
       await page.getByRole('link', { name: '4. Summary' }).first().click();
       await page.waitForSelector('#vision');
-      const [archive] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files as one archive (.zip)' }).click()]);
+      const [archive] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all seven files, and your project file, as one archive (.zip)' }).click()]);
       const archivePath = join(folder, archive.suggestedFilename());
       await archive.saveAs(archivePath);
       const singles: string[] = [];
@@ -82,7 +82,10 @@ describe('the Vision as its recipient gets it: downloaded, unpacked by an outsid
       const tested = spawnSync('unzip', ['-t', archivePath], { encoding: 'utf8' });
       expect(tested.status, `unzip -t: ${tested.stdout}${tested.stderr}`).toBe(0);
       expect(spawnSync('unzip', ['-o', '-q', archivePath, '-d', join(folder, 'unpacked')]).status).toBe(0);
-      expect(readdirSync(join(folder, 'unpacked')).sort()).toEqual([...NAMES].sort());
+      // Seven files for the AI coding tool, and the project file that made them (decision D105).
+      expect(readdirSync(join(folder, 'unpacked')).sort()).toEqual([...NAMES, 'project.json'].sort());
+      const project = JSON.parse(readFileSync(join(folder, 'unpacked', 'project.json'), 'utf8')) as { content?: Record<string, unknown> };
+      expect(JSON.stringify(project.content)).toContain(JSON.stringify(BUSINESS).slice(1, -1));
       expect(singles.sort()).toEqual([...NAMES].sort());
       const files: Record<string, string> = {};
       for (const name of NAMES) {

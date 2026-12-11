@@ -456,6 +456,19 @@
         "Run it on the build that holds every defect at once: every defect is found, and every deviation line is explained by a defect"
       ],
       "passes": true
+    },
+    {
+      "id": "F040",
+      "description": "The archive of a Vision holds an eighth file, project.json: the project file that made the seven files, so that the owner can open the same design in the Studio again after a rule changes (decision D105).",
+      "spec_section": "SPEC.md section 2.33",
+      "steps": [
+        "Open the Summary and press \"Download all seven files, and your project file, as one archive (.zip)\"",
+        "Unpack the archive: it holds the seven files of the Vision and project.json",
+        "Read the notice under the button: it says that project.json is your project file and that the AI coding tool does not need it",
+        "In the Studio, press \"Open a project file\" and choose project.json: the same design opens",
+        "Run the Fit check on the unpacked folder: it reads the folder as before and does not refuse the eighth file"
+      ],
+      "passes": true
     }
   ]
 }

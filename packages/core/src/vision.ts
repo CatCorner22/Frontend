@@ -37,6 +37,12 @@ import { deriveTokens, notCheckedIn } from './tokens.js';
 
 export const VISION_FILES = ['VISION.md', 'DESIGN.md', 'tokens.css', 'tokens.json', 'theme.css', 'mockup.html', 'FONTS.md'] as const;
 export type VisionFile = (typeof VISION_FILES)[number];
+/**
+ * The name of the project file inside the archive of a Vision: the eighth file (decision D105). It is the project that made the
+ * seven files above, as the Studio's own project download writes it. An AI coding tool does not build from it; the owner keeps
+ * it, so that the same design can be opened and written again after a rule of the Studio changes.
+ */
+export const VISION_PROJECT_FILE = 'project.json';
 
 export interface VisionContext {
   /**

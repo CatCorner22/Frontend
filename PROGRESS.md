@@ -108,6 +108,14 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-11: feature F040: the archive of a Vision carries its project file as an eighth file (decision D105)
+
+- **What changed.** The Summary's one download for all files now holds 8 files: the seven of the Vision, unchanged, and `project.json`, the project that made them (row SW-A5-04, repaired). Its button reads "Download all seven files, and your project file, as one archive (.zip)", and its notice says what the eighth file is. The plugin's guide and `/fit-build` say that the Fitter does not build from it. `CLAUDE.md`'s row for the term "Vision" names it. Requirement: `SPEC.md` section 2.33.
+- **What did not change.** `VISION.md` and the other six files, so no stored Vision, no fingerprint and no stored receipt changed. The single downloads stay seven.
+- **Tests (written first; the archive test timed out on the old button before the feature existed).** "hands over all seven files ..." in `apps/studio/e2e/studio.e2e.ts`; `apps/studio/e2e/deliverable.e2e.ts`.
+- **Evidence.** `npm run check`: 383 of 383 pass. `npm run e2e` on the building machine: 7 files, 627 of 627 pass, exit status 0 (about 56 minutes).
+- **Not done.** D106 (re-run the building model) and D107 (a privacy requirement) are recorded and not built. The three red-team reviewers and the `reviewer` helper have not read this feature (hard rule 12; decision D55 asks for the owner's yes before each helper).
+
 ### 2026-12-08: D103 (Preview Current Design) and D104 (clearer choice names)
 
 - **D103.** The Fitter's picture program is now called "Preview Current Design" in the plugin's README, its commands, the title of `LOOK.md`, and its messages; `CLAUDE.md` defines the term. File and command names stay (finding FTU2-1, fixed).
