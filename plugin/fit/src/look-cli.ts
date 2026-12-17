@@ -1,7 +1,9 @@
 // The command line of the look:  node plugin/fit/src/look-cli.ts [--run-scripts] [--fonts <folder>] <build.html> <Vision folder> <result folder>
 // It writes the pictures, `LOOK.md`, and `look.json` into the folder `look` inside the result folder, beside the receipt of the Fit check.
-// Status 0: every window width was pictured. Status 1: at least one was not. Status 2: the program refused, and it wrote nothing.
-// The look judges nothing and counts no deviation; the Fit check (cli.ts) does that.
+// Status 0: every window width was pictured, and each required text is drawn somewhere or could not be read. Status 1: a window
+// width was not pictured, or a required text is drawn nowhere or not held by the page (decision D95). Status 2: the program
+// refused, and it wrote nothing. The look counts no deviation; the Fit check (cli.ts) does that. The repair loop reports status 0
+// only when both programs give it.
 import { closeSync, constants, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -152,7 +154,9 @@ async function main(args: string[]): Promise<number> {
   writeNoFollow(join(target, 'look.json'), `${JSON.stringify(result.look, null, 2)}\n`);
   writeNoFollow(join(target, 'LOOK.md'), result.markdown);
   const missing = fontsFolder === undefined ? '' : ` Font files found: ${String(Object.keys(fonts).length)}.`;
-  process.stdout.write(`${String(result.pictures.length)} pictures${result.look.failures.length > 0 ? `, ${String(result.look.failures.length)} window widths not pictured` : ''}.${missing} Read first: ${join(target, 'LOOK.md')}\n`);
+  const failed = result.look.failures.length > 0 ? `, ${String(result.look.failures.length)} window widths not pictured` : '';
+  const blocking = result.look.blocking.length > 0 ? `, ${String(result.look.blocking.length)} lines that prevent status 0` : '';
+  process.stdout.write(`${String(result.pictures.length)} pictures${failed}${blocking}.${missing} Read first: ${join(target, 'LOOK.md')}\n`);
   return result.status;
 }
 
@@ -160,7 +164,7 @@ main(process.argv.slice(2)).then(
   (status) => process.exit(status),
   (error: unknown) => {
     // One line, made visible and cut, as the Fit check's (gate review, finding G-S02).
-    const message = error instanceof FitError ? error.message : (noBrowserLine('The look', error) ?? `The look stopped: ${error instanceof Error ? error.message : String(error)}`);
+    const message = error instanceof FitError ? error.message : (noBrowserLine('Preview Current Design', error) ?? `Preview Current Design stopped: ${error instanceof Error ? error.message : String(error)}`);
     process.stderr.write(`${bounded(message.replace(/\s+/g, ' '), 400)}\n`);
     process.exit(2);
   },

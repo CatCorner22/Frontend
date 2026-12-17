@@ -230,7 +230,7 @@ export const PAIRS: readonly PairSpec[] = [
 export const NOT_CHECKED: readonly string[] = [
   'Text over a background glow, soft clouds of color, a pattern of dots, lines, or stars, or a frosted-glass box, where the color behind the text varies from point to point.',
   'The fine grain texture. It lies over the whole page and darkens text and background a little; on a light page that lowers every figure by a few percent.',
-  'The middle of a headline that is filled with a fade or with a two-color gradient. Both ends of the fill stand at 3 to 1 or better against the first screen in every setting; the colors between the two ends are not measured.',
+  'The middle of a headline that is filled with a fade or with a two-color gradient. Both ends of the fill stand at 3 to 1 or better against the first screen in every setting; the Studio does not measure the colors between the two ends.',
   'Text over your photographs.',
   'How a button or a link looks while the pointer is over it, or while it is pressed.',
   'Anything a person must judge: whether the page reads well in sunlight, with a screen reader, or to a person with low vision.',
@@ -612,66 +612,6 @@ function shapeTokens(p: DesignParams): Record<string, string> {
     '--focus-w': '3px',
     '--target-min': '2.75rem',
   };
-}
-
-/**
- * Named values kept for export and for builders even when the Mockup never reads them (finding T6-12 / backlog E5).
- * A new unused name outside this list fails the unit test.
- */
-export const UNUSED_BY_MOCKUP: Readonly<Record<string, string>> = {
-  '--card-surface': 'semantic alias; the Mockup draws --card-bg',
-  '--btn-fill': 'semantic alias; the Mockup draws --btn-bg',
-  '--btn-label': 'semantic alias; the Mockup draws --btn-color',
-  '--marker-ink': 'semantic alias; the Mockup draws --marker',
-  '--on-accent': 'role color for DESIGN.md and theme.css',
-  '--accent-soft': 'role color for theme.css',
-  '--action': 'role color for DESIGN.md',
-  '--on-action': 'role color for DESIGN.md',
-  '--space-20': 'spacing step for builders; the Mockup tops out at --space-16',
-  '--space-24': 'spacing step for builders',
-  '--space-32': 'spacing step for builders',
-  '--text-4xl': 'scale ceiling used when deriving --text-display',
-  '--ease-in-out': 'motion curve; the Mockup uses --ease-out only',
-  '--font-mono': 'typewriter face for builders; the Mockup uses --font-numeric when numerals are mono',
-};
-
-const VAR_REF = /var\((--[a-z0-9-]+)/g;
-
-/** Every token name that a stylesheet reads, including names reached only through other token values. */
-export function tokenNamesUsedByStylesheet(
-  stylesheet: string,
-  tokens: Readonly<Record<string, string>>,
-): Set<string> {
-  const used = new Set([...stylesheet.matchAll(VAR_REF)].map((m) => m[1]!));
-  let grew = true;
-  while (grew) {
-    grew = false;
-    for (const name of [...used]) {
-      const value = tokens[name];
-      if (!value) continue;
-      for (const ref of value.matchAll(VAR_REF)) {
-        const next = ref[1]!;
-        if (tokens[next] !== undefined && !used.has(next)) {
-          used.add(next);
-          grew = true;
-        }
-      }
-    }
-  }
-  return used;
-}
-
-/**
- * Token names that `deriveTokens` emits and that neither the Mockup stylesheet nor the allowlist accounts for.
- * Empty when every unused name is intentional (T6-12).
- */
-export function unexpectedUnusedTokens(
-  tokens: Readonly<Record<string, string>>,
-  stylesheet: string,
-  allowed: Readonly<Record<string, string>> = UNUSED_BY_MOCKUP,
-): string[] {
-  const used = tokenNamesUsedByStylesheet(stylesheet, tokens);
-  return Object.keys(tokens).filter((name) => !used.has(name) && allowed[name] === undefined).sort();
 }
 
 /** Derive every token from the design parameters, under the chosen contrast profile. */

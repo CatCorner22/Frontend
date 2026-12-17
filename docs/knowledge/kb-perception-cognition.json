@@ -1945,7 +1945,9 @@
     "Mark links inside text with an underline or another non-colour cue.",
     "Show an error with an icon and a text message, not only a red border.",
     "Label chart series directly, and vary line style or marker shape.",
-    "Choose category colours that also differ in lightness."
+    "Choose category colours that also differ in lightness.",
+    "The risk is greatest for links inside running text: F73 says such links 'are often visually understood only from their own display attributes', while navigational links 'may be visually evident from page design and context'.",
+    "A non-colour cue that appears only on hover or focus does not count: F73 calls that 'still a failure'. Bold weight counts, because it does not depend on colour."
    ],
    "antiPatterns": [
     "Red and green status dots with no label.",
@@ -1977,9 +1979,19 @@
      "citation": "Birch, J. (2012). Worldwide prevalence of red-green color deficiency. Journal of the Optical Society of America A, 29(3), 313-320.",
      "url": "https://pubmed.ncbi.nlm.nih.gov/22472762/",
      "verified": "search-snippet"
+    },
+    {
+     "citation": "W3C. Technique F73: Failure of Success Criterion 1.4.1 due to creating links that are not visually evident without color vision.",
+     "url": "https://www.w3.org/WAI/WCAG22/Techniques/failures/F73",
+     "verified": "read-page"
+    },
+    {
+     "citation": "W3C. Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2), lists technique G183 for distinguishing inline links from surrounding text by a contrast ratio of at least 3:1.",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+     "verified": "read-page"
     }
    ],
-   "caveats": "The criterion does not discourage colour; it requires a second cue. A lightness difference of at least 3 to 1 between two colours counts as a second cue under the W3C explanation, but that is hard to combine with 4.5 to 1 text contrast, so a non-colour cue is safer. Colour-only distinction between visited and unvisited links is not a failure.",
+   "caveats": "The criterion does not discourage colour; it requires a second cue. A lightness difference of at least 3 to 1 between two colours counts as a second cue under the W3C explanation, but that is hard to combine with 4.5 to 1 text contrast, so a non-colour cue is safer. Colour-only distinction between visited and unvisited links is not a failure. F73 does not say that every navigation link is exempt; it says such links may be evident from context. Whether a given link (for example a phone number set without underline in a header) is evident remains a judgment for a person. (Added 2026-12-07 from the review of the reference volume; F73 and the Understanding page for 1.4.1 were read on w3.org that day.)",
    "appliesTo": [
     "accent",
     "color-strategy",

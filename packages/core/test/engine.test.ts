@@ -14,6 +14,12 @@ const others = (p: Project, stepId: string): Partial<DesignParams> => {
   return Object.fromEntries(Object.entries(p.params).filter(([k]) => !owned.has(k))) as Partial<DesignParams>;
 };
 
+describe('engine: a new project (decision D96, swarm row SW-A5-10)', () => {
+  it('starts with the Floor for people with disabilities applied (“Include, and fix colors”)', () => {
+    expect(fresh().a11y).toBe('enforce');
+  });
+});
+
 describe('engine: picking', () => {
   it('records a pick with its values, its rejected Options, and its time, and changes nothing else', () => {
     const before = fresh();

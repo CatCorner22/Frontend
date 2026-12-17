@@ -265,9 +265,9 @@ let seemsToLeave = false;
 function ownOnScreen(stored: StoredOwnDirections = loadOwnDirections()): Pick<StudioState, 'own' | 'ownNote'> {
   const AHEAD = 'Before your next change to your own Directions, the Studio keeps';
   const ownNote = stored.unshown === null
-    ? `This browser holds a list of your own Directions that the Studio cannot read, so it shows none and offers no download. The list stays stored. ${AHEAD} it as it is among the kept copies.`
+    ? `This browser holds a list of your own Directions that the Studio cannot read, so it shows none and offers no download. The list stays stored. ${AHEAD} it as it is among the copies on the Summary, under “Copies the Studio kept for you”.`
     : stored.unshown > 0
-      ? `This browser holds ${stored.unshown === 1 ? '1 Direction' : `${stored.unshown} Directions`} of your own that this version of the Studio cannot show: another Direction has the name now, or a value is unknown. They stay stored. ${AHEAD} the stored list as it is among the kept copies.`
+      ? `This browser holds ${stored.unshown === 1 ? '1 Direction' : `${stored.unshown} Directions`} of your own that this version of the Studio cannot show: another Direction has the name now, or a value is unknown. They stay stored. ${AHEAD} the stored list as it is among the copies on the Summary, under “Copies the Studio kept for you”.`
       : null;
   return { own: stored.list, ownNote };
 }
@@ -670,23 +670,28 @@ export const useStudio = create<StudioState>((set, get) => {
     }
     if (bad.length > 0) {
       const first = bad[0]!;
-      const reason = first.result.ok ? '' : first.result.error;
-      const kept = keepBackup(first.copy.text, 'A saved copy that could not be read.');
+      // The core's reason speaks of "the file"; a saved copy lives in this browser, not in a folder (finding FTU-R3).
+      const reason = first.result.ok ? '' : first.result.error.replace(/^The file /, 'The copy saved in this browser ').replace('made this file', 'made this copy');
+      const newer = !first.result.ok && first.result.error.startsWith('A newer version of the Studio');
+      // The kept copy's line keeps the reason (finding FTU-R4).
+      const kept = keepBackup(first.copy.text, `A saved copy that could not be read. ${reason}`.trim());
       if (chosen) {
-        if (kept) notes.push(`One saved copy could not be read (${reason}) The Studio kept it untouched; you can download it from the Summary.`);
+        if (kept) notes.push(`One saved copy could not be read. ${reason} The Studio kept it untouched; you can download it from the Summary, under “Copies the Studio kept for you”.`);
         else {
-          notes.push(`One saved copy could not be read (${reason})`);
+          notes.push(`One saved copy could not be read. ${reason}`);
           unkept.push({ label: 'Download the copy that could not be read', fileName: 'unreadable-frontend-focus-project.txt', text: first.copy.text });
         }
       } else {
         // No readable copy at all. Nothing is saved until the owner decides, so that the unreadable copy cannot be overwritten (finding SEC-03).
         saved = 'held';
         sticky = true;
-        notes.push(`Your saved project could not be read. ${reason} The Studio has not changed it and is not saving over it.`);
+        notes.push(`Your saved project could not be read. ${reason} The Studio has not changed it and is not saving over it. ${newer
+          ? 'A newer Studio can open it: download the unreadable copy, change the end of its name from .txt to .json, and open it in that Studio with “Open a project file”.'
+          : 'If you downloaded a project file earlier, you can open it on the Summary with “Open a project file”. Keep the unreadable copy if you download it: this Studio cannot open it, but nothing in it is lost.'}`);
         actions.push(
           { label: 'Download the unreadable copy', run: () => void saveFile('unreadable-frontend-focus-project.txt', first.copy.text) },
           {
-            label: kept ? 'Start a new project (the unreadable copy stays in a backup)' : 'Start a new project and discard the unreadable copy',
+            label: kept ? 'Start a new project (the Studio keeps the unreadable copy on the Summary, under “Copies the Studio kept for you”)' : 'Start a new project and discard the unreadable copy',
             run: resumeSaving,
           },
         );
@@ -1175,7 +1180,7 @@ export const useStudio = create<StudioState>((set, get) => {
       set({
         confirmation: {
           title: 'Start a new project?',
-          body: `This clears ${hasOwnWords(project) ? 'your own texts and answers on “Your content”, ' : ''}the Direction, ${plural(Object.keys(project.decisions).length, 'Decision', 'Decisions')}, ${plural(overlaysOf(project).length, 'switched-on Overlay', 'switched-on Overlays')}, the project name, and the Contrast checks setting. ${UNDO_PROMISE}. The Studio also keeps a copy of the replaced project where this browser allows it; the Summary lists every kept copy.`,
+          body: `This clears ${hasOwnWords(project) ? 'your own texts and answers on “Your content”, ' : ''}the Direction, ${plural(Object.keys(project.decisions).length, 'Decision', 'Decisions')}, ${plural(overlaysOf(project).length, 'switched-on Overlay', 'switched-on Overlays')}, the project name, and the setting “Use by people with disabilities”. ${UNDO_PROMISE}. The Studio also keeps a copy of the replaced project where this browser allows it; the Summary lists every kept copy.`,
           confirmLabel: 'Yes, clear this project',
           cancelLabel: 'Keep it',
           danger: true,

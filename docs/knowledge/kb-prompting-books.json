@@ -1,0 +1,487 @@
+{
+ "part": "prompting-books",
+ "generated": "2026-12-08",
+ "entries": [
+  {
+   "id": "models-meet-listed-constraints",
+   "topic": "prompting",
+   "principle": "A model meets the constraints a prompt lists and drops the ones it does not list",
+   "claim": "Across about 20 generated samples in Ribeiro's book, the model met each constraint that the prompt named and left out constraints that the prompt did not name: a prompt for tabs got arrow-key handling, while a prompt for a show/hide panel got no keyboard or state handling at all. Adedeji's book reaches the same lesson from the other side: a prompt that names role, goal, context, specifications, accessibility, output and verification gets markedly closer output than a one-line request.",
+   "mechanism": "A model writes the most likely code for the request as stated. A requirement that the request does not state competes with every common pattern in the training data, and common patterns often omit it (focus styles, labels, state attributes).",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "State every Floor requirement and craft rule in the Vision as its own sentence, in words the model can act on; never leave one implied by a picture or a token.",
+    "Keep the Mockup and the Vision text in agreement, so that the model does not have to choose between them.",
+    "After a build, measure what the Vision lists; do not assume that an unlisted quality is present."
+   ],
+   "antiPatterns": [
+    "A Vision that says \"follow the Mockup\" and expects the model to infer focus styles, labels or state attributes from it.",
+    "A prompt that names the look and leaves out the behavior."
+   ],
+   "howToCheck": {
+    "machine": "For each Floor requirement, search VISION.md for its own sentence; a requirement with no sentence is a defect in the exporter.",
+    "human": "Read one build and list every quality that a person would expect but the Vision does not state; each is a candidate rule."
+   },
+   "evidence": {
+    "grade": "C",
+    "kind": "expert-opinion",
+    "strengthNote": "Two practitioner books, each showing the pattern in its own generated samples; no controlled comparison, no count of runs, and the samples come from unnamed model versions. The books were read in full by research helpers (AI subagents), not by a person; the field \"verified\": \"read-page\" means the helpers read the whole text, not that a person checked it."
+   },
+   "sources": [
+    {
+     "citation": "Ribeiro, C. R. (2026). Prompting Tailwind CSS for Frontend Development. Orange Education / AVA. ISBN 978-81-69646-36-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-tailwind-css-ribeiro-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "The books do not say which model or version produced each sample, and models change. The pattern matches the Fitter's design (the Vision states each Floor requirement as text) but does not prove that the Vision's sentences are enough.",
+   "appliesTo": [
+    "fitter",
+    "vision-export",
+    "floors",
+    "craft-rules"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "model-self-report-is-not-measurement",
+   "topic": "verification",
+   "principle": "A model's account of its own code is a separate output, and it can be wrong",
+   "claim": "Ribeiro's samples three times describe behavior that the code does not provide (a focus trap with no plugin to make it work; TypeScript types that never appear), and chapter 9 warns that the model's explanation must be checked like its code. Adedeji's chapter 12 says that \"Models may exhibit overconfidence in their assessments or drift in their reporting format\" and asks the model to quote what it found (\"List the <h1> and <h2> texts you found\") instead of answering PASS or FAIL.",
+   "mechanism": "The model writes its summary from the request and from the code it meant to write; nothing ties the summary to the code it did write. A quotation can be compared with the page; a verdict cannot.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "lowers when an owner trusts a claimed behavior that is absent (inference; not measured)",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Keep the Honest receipt's three groups apart: measured by the program, judged by the model, still needs a person.",
+    "Make every line that the model writes in judged.txt quote the element or the text it judges.",
+    "Never let a model's PASS stand in for a measurement."
+   ],
+   "antiPatterns": [
+    "A receipt line \"Focus is trapped in the dialog\" with no test behind it.",
+    "A self-check that answers only PASS or FAIL."
+   ],
+   "howToCheck": {
+    "machine": "For each judged.txt line, confirm that it contains a quoted string and that the string occurs in the built page.",
+    "human": "Pick three judged lines and confirm each one on the page."
+   },
+   "evidence": {
+    "grade": "C",
+    "kind": "expert-opinion",
+    "strengthNote": "Two practitioner books; the three wrong claims are observed in Ribeiro's own printed samples, so they are real for those samples, but nobody counted how often it happens. The books were read in full by research helpers (AI subagents), not by a person; the field \"verified\": \"read-page\" means the helpers read the whole text, not that a person checked it."
+   },
+   "sources": [
+    {
+     "citation": "Ribeiro, C. R. (2026). Prompting Tailwind CSS for Frontend Development. Orange Education / AVA. ISBN 978-81-69646-36-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-tailwind-css-ribeiro-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Agrees with decision D91 (axe-core is information only) and with the record automated-checks-assist-only. A quotation proves that the text exists, not that the judgment about it is right.",
+   "appliesTo": [
+    "receipt",
+    "fitter",
+    "fit-check",
+    "wording-of-claims"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "measurable-markup-mistakes",
+   "topic": "verification",
+   "principle": "The mistakes that models make in HTML and CSS are mostly measurable by a program",
+   "claim": "Adedeji's chapter 12 lists the mistakes that models make in HTML and CSS: invented elements and attributes, duplicate ids, interactive elements nested inside one another (a button inside a link), classes of a framework that the page does not load, unknown CSS properties, and var() that names a custom property nobody declared. A program can find each one. The last fails silently: under CSS Custom Properties Level 1, an undeclared custom property holds the guaranteed-invalid value, and a declaration that substitutes it with var() and no fallback becomes \"invalid at computed-value time\", so the property falls back to its inherited or initial value with no error.",
+   "mechanism": "Browsers recover from invalid markup and drop invalid declarations without an error, so the page still renders and the defect stays hidden until a person notices the missing style or a screen reader meets the broken structure.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Tell the builder: unique ids; every reference (#fragment, for, aria-labelledby, aria-describedby, aria-controls) points to an id that exists; only elements, attributes and properties that a specification defines; every var() names a token that tokens.css declares.",
+    "Treat each item as a candidate measure for the Fit check (an owner decision: it changes what the Fit check measures)."
+   ],
+   "antiPatterns": [
+    "color: var(--brand-primay) with a typo, which silently gives the inherited color.",
+    "<a href=\"/x\"><button>Go</button></a>.",
+    "Two elements with id=\"main\"."
+   ],
+   "howToCheck": {
+    "machine": "Parse the built page: list duplicate ids, references to absent ids, interactive descendants of interactive elements, and var() names absent from tokens.css; read the browser's dropped declarations through the CSS object model.",
+    "human": "Not needed for the listed items; a program finds them."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "The list comes from one practitioner book (grade C on its own). The var() behavior rests on the W3C CSS Custom Properties for Cascading Variables Module Level 1 (Candidate Recommendation Snapshot, 16 June 2022), whose sentences the builder read on 2026-12-08. The HTML standard's rules on unique ids and interactive content were not read: html.spec.whatwg.org is blocked by this environment's network rules, so that part rests on memory. The books were read in full by research helpers (AI subagents), not by a person; the field \"verified\": \"read-page\" means the helpers read the whole text, not that a person checked it."
+   },
+   "sources": [
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "W3C (2022). CSS Custom Properties for Cascading Variables Module Level 1, sections 2 and 3 (\"guaranteed-invalid value\"; \"invalid at computed-value time\"). Candidate Recommendation Snapshot.",
+     "url": "https://www.w3.org/TR/css-variables-1/",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "None of these checks exists in the Fit check today; adding one changes what the Fit check measures and needs the owner's decision. A var() with a fallback does not fail this way.",
+   "appliesTo": [
+    "fit-check",
+    "fitter",
+    "tokens"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "no-lazy-loading-on-the-first-screen",
+   "topic": "performance",
+   "principle": "Never lazy-load an image that is likely to be on the first screen",
+   "claim": "Adedeji's chapter 12 tells the model that \"All images must declare width and height and loading=\\\"lazy\\\"\". web.dev says the opposite for the first screen: \"Don't lazy-load images that are likely to be in-viewport when the page loads, especially LCP images.\" A lazy first image starts loading later, which delays the Largest Contentful Paint.",
+   "mechanism": "The browser waits for layout to know whether a lazy image is near the viewport before it requests it, so the image that is most likely to be the Largest Contentful Paint element starts loading late.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "lowers when the main image appears late (inference; not measured in the cited sources)",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Load the first-screen image eagerly (the default) and give it width and height.",
+    "Use loading=\"lazy\" only for images below the first screen."
+   ],
+   "antiPatterns": [
+    "loading=\"lazy\" on the hero image."
+   ],
+   "howToCheck": {
+    "machine": "Find the Largest Contentful Paint element at each width; if it is an image with loading=\"lazy\", report a deviation (Floor P5).",
+    "human": "Not needed; a program finds it."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "web.dev (Google's guidance for web developers) states it; the builder read the page on 2026-12-08. It is practitioner guidance from a large body, not a standard. Floor P5 already requires it."
+   },
+   "sources": [
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "web.dev. Browser-level image lazy loading for the web (\"Don't lazy-load images that are likely to be in-viewport when the page loads, especially LCP images.\").",
+     "url": "https://web.dev/articles/browser-level-image-lazy-loading",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "The book is wrong here and the repository is right; the record exists so that the book's rule is not copied into a prompt.",
+   "appliesTo": [
+    "performance",
+    "floors",
+    "fitter"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "user-invalid-for-error-timing",
+   "topic": "forms",
+   "principle": "Show a field's error after the person has interacted with it, not before",
+   "claim": "Selectors Level 4 defines :user-invalid and :user-valid: they \"represent an element with incorrect or correct input, respectively, but only after the user has significantly interacted with it.\" Styling errors with :user-invalid instead of :invalid stops an empty required field from showing an error before anyone types, without any script. Adedeji's book shows the problem (red fields on first load) that this selector solves.",
+   "mechanism": ":invalid matches as soon as the page loads, because an empty required field is already invalid. :user-invalid waits for the browser's own signal that the person has interacted with the field.",
+   "effects": {
+    "cognitiveLoad": "lowers when errors appear only after the person acts (inference; not measured in the cited sources)",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Style error states with :user-invalid, never with bare :invalid.",
+    "Keep the error text and aria-invalid in step with the visual state when a script is present."
+   ],
+   "antiPatterns": [
+    "input:invalid { border-color: red } on a form with required fields."
+   ],
+   "howToCheck": {
+    "machine": "Search the built CSS for :invalid selectors that are not :user-invalid.",
+    "human": "Load the form and confirm that no field shows an error before you type."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "W3C Selectors Level 4 states the definition; the builder read it on 2026-12-08. The document is a W3C Working Draft (22 January 2026), not a Recommendation, so the record takes grade B, not A. Browser support was not checked. The same draft says that the exact matching behavior is defined by the host language or the browser."
+   },
+   "sources": [
+    {
+     "citation": "W3C (2026). Selectors Level 4, section on :user-valid and :user-invalid. Working Draft, 22 January 2026.",
+     "url": "https://www.w3.org/TR/selectors-4/#user-pseudos",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Mockups contain no script (hard rule 6), so this selector is the only way a script-free page can delay error styling. Agrees with reference volume Version 2, section 4.2 (error timing).",
+   "appliesTo": [
+    "forms",
+    "states",
+    "craft-rules"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "style-state-from-its-attribute",
+   "topic": "states",
+   "principle": "Style a state from the attribute that announces it",
+   "claim": "Both books recommend that the selector for a visual state read the attribute that announces that state to assistive technology: [aria-expanded=\"true\"] for an open disclosure, [aria-current=\"page\"] for the current link, [aria-invalid=\"true\"] for a field in error. Ribeiro's chapter 4: \"The same attribute that communicates the component's state to a screen reader also drives its visual styling.\"",
+   "mechanism": "When one attribute drives both the look and the announcement, the two cannot disagree; a separate class (.is-open) can change without the attribute, which leaves the screen reader with a stale state.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Write state styles as attribute selectors on the announcing attribute.",
+    "Do not add a parallel state class."
+   ],
+   "antiPatterns": [
+    "A menu button that toggles .open but never updates aria-expanded."
+   ],
+   "howToCheck": {
+    "machine": "For each element with aria-expanded, toggle it and confirm that the attribute and the visible state change together.",
+    "human": "Operate each disclosure with a screen reader and confirm the announced state."
+   },
+   "evidence": {
+    "grade": "C",
+    "kind": "expert-opinion",
+    "strengthNote": "Two practitioner books agree; no study. WAI-ARIA defines the attributes but does not prescribe how to style them. The books were read in full by research helpers (AI subagents), not by a person; the field \"verified\": \"read-page\" means the helpers read the whole text, not that a person checked it."
+   },
+   "sources": [
+    {
+     "citation": "Ribeiro, C. R. (2026). Prompting Tailwind CSS for Frontend Development. Orange Education / AVA. ISBN 978-81-69646-36-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-tailwind-css-ribeiro-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Applies to builds that have script; the Mockup has none.",
+   "appliesTo": [
+    "states",
+    "craft-rules",
+    "fitter"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "palette-step-is-not-contrast",
+   "topic": "color",
+   "principle": "A framework's color step number says nothing about contrast",
+   "claim": "Both books pick button colors by palette step and present them as fixes. Recomputed with the WCAG 2 formula: white on Tailwind blue-500 (#3b82f6) is 3.68 to 1; yellow-600 (#ca8a04) on white is 2.94 to 1 (offered in Ribeiro's chapter 7 as a fix); white on #00bfa5 (Adedeji's chapter 3 \"stronger prompt\") is 2.33 to 1; white on #5bc0de is 2.09 to 1. Each fails the 4.5 to 1 minimum for normal text.",
+   "mechanism": "Palette steps are spaced for looks, not for luminance, and hues differ in luminance at the same step: yellow is far lighter than blue at the same number.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Take text and button colors from the Vision's tokens, whose contrast the Studio has computed.",
+    "Compute the ratio for any color pair that the Vision does not supply; never trust a step number."
+   ],
+   "antiPatterns": [
+    "\"Use bg-blue-500 text-white for accessible buttons.\""
+   ],
+   "howToCheck": {
+    "machine": "The Fit check's contrast measure (binding when Floor A1 applies).",
+    "human": "Not needed for solid colors; a person checks text over images and gradients."
+   },
+   "evidence": {
+    "grade": "A",
+    "kind": "law-or-standard",
+    "strengthNote": "The ratios follow from the WCAG 2.x relative-luminance formula, computed by the builder on 2026-12-08; the hex values of the Tailwind palette were not re-read in the package (the book's values were used). The 4.5 to 1 minimum is WCAG 2.2 success criterion 1.4.3."
+   },
+   "sources": [
+    {
+     "citation": "Ribeiro, C. R. (2026). Prompting Tailwind CSS for Frontend Development. Orange Education / AVA. ISBN 978-81-69646-36-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-tailwind-css-ribeiro-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2, success criterion 1.4.3 and the definition of relative luminance.",
+     "url": "https://www.w3.org/TR/WCAG22/#contrast-minimum",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "The contrast formula is WCAG 2.x, as hard rule 9 requires; no APCA figure is used.",
+   "appliesTo": [
+    "tokens",
+    "fit-check",
+    "buttons"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "tailwind-v4-facts",
+   "topic": "css",
+   "principle": "Check Tailwind facts against the version in use; version 3 habits break in version 4",
+   "claim": "Ribeiro's book promises Tailwind version 4 but teaches version 3 syntax. Read in the published package tailwindcss@4.3.5: the spacing unit is 0.25rem (so p-4 is 1rem, 16 px); lg: applies from 64rem upward (a min-width breakpoint, not a maximum); outline-none sets only outline-style: none, while outline-hidden also draws a 2 px outline in forced-colors mode; no bg-opacity or ring-opacity utility exists; Preflight does not remove the browser's focus outline; an unknown class in markup produces no error (\"Cannot apply unknown utility class\" is raised only for @apply).",
+   "mechanism": "Tailwind scans markup as text and generates CSS only for names it knows; a name it does not know produces nothing and no warning.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "When a project uses Tailwind (for example through the Vision's shadcn theme), check each utility against the installed version.",
+    "Use outline-hidden, not outline-none, when a design hides the outline and draws its own focus style."
+   ],
+   "antiPatterns": [
+    "focus:outline-none with no replacement focus style.",
+    "bg-opacity-50 in a version 4 project."
+   ],
+   "howToCheck": {
+    "machine": "Build the project's CSS and confirm that every class in the markup produced a rule.",
+    "human": "Tab through the page and confirm a visible focus style on every control."
+   },
+   "evidence": {
+    "grade": "B",
+    "kind": "expert-opinion",
+    "strengthNote": "Read by the builder on 2026-12-08 in the tool's own published files (theme.css, preflight.css, dist/lib.js of tailwindcss 4.3.5 from the npm registry); that is primary evidence of the tool's behavior but not a standard. tailwindcss.com is blocked by this environment's network rules, so the documentation was not read."
+   },
+   "sources": [
+    {
+     "citation": "Ribeiro, C. R. (2026). Prompting Tailwind CSS for Frontend Development. Orange Education / AVA. ISBN 978-81-69646-36-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-tailwind-css-ribeiro-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "tailwindcss 4.3.5, the npm package (theme.css, preflight.css, dist/lib.js), read on 2026-12-08.",
+     "url": "https://www.npmjs.com/package/tailwindcss",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Version-specific: review when the Vision's shadcn theme or the owner's projects move to another Tailwind version. The Fitter builds plain CSS, so this applies to the owner's own projects, not to the Fitter's page.",
+   "appliesTo": [
+    "vision-export",
+    "tokens",
+    "focus"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "invent-no-facts",
+   "topic": "copy",
+   "principle": "A builder must not invent facts about the business",
+   "claim": "Adedeji's chapter 3 fintech prompt asks the model for SOC 2 badges, testimonials and partner logos that nobody supplied, and both books' samples fill pages with invented ratings, quotes and figures. On a real business's page, an invented certification, testimonial, rating, address or opening hour is a false statement to its visitors.",
+   "mechanism": "A model fills every slot of a common page pattern; when the Brief lacks a fact, the most likely text is a plausible invention.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "lowers sharply when a visitor finds that a claim is false (inference; not measured)",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "Use only facts from the Brief and the Vision.",
+    "Leave a missing fact visibly missing (for example \"[opening hours: not supplied]\") and list it in judged.txt."
+   ],
+   "antiPatterns": [
+    "\"Rated 4.9 by 2,000 customers\" on a page whose Brief gives no rating.",
+    "A certification badge the owner never mentioned."
+   ],
+   "howToCheck": {
+    "machine": "Compare numbers, names and quoted sentences on the page with the Brief; report any that the Brief lacks.",
+    "human": "The owner reads every claim on the page before it goes live."
+   },
+   "evidence": {
+    "grade": "C",
+    "kind": "expert-opinion",
+    "strengthNote": "Observed in the books' own prompts and samples. Consumer-protection law on false endorsements was not checked for this record; reference volume Version 2, section 9.3, discusses the same risk. The books were read in full by research helpers (AI subagents), not by a person; the field \"verified\": \"read-page\" means the helpers read the whole text, not that a person checked it."
+   },
+   "sources": [
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    },
+    {
+     "citation": "Ribeiro, C. R. (2026). Prompting Tailwind CSS for Frontend Development. Orange Education / AVA. ISBN 978-81-69646-36-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-tailwind-css-ribeiro-2026.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "Placeholder text in the Mockup is the Studio's own and is marked as such; the rule binds the page that the Fitter builds.",
+   "appliesTo": [
+    "brief",
+    "copy",
+    "fitter"
+   ],
+   "reviewBy": "2027-12-08"
+  },
+  {
+   "id": "priority-ladder-for-conflicting-rules",
+   "topic": "prompting",
+   "principle": "Give the builder an order of priority for rules that conflict",
+   "claim": "Adedeji's chapter 3 tells the prompt writer to state which rule wins when two conflict, and to have the model \"implement the closest ... alternative\" when a request needs a banned technology. Without an order, the model picks one silently.",
+   "mechanism": "A model resolves a conflict by likelihood, not by importance, and reports the result as if no conflict existed.",
+   "effects": {
+    "cognitiveLoad": "unknown — not measured in the cited sources",
+    "satisfaction": "unknown — not measured in the cited sources",
+    "perceivedIntuitiveness": "unknown — not measured in the cited sources"
+   },
+   "designMoves": [
+    "In fit-build: state only the orders that the Vision itself states (a Floor requirement over mockup.html; VISION.md over the other six files).",
+    "Where two instructions inside VISION.md conflict, the builder keeps as much of both as it can and names both, and its choice, in judged.txt; the conflict then goes to the owner, never resolved in silence."
+   ],
+   "antiPatterns": [
+    "Copying a Mockup detail that breaks a Floor requirement because the Mockup \"shows it\"."
+   ],
+   "howToCheck": {
+    "machine": "Not measurable directly; the Fit check measures the outcome.",
+    "human": "Read judged.txt for each noted conflict and confirm the choice."
+   },
+   "evidence": {
+    "grade": "C",
+    "kind": "expert-opinion",
+    "strengthNote": "One practitioner book. The books were read in full by research helpers (AI subagents), not by a person; the field \"verified\": \"read-page\" means the helpers read the whole text, not that a person checked it."
+   },
+   "sources": [
+    {
+     "citation": "Adedeji, O. (2026). Prompting HTML and CSS for Frontend Development. Orange Education / AVA. ISBN 978-93-49887-74-9 (e-book). Read in full by two research helpers on 2026-12-08; analyses in docs/research/13-prompting-books/.",
+     "url": "docs/knowledge/sources/prompting-html-css-adedeji-2026.md",
+     "verified": "read-page"
+    }
+   ],
+   "caveats": "VISION.md has its own section \"How to read this file\"; the rule in fit-build must agree with it. A first version of this record (2026-12-08) ranked every Floor requirement above every craft rule and Decision; the Vision states no such order, and with Floor P13 it would have dropped the color transitions of craft rule short-moves, so the record was corrected the same day.",
+   "appliesTo": [
+    "fitter",
+    "floors",
+    "craft-rules",
+    "vision-export"
+   ],
+   "reviewBy": "2027-12-08"
+  }
+ ]
+}

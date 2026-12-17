@@ -10,7 +10,6 @@ import type { Option, Step, Tunable } from './catalog/types.js';
 import { A11Y_PROFILES, DEFAULT_PARAMS, FONTS, PARAM_RANGES, PARAM_VALUES, RETIRED_FONTS, assertKnownParams, type A11yProfile, type DesignParams } from './params.js';
 import { BRIEF_KEYS, BRIEF_MAX, cleanLoaded, type Brief } from './brief.js';
 import { SAMPLE_CONTENT, type SiteContent } from './templates/smallBusiness.js';
-import { deriveTokens, type DerivedTokens } from './tokens.js';
 import { cutUnits, visibleText } from './text.js';
 
 /** The version of the saved-project shape. Raise it on every change of shape, and add a migration and a fixture file for the old shape. */
@@ -75,7 +74,7 @@ const isoNow = (): string => new Date().toISOString();
 const GENERATED_ID = /^generated-\d{1,10}-\d{1,3}$/;
 
 export function createProject(name = 'Untitled project'): Project {
-  return { schemaVersion: SCHEMA_VERSION, name, template: 'small-business', a11y: 'advise', direction: null, base: { ...DEFAULT_PARAMS }, params: { ...DEFAULT_PARAMS }, decisions: {}, content: structuredCopy(SAMPLE_CONTENT) };
+  return { schemaVersion: SCHEMA_VERSION, name, template: 'small-business', a11y: 'enforce', direction: null, base: { ...DEFAULT_PARAMS }, params: { ...DEFAULT_PARAMS }, decisions: {}, content: structuredCopy(SAMPLE_CONTENT) };
 }
 
 /** True while a project still holds the sample texts, word for word. */
@@ -695,11 +694,6 @@ export function generateDirections(seed: number, count: number, avoid: DesignPar
   });
 }
 
-/** Tokens for the project's current state. */
-export function projectTokens(project: Project): DerivedTokens {
-  return deriveTokens(project.params, project.a11y);
-}
-
 export function nextStepId(stepId: string): string | null {
   const i = STEPS.findIndex((s) => s.id === stepId);
   return i >= 0 && i < STEPS.length - 1 ? (STEPS[i + 1]?.id ?? null) : null;
@@ -775,7 +769,7 @@ const SECTIONS = ['name', 'template', 'a11y', 'direction', 'base', 'params', 'de
 const SECTION_WORDS: Record<(typeof SECTIONS)[number], string> = {
   name: 'the project name',
   template: 'the kind of website',
-  a11y: 'the Contrast checks setting',
+  a11y: 'the setting “Use by people with disabilities”',
   direction: 'the Direction',
   base: 'the starting design values',
   params: 'the design values',

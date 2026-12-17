@@ -12,7 +12,7 @@ export function undoWords(now: Project, previous: Project, startName: string): {
   const first = touched[0];
   const quoted = (list: Step[]): string => list.map((st) => `“${st.name}”`).join(' and ');
   const start = startName;
-  // A change that touched no Step: the name, the Contrast checks setting, the Overlays, the texts of the page, or the three answers.
+  // A change that touched no Step: the name, the setting “Use by people with disabilities”, the Overlays, the texts of the page, or the three answers.
   // Saying "your earlier project is back" for one of them would overstate what Undo does.
   if (!whole && first) {
     return touched.length === 1
@@ -21,7 +21,7 @@ export function undoWords(now: Project, previous: Project, startName: string): {
   }
   if (!whole) {
     const small = now.name !== previous.name ? { preview: `Undo takes back: the project’s name goes back to “${plainName(previous.name)}”.`, done: `Undone: the project’s name is “${plainName(previous.name)}” again.` }
-      : now.a11y !== previous.a11y ? { preview: 'Undo takes back: the Contrast checks setting goes back to how it was.', done: 'Undone: the Contrast checks setting is back to how it was.' }
+      : now.a11y !== previous.a11y ? { preview: 'Undo takes back: the setting “Use by people with disabilities” goes back to how it was.', done: 'Undone: the setting “Use by people with disabilities” is back to how it was.' }
         : differs(overlaysOf(now), overlaysOf(previous)) ? { preview: 'Undo takes back: the Overlays go back to how they were.', done: 'Undone: the Overlays are back to how they were.' }
           : differs(now.content, previous.content) ? { preview: 'Undo takes back: the texts of the page go back to how they were.', done: 'Undone: the texts of the page are back to how they were.' }
             : differs(now.brief, previous.brief) ? { preview: 'Undo takes back: your three answers about the project go back to how they were.', done: 'Undone: your three answers about the project are back to how they were.' }

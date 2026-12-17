@@ -70,12 +70,12 @@ describe('undoWords: changes that touch no Step', () => {
     expect(w.steps).toEqual([]);
   });
 
-  it('names the Contrast checks setting', () => {
+  it('names the setting “Use by people with disabilities”', () => {
     const before = { ...base(), a11y: 'advise' as const };
     const after = { ...before, a11y: 'off' as const };
     const w = words(after, before);
-    expect(w.preview).toBe('Undo takes back: the Contrast checks setting goes back to how it was.');
-    expect(w.done).toBe('Undone: the Contrast checks setting is back to how it was.');
+    expect(w.preview).toBe('Undo takes back: the setting “Use by people with disabilities” goes back to how it was.');
+    expect(w.done).toBe('Undone: the setting “Use by people with disabilities” is back to how it was.');
   });
 
   it('names the Overlays', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PARAMS, DIRECTIONS, NOT_CHECKED, PAIRS, RADIUS_SLIDER_TOP, SMALL_BUSINESS_CSS, STEPS, TOKEN_OF, UNUSED_BY_MOCKUP, activeTunables, deriveTokens, resolvePatch, tokenNamesUsedByStylesheet, tokensToCss, unexpectedUnusedTokens, type DesignParams } from '../src/index.js';
-import { contrastHex, everyDesign, remeasure } from './helpers.js';
+import { DEFAULT_PARAMS, DIRECTIONS, NOT_CHECKED, PAIRS, RADIUS_SLIDER_TOP, SMALL_BUSINESS_CSS, STEPS, TOKEN_OF, activeTunables, deriveTokens, resolvePatch, tokensToCss, type DesignParams } from '../src/index.js';
+import { UNUSED_BY_MOCKUP, contrastHex, everyDesign, remeasure, tokenNamesUsedByStylesheet, unexpectedUnusedTokens } from './helpers.js';
 
 const designs = everyDesign();
 const direction = (id: string): DesignParams => DIRECTIONS.find((d) => d.id === id)!.params;
@@ -119,7 +119,7 @@ describe('contrast profiles', () => {
           // A figure is rounded down, so a failing pair never shows its requirement as its figure (finding T3-02).
           if (!pair.passes) expect(pair.ratio, where).toBeLessThan(pair.required);
           if (pair.passes) expect(measured, where).toBeGreaterThanOrEqual(pair.required);
-          // Under Enforce ("Fix for me") no pair stays below its requirement: measured on 2026-11-13, 0 of 56,405 pairs over these designs.
+          // Under Enforce ("Include, and fix colors") no pair stays below its requirement: measured on 2026-11-13, 0 of 56,405 pairs over these designs.
           if (profile === 'enforce') expect(pair.passes, where).toBe(true);
           checked++;
         }
