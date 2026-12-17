@@ -584,7 +584,7 @@ function spaceTokens(p: DesignParams): Record<string, string> {
   for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32]) out[`--space-${n}`] = rem(4 * n * p.density);
   out['--section-gap'] = rem(4 * (p.density >= 1.15 ? 36 : p.density <= 0.9 ? 18 : 26) * p.density);
   out['--page-max'] = p.contentWidth === 'narrow' ? '46rem' : p.contentWidth === 'wide' ? '84rem' : '68rem';
-  out['--measure'] = '65ch';
+  out['--measure'] = '50ch';
   // A narrow page has no room for two columns side by side in two places: the promise stood in a box so narrow that it
   // broke into seven lines, and the price list in a third of the page (the builder's look of 2026-11-15). On a narrow
   // page both take the full width; on every other width nothing changes.

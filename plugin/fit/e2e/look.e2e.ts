@@ -371,6 +371,23 @@ describe('The look: what prevents status 0 of the repair loop (decisions D95 and
   // a text drawn in fewer places are marked for a look and never block (decision D99).
   const SR_ONLY = '<span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">';
 
+  it('counts the drawn lines: the reference build holds none over 80 characters, and a planted long line is marked for a look and never blocks (decisions D112 and D113)', async () => {
+    const plain = await look(inputOf(reference));
+    for (const at of plain.look.widths) {
+      expect(at.lines.mockup.longest).toBeGreaterThan(20);
+      expect(at.lines.mockup.longest).toBeLessThanOrEqual(80);
+      expect(at.lines.build.over).toBe(0);
+    }
+    const sentence = 'A sentence that runs on and on across the whole window without a break so that its line holds far more characters than any reader can follow comfortably.';
+    const long = await look(inputOf(afterBodyTag(reference, `<p style="max-width:none;width:1200px;font:16px monospace;margin:0">${sentence}</p>`)));
+    const wide = long.look.widths.find((at) => at.width === 1280)!;
+    expect(wide.lines.build.over).toBeGreaterThanOrEqual(1);
+    expect(long.look.lookAt).toEqual(expect.arrayContaining([expect.stringMatching(/1280 pixels.*more than 80 characters/)]));
+    expect(long.look.blocking).toEqual([]);
+    expect(long.markdown).toContain('### Line length');
+    expect(long.markdown).not.toContain(sentence);
+  });
+
   it('gives the reference build status 0, with nothing that prevents it and nothing to look at', async () => {
     const result = await look(inputOf(reference));
     expect(result.status).toBe(0);

@@ -454,8 +454,8 @@ describe('text is rendered as text (hard rule 6)', () => {
       expect(text.match(forbidden)?.[0], file).toBeUndefined();
       for (const hit of text.match(/\bsrcdoc\s*=|\bsrcDoc=/g) ?? []) frameText.push(`${file}: ${hit}`);
     }
-    // A frame's document text is set in exactly three places: the two locked preview frames, and one fixed test frame.
-    expect(frameText.sort()).toEqual(['apps/studio/src/platform.ts: srcdoc =', 'apps/studio/src/preview.tsx: srcDoc=', 'apps/studio/src/preview.tsx: srcDoc=']);
+    // A frame's document text is set in exactly four places: the two locked preview frames, the measuring frame of decision D112 (no script runs), and one fixed test frame.
+    expect(frameText.sort()).toEqual(['apps/studio/src/platform.ts: srcdoc =', 'apps/studio/src/preview.tsx: srcDoc=', 'apps/studio/src/preview.tsx: srcDoc=', 'apps/studio/src/preview.tsx: srcDoc=']);
     // The checker fails the texts it must fail.
     for (const bad of ['el.innerHTML = x', "el['outerHTML']", 'document.writeln(x)', 'document . write(x)', 'new DOMParser()', 'range.createContextualFragment(x)', 'el.setHTMLUnsafe(x)']) expect(forbidden.test(bad), bad).toBe(true);
   });

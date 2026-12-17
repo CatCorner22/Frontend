@@ -36,7 +36,7 @@ const measure = (receipt: Receipt, id: string) => {
 };
 const deviationsOf = (receipt: Receipt): Record<string, number> => Object.fromEntries(SIX.map((id) => [id, measure(receipt, id).deviations]));
 const NONE = { requests: 0, colors: 0, typefaces: 0, radii: 0, content: 0, width: 0 };
-const measureTitles = ['Requests: the page asks for nothing from another site', 'Colors: every color that the page draws is a color of the Vision', 'Typefaces: every text names a typeface of the Vision', 'Corner radii: every drawn box uses a radius of the Vision', 'Contrast: measured, not required', 'Content: the three required texts of the Brief are where a person can read them', 'Width: the page is not wider than its window', 'Floors: the part of each requirement that a program can check', 'axe-core: barriers the program saw (information)'];
+const measureTitles = ['Requests: the page asks for nothing from another site', 'Colors: every color that the page draws is a color of the Vision', 'Typefaces: every text names a typeface of the Vision', 'Corner radii: every drawn box uses a radius of the Vision', 'Contrast: measured, not required', 'Content: the three required texts of the Brief are where a person can read them', 'Width: the page is not wider than its window', 'Floors: the part of each requirement that a program can check', 'axe-core: barriers the program saw (information)', 'Persuasion: patterns that can deceive (information)'];
 const replaceOnce = (text: string, from: string, to: string): string => {
   expect(text.split(from).length - 1, `"${from}" must stand in the page at least once to be damaged`).toBeGreaterThanOrEqual(1);
   return text.replace(from, to);
@@ -133,6 +133,33 @@ describe('Fit check: eight damages, each reported', () => {
   });
 });
 
+describe('Fit check: a scan for dark patterns, as information for a person (decision D112)', () => {
+  const files = filesOf(createProject('Persuasion'));
+  const reference = built(files['mockup.html'] ?? '');
+
+  it('lists nothing on the reference build, and its note says what the scan cannot see', async () => {
+    const { receipt } = await fit(inputOf(files, reference));
+    const scan = measure(receipt, 'persuasion');
+    expect(scan.items).toEqual([]);
+    expect(scan.information).toEqual([]);
+    expect(scan.deviations).toBe(0);
+    expect(scan.note).toContain('cannot');
+  });
+
+  it('lists a box checked in advance, urgency, a shaming decline, and an accept control far larger than the decline, and counts none as a deviation', async () => {
+    const planted = '<form><label><input type="checkbox" checked> Share my details with partners</label>'
+      + '<p>Only 2 left in stock, hurry!</p>'
+      + '<div><button type="button" style="width:400px;height:80px">Yes, save my seat</button><button type="button" style="width:90px;height:24px;font-size:10px">No thanks</button></div>'
+      + '<div><button type="button">Join</button><button type="button">No thanks, I don’t want to save</button></div></form>';
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${planted}</main>`)));
+    const scan = measure(receipt, 'persuasion');
+    expect(scan.deviations).toBe(0);
+    for (const pattern of [/checked when the page opens/, /^Urgency or scarcity wording/, /shames/, /times the area/]) {
+      expect(scan.information.some((line) => pattern.test(line)), String(pattern)).toBe(true);
+    }
+  });
+});
+
 describe('Fit check: refusals and faults of the build', () => {
   const files = filesOf(createProject('Refusals'));
   const mockup = built(files['mockup.html'] ?? '');
@@ -164,7 +191,8 @@ describe('Fit check: refusals and faults of the build', () => {
     expect(receipt.loadFailures.map((f) => f.width).sort((a, b) => a - b)).toEqual([375, 375, 768, 768, 1280, 1280]);
     // "Not measured" is never "no deviation": every measure that counts says that both windows were not measured, and the status is 1.
     // axe-core is information only (E6): it does not mark widths "not measured".
-    for (const m of receipt.measured) if (m.id !== 'axe') expect(m.notMeasured, m.id).toBeGreaterThanOrEqual(2);
+    // axe-core and the scan for persuasion are information only and count nothing as not measured.
+    for (const m of receipt.measured) if (m.id !== 'axe' && m.id !== 'persuasion') expect(m.notMeasured, m.id).toBeGreaterThanOrEqual(2);
   }, 60_000);
 
   it('records an error that the page throws while it loads, and still measures', async () => {

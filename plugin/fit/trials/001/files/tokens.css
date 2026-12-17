@@ -1,4 +1,4 @@
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 0fabf790. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4a9c4ba0. */
 :root {
   --bg: #f7faff;
   --surface: #ffffff;
@@ -104,7 +104,7 @@
   --space-32: 9.2rem;
   --section-gap: 10.35rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 14px;

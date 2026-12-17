@@ -2,7 +2,7 @@
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
 
-Fingerprint of the design values: `0059c6f8`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: `4a3d4084`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## How to read this file
 

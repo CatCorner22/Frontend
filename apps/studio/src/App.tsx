@@ -1,12 +1,13 @@
 import {
-  DIRECTION_GROUPS, DIRECTIONS, FONTS, NOT_CHECKED, OVERLAYS, OWN_NAME_MAX, OWN_TEXT_MAX, VISION_FILES, STEPS, activeTunables, isSampleContent, plainName, sampleTextsLeft, zipFiles, BRIEF_KEYS, BRIEF_MAX, ITEM_LIMITS, LIST_LIMITS, NAV_WORD_MAX, REQUIRED_TEXTS, SAMPLE_CONTENT, TEXT_LIMITS, canAddContentItem, canRemoveContentItem, emphasisIsInHeadline, asDirection, conflicts, craftReport, findDirection, writeVision, ownDirectionsFile, findOverlay, findSkin, findStep, heldOptionId, matchingOptionId, nearestSliderValue, nextSliderValue, overlaysOf, researchReport, resolvePatch, startDeparture, skinParams, skinsOf, toCss,
-  type A11yProfile, type BriefKey, type ContentList, type ContentTextKey, type DesignParams, type Direction, type FontId, type MockupFocus, type VisionFile, type Project, type SourceRef, type Step, type TokenIssue, type Tunable,
+  DIRECTION_GROUPS, DIRECTIONS, FONTS, NOT_CHECKED, OVERLAYS, OWN_NAME_MAX, OWN_TEXT_MAX, VISION_FILES, STEPS, activeTunables, isSampleContent, plainName, sampleTextsLeft, zipFiles, BRIEF_KEYS, BRIEF_MAX, ITEM_LIMITS, LIST_LIMITS, NAV_WORD_MAX, REQUIRED_TEXTS, SAMPLE_CONTENT, TEXT_LIMITS, canAddContentItem, canRemoveContentItem, emphasisIsInHeadline, asDirection, conflicts, craftReport, evidenceMix, findDirection, loadReport, LOAD_VIEW, writeVision, ownDirectionsFile, findOverlay, findSkin, findStep, heldOptionId, matchingOptionId, nearestSliderValue, nextSliderValue, overlaysOf, researchReport, resolvePatch, startDeparture, skinParams, skinsOf, toCss,
+  type A11yProfile, type BriefKey, type ContentList, type ContentTextKey, type DesignParams, type Direction, type FontId, type LoadCounts, type MockupFocus, type VisionFile, type Project, type SourceBasis, type SourceRef, type Step, type TokenIssue, type Tunable,
 } from '@refraction/core';
 import { Component, Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { LICENSE_TEXTS, MIT_COPYRIGHT_PLACEHOLDER, NOTICES } from './notices.generated';
 import { fontFaceCss } from './fonts';
 import { copyText, fileNameFor, loadOwnDirections, probePreviews, readBackups, removeBackup, saveFile, storedProjectText, type KeptCopy } from './platform';
-import { LargePreview, Thumbnail, mockupHtml, tokensFor } from './preview';
+import { LargePreview, MeasuringFrame, Thumbnail, mockupHtml, tokensFor } from './preview';
+import { countLoad } from './load';
 import { CURRENT, DEVICE_WIDTH, appliedCardId, directionName, paramsForCard, stepOf, useStudio, type Device, type StudioState } from './store';
 import { STUDIO_PARAMS, applyStudioTheme, installSpecimenFonts } from './theme';
 
@@ -707,7 +708,10 @@ function StepsView(): React.JSX.Element {
       <Rail />
       <main className="stage" id="main" tabIndex={-1}>
         <div className="step-head">
-          <p className="eyebrow">{STAGE_NAME[step.stage]} · Step {index + 1} of {STEPS.length} · {step.name}</p>
+          <div className="eyebrow-row">
+            <p className="eyebrow">{STAGE_NAME[step.stage]} · Step {index + 1} of {STEPS.length} · {step.name}</p>
+            <EvidenceBar sources={step.sources} />
+          </div>
           <h1 id="step-title">{step.title}</h1>
           <p className="teach">{step.teach}</p>
           <details className="source">
@@ -1535,6 +1539,7 @@ function SummaryView(): React.JSX.Element {
             })}
           </ul>
         </section>
+        <LoadSection />
         {(clashes.length > 0 || html.issues.length > 0) && (
           <section className="notes" aria-labelledby="notes-heading">
             <h2 id="notes-heading">Notes on this design</h2>
@@ -1669,5 +1674,66 @@ export function App(): React.JSX.Element {
       </ScreenBoundary>
       <ConfirmDialog />
     </div>
+  );
+}
+
+/** Short names for the evidence bar; the full names stay in BASIS_LABEL under “where this guidance comes from”. */
+const BASIS_SHORT: Record<SourceBasis, string> = {
+  read: 'read in full',
+  abstract: 'study summary',
+  snippet: 'search snippet',
+  'owner-file': 'your own file',
+  builder: 'assistant’s judgment',
+};
+
+/** The evidence bar (decision D112): how the sources of one Step are known, as counts. */
+function EvidenceBar({ sources }: { sources: readonly SourceRef[] }) {
+  const total = sources.length;
+  if (total === 0) return null;
+  return (
+    <div className="evidence">
+      <ul className="evidence-bar" aria-label="How the sources of this Step are known" title="How each source of this Step is known. The list under “What changes on this Step” names every source.">
+        {evidenceMix(sources).map((part) => (
+          <li key={part.basis} className={`evidence-part basis-${part.basis}`}>{part.count} of {total}: {BASIS_SHORT[part.basis]}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The cognitive-load counts of the first screen (decision D112), measured in a hidden frame of LOAD_VIEW's size. */
+function LoadSection() {
+  const s = useStudio();
+  const html = useMemo(() => mockupHtml(s.project, s.project.params, { wireframe: false, focus: 'top', still: true }).html, [s.project]);
+  const [counts, setCounts] = useState<LoadCounts | null>(null);
+  const report = loadReport(counts);
+  return (
+    <section aria-labelledby="load-heading">
+      <h2 id="load-heading">What the first screen asks of the mind</h2>
+      <p className="hint">The Studio counts what the first screen of the sample website holds, in a window of {LOAD_VIEW.width} by {LOAD_VIEW.height} pixels, and holds each count against a budget from your book “Frontend Everything”. Its author calls the budgets a proposal, so each line is advice; none of them changes your design.</p>
+      <MeasuringFrame
+        html={html}
+        width={LOAD_VIEW.width}
+        height={LOAD_VIEW.height}
+        onLoad={(doc) => {
+          // The letters change the count of lines and words only after the typefaces have loaded.
+          void doc.fonts.ready.then(() => setCounts(countLoad(doc, LOAD_VIEW.width, LOAD_VIEW.height)));
+        }}
+      />
+      {report === null ? <p className="hint">Counting…</p> : (
+        <ul className="load-list">
+          {report.map((result) => (
+            <li key={result.rule.count} data-holds={result.holds}>
+              <details className="source">
+                <summary><strong>{result.holds ? 'Holds' : 'Does not hold'}:</strong> {result.rule.name}. <span className="found">{result.found}</span></summary>
+                <p><strong>Why the budget exists:</strong> {result.rule.why}</p>
+                <p><strong>How strong the guidance is:</strong> {EVIDENCE_LABEL[result.rule.evidence]}. Written on {result.rule.reviewed}; no person has reviewed it yet.</p>
+                <ul><li>{result.rule.source.text} <em>({BASIS_LABEL[result.rule.source.basis]})</em></li></ul>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

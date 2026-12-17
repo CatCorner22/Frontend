@@ -12,6 +12,7 @@ import {
   type ContentList, type ContentTextKey, type DesignParams, type FontId, type MockupFocus, type SiteContent,
 } from '@refraction/core';
 import { chromium, type Browser, type Page } from 'playwright';
+import { LINE_CHARACTERS_MAX, LINE_CHARACTERS_READ, readLines, type LineCount } from '../../../plugin/fit/src/lines.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
@@ -95,6 +96,31 @@ const STILL_TWINS: Record<string, string> = {
 };
 /** Steps that change paint only: nothing may move. */
 const PAINT_ONLY = ['neutral', 'accent', 'color-strategy', 'theme', 'contrast', 'atmosphere', 'button-finish', 'display-treatment', 'radius'];
+
+describe('Mockup: line length, counted on the drawn lines (decisions D112 and D113)', () => {
+  // Every Direction, and every letter style as the reading text of the first Direction: the digit 0 is wider in some letter styles.
+  const designs: { name: string; params: DesignParams }[] = [
+    ...DIRECTIONS.map((d) => ({ name: d.name, params: d.params })),
+    ...(Object.keys(FONTS) as FontId[]).map((fontBody) => ({ name: `letter style ${fontBody}`, params: { ...DIRECTIONS[0]!.params, fontBody } })),
+  ];
+  it(`draws no line of more than ${String(LINE_CHARACTERS_MAX)} characters at 375, 768 and 1280 pixels`, async () => {
+    const tooLong: string[] = [];
+    try {
+      for (const width of [375, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const design of designs) {
+          await show(mockup(design.params, 'services'));
+          const count = await page.evaluate(`(${readLines.toString()})(${String(LINE_CHARACTERS_MAX)}, ${String(LINE_CHARACTERS_READ)})`) as LineCount;
+          expect(count.lines, `${design.name} at ${String(width)} pixels`).toBeGreaterThan(10);
+          if (count.over > 0) tooLong.push(`${design.name} at ${String(width)} pixels: longest line ${String(count.longest)} characters`);
+        }
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(tooLong).toEqual([]);
+  }, 600_000);
+});
 
 describe('Mockup: every Option shows (M3 exit test)', () => {
   for (const step of STEPS) {

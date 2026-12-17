@@ -91,7 +91,7 @@ export const RESEARCH_RULES: readonly ResearchRule[] = [
     id: 'line-length',
     name: `Paragraphs are at most ${LINE_LETTERS_MAX} characters wide`,
     why: 'At the end of a long line the eye must travel far back and can land on the wrong line. The studies of reading on screens are small and partly disagree (in some, longer lines were read faster); understanding and the readers’ own preference favored moderate lines of about 50 to 80 characters, and the published accessibility guideline names 80 as its upper limit.',
-    notChecked: 'The Studio reads the limit that the design sets for paragraphs; it does not count the letters of each line on each screen width. The short opening paragraph under a heading follows another limit (a fixed width of 736 pixels) and is not measured. On a narrow phone a line holds far fewer letters; at about 13 letters per line a reader has already lost about a fifth of the fastest reading speed.',
+    notChecked: 'The Studio reads the limit that the design sets for paragraphs. That limit is counted with the digit 0, which is wider than an average letter, so a line holds more characters than the limit says: a limit of 65 drew lines of up to 86 characters; the limit is therefore 50, and a browser test counts the drawn lines of every Direction and letter style at three screen widths (at most 74 characters on 2026-12-12). The Fitter counts the drawn lines of the built page. The short opening paragraph under a heading follows another limit (a fixed width of 736 pixels) and is not measured. On a narrow phone a line holds far fewer letters; at about 13 letters per line a reader has already lost about a fifth of the fastest reading speed.',
     binding: true,
     setBy: 'template',
     evidence: 'convention',

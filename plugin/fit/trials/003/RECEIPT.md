@@ -1,8 +1,8 @@
 # Fit check receipt
 
-Fingerprint of the Vision that this receipt measured against: `0fabf790`. The build: 22625 bytes, SHA-256 `e4efc468a119001634e8de8e79fa74d580641153e7b22a2060adf71c0359570b`. Window widths: 375, 768, 1280 pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended (the program waits at most three seconds for them), and two seconds later.
+Fingerprint of the Vision that this receipt measured against: `4a9c4ba0`. The build: 22625 bytes, SHA-256 `e4efc468a119001634e8de8e79fa74d580641153e7b22a2060adf71c0359570b`. Window widths: 375, 768, 1280 pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended (the program waits at most three seconds for them), and two seconds later.
 
-Vision files read: `VISION.md` SHA-256 `dfd6dd6ed08bc6db6ad46526b827612d4ac510b914278a2c67ff86aa563e1bbc`; `tokens.css` SHA-256 `1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284`; `tokens.json` SHA-256 `a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f`; `mockup.html` SHA-256 `cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e`. Floor requirements read from `VISION.md`: 0.
+Vision files read: `VISION.md` SHA-256 `2e7cb274113b257ec7280cfaa6527af0b2b4ef4fc2a2748547771c3f3dd6e524`; `tokens.css` SHA-256 `89118849d0ff4e31f43ff7db793c503dc1c3fd58121ea37b2f24913a379ffa65`; `tokens.json` SHA-256 `964635e412776d4d733e45124c91b31d573d25756cd0434f2498c9c4c850673e`; `mockup.html` SHA-256 `6b678895eebbbb004505069d5639e8b2362785e63d4496009a039dedd56e9d7c`. Floor requirements read from `VISION.md`: 0.
 
 This is a first check: no repair round came before it.
 
@@ -71,6 +71,10 @@ Not checked: none of the 48 Floor requirements that the Vision writes. The Visio
 ### axe-core: barriers the program saw (information)
 
 0 deviations; 0 not measured. axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.
+
+### Persuasion: patterns that can deceive (information)
+
+0 deviations; 0 not measured. The program scanned each reading of the page for patterns that can deceive a visitor: a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the decline control beside it. The program cannot tell whether a stated scarcity is true, cannot see a pattern that spans several pages, and reads words in English only; an empty list proves nothing. Each line is for a person to look at. This measure does not change the status.
 
 ### The page’s own scripts
 

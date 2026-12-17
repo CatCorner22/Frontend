@@ -26,6 +26,7 @@ import { readBrief } from './collect.ts';
 import { contrastRatio, hundredthsDown } from './color.ts';
 import { LAUNCH_ARGS, WIDTHS } from './fit.ts';
 import { fenceFor } from './receipt.ts';
+import { LINE_CHARACTERS_MAX, LINE_CHARACTERS_READ, readLines, type LineCount } from './lines.ts';
 import { FitError, parseJson, readDesignValues } from './vision.ts';
 
 export { FitError } from './vision.ts';
@@ -142,6 +143,8 @@ export interface LookWidth {
   typefaces: LookTypeface[];
   /** Whether each of the three required texts is drawn, in the order of `REQUIRED_TEXTS`. */
   texts: LookText[];
+  /** The drawn lines of running text of the build and of the Mockup, counted in characters (decisions D112 and D113). */
+  lines: { build: LineCount; mockup: LineCount };
 }
 
 export interface Look {
@@ -561,7 +564,7 @@ interface TextShots {
   after: Buffer | null;
 }
 
-type Drawn = { png: Buffer; height: number; cut: boolean; typefaces: Omit<LookTypeface, 'file'>[]; brief?: string[]; shots?: TextShots | null };
+type Drawn = { png: Buffer; height: number; cut: boolean; lines: LineCount; typefaces: Omit<LookTypeface, 'file'>[]; brief?: string[]; shots?: TextShots | null };
 
 const finite = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
@@ -663,6 +666,10 @@ async function draw(browser: Browser, html: string, width: number, ms: number, r
     const facts = await inOwnWorld<PageFacts>(page, `(${readPage.toString()})(${JSON.stringify(families)})`, ms);
     const height = Math.max(1, Math.round(Number(facts.height) || 0));
     const cut = height > MAX_HEIGHT;
+    // The lines are counted before the texts are hidden for the pictures. A page that does not answer gives no count, not a failure.
+    const counted = await inOwnWorld<LineCount>(page, `(${readLines.toString()})(${String(LINE_CHARACTERS_MAX)}, ${String(LINE_CHARACTERS_READ)})`, ms).catch(() => null);
+    const whole = (n: unknown): number => Math.max(0, Math.round(Number(n) || 0));
+    const lines: LineCount = { longest: whole(counted?.longest), over: whole(counted?.over), lines: whole(counted?.lines), cut: counted === null || counted.cut === true };
     const shoot = (): Promise<Buffer> => within(page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide', clip: { x: 0, y: 0, width, height: Math.min(height, MAX_HEIGHT) }, timeout: ms }), ms + 1000, 'the page did not answer');
     let brief: string[] | undefined;
     if (texts.brief) {
@@ -672,7 +679,7 @@ async function draw(browser: Browser, html: string, width: number, ms: number, r
     // Where scripts do not run at all, there is nothing to hold still (and the browser's setting must not be changed back).
     const { png, shots } = texts.wanted ? await shootTexts(page, texts.wanted, shoot, ms, runScripts) : { png: await shoot(), shots: undefined };
     const typefaces = (Array.isArray(facts.typefaces) ? facts.typefaces : []).map((t, at) => ({ family: families[at] ?? '', texts: Math.max(0, Math.round(Number(t.texts) || 0)), drawn: typeof t.drawn === 'boolean' ? t.drawn : null, fromFile: t.fromFile === true, device: t.device === true }));
-    return { png, height, cut, typefaces, ...(brief ? { brief } : {}), ...(shots !== undefined ? { shots } : {}) };
+    return { png, height, cut, lines, typefaces, ...(brief ? { brief } : {}), ...(shots !== undefined ? { shots } : {}) };
   } finally {
     await within(context.close(), 5000, 'close').catch(() => undefined);
   }
@@ -1092,6 +1099,11 @@ function verdictOf(widths: readonly LookWidth[]): { blocking: string[]; lookAt: 
       }
     }
   });
+  // A long line makes reading harder but is no missing page: it is marked for a look and never blocks (decision D112).
+  for (const at of widths) {
+    const count = at.lines.build;
+    if (count.over > 0) lookAt.push(`At ${String(at.width)} pixels, ${String(count.over)} drawn ${count.over === 1 ? 'line' : 'lines'} of the build ${count.over === 1 ? 'holds' : 'hold'} more than ${String(LINE_CHARACTERS_MAX)} characters (the longest holds ${String(count.longest)}); narrow the text block, for example with the Vision’s \`--measure\`, and look at the pictures.`);
+  }
   return { blocking, lookAt };
 }
 
@@ -1201,6 +1213,17 @@ export function lookMarkdown(look: Look): string {
     if (look.fontsGiven) out.push('The program was given font files and answered the page’s requests for them at the site’s own address.', '');
     else if (needsFiles) out.push('The program was given no font files. A built page is one file and ships no font, so a typeface that the page loads from the site’s own address is not drawn here; give the files (`--fonts`) to see the letters that visitors will see.', '');
   }
+  out.push('### Line length', '');
+  if (look.widths.length === 0) out.push('Not read.', '');
+  else {
+    out.push('| Window width | Build: longest line | Build: lines over the limit | Mockup: longest line |', '|---|---|---|---|');
+    for (const at of look.widths) {
+      const build = at.lines.build;
+      const note = build.cut ? ' (not every line was counted)' : '';
+      out.push(`| ${String(at.width)} pixels | ${String(build.longest)} characters${note} | ${String(build.over)} of ${String(build.lines)} | ${String(at.lines.mockup.longest)} characters |`);
+    }
+    out.push('', `The program counts the characters of each line of running text as the browser drew it, without buttons, fields, and pictures. The limit is ${String(LINE_CHARACTERS_MAX)} characters, from WCAG 2.x success criterion 1.4.8 (level AAA, which the Floors do not require); for Chinese, Japanese, and Korean text that criterion sets 40. A limit set in \`ch\` counts the digit 0, which is wider than an average letter, so a line holds more characters than its limit says.`, '');
+  }
   out.push('### The three required texts: drawn or not', '');
   if (look.widths.length === 0) out.push('Not read.', '');
   else {
@@ -1302,6 +1325,7 @@ export async function look(input: LookInput): Promise<LookResult> {
           colors: read.colors.map((color) => ({ hex: hexOf(color.rgb), percent: oneDecimal(color.share), nearest: color.nearest ? hexOf(color.nearest) : '' })),
           typefaces: built.typefaces.map((face) => ({ ...face, file: withFile.has(face.family.toLowerCase()) })),
           texts: textsOf(wanted, built.shots, drawn, Math.min(built.height, MAX_HEIGHT)),
+          lines: { build: built.lines, mockup: reference.lines },
         });
         pictures.push({ name: `compare-${String(width)}.png`, width, kind: 'compare', what: 'The whole Mockup, the whole build, and the places where their pictures differ (marked in pink on a pale build), side by side and made small', png: Buffer.from(read.compare, 'base64') });
         read.strips.forEach((strip, at) => {
