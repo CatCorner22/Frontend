@@ -3501,6 +3501,8 @@ describe('Studio: the Vision on the Summary (SPEC.md section 2.6)', () => {
     }
     expect(inside).toEqual(core);
     expect(await page.locator('#vision [role="status"]').innerText()).toContain('one archive file with all seven files inside');
+    const [privateFile] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a separate project file' }).click()]);
+    expect(JSON.parse(readFileSync(await privateFile.path(), 'utf8'))).toEqual(await stored(page));
     expect(errors).toEqual([]);
     await context.close();
   });

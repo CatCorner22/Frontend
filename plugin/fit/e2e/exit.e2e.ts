@@ -71,7 +71,7 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(faults).toEqual([]);
   }, 1_800_000);
 
-  it('reads from VISION.md which requirements are written: all 56 with "Include, and fix colors", 36 without the Floor for people with disabilities', () => {
+  it('reads from VISION.md which requirements are written: all 57 with "Include, and fix colors", 37 without the Floor for people with disabilities', () => {
     expect(writtenFloorIds(files['VISION.md'] ?? '')).toEqual(FLOOR_RULES.map((r) => r.id));
     const lenient = writeVision({ ...strict(), a11y: 'advise' });
     expect(writtenFloorIds(lenient['VISION.md'] ?? '')).toEqual(FLOOR_RULES.filter((r) => r.floor !== 'people').map((r) => r.id));
@@ -84,7 +84,9 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
     expect(Object.keys(CHECKED_PART)).toHaveLength(38);
     const { receipt, markdown, status } = await fit({ files, html: reference, browser });
     const unchecked = FLOOR_RULES.map((r) => r.id).filter((id) => CHECKED_PART[id] === undefined);
-    expect(unchecked).toHaveLength(18);
+    // 19 since requirement S12 (a privacy notice; decision D107), of which the program checks no part.
+    expect(unchecked).toHaveLength(19);
+    expect(unchecked).toContain('S12');
     const last = receipt.stillNeedsPerson.at(-1) ?? '';
     expect(last).toContain(`It checked nothing of ${unchecked.join(', ')}`);
     expect(measure(receipt, 'floors').note).toContain('Passing that part does not show that the page meets the requirement');

@@ -8,11 +8,11 @@ const withSetting = (a11y: 'off' | 'advise' | 'enforce'): Project => ({ ...apply
 const section7 = (md: string): string => md.slice(md.indexOf('## 7. Floors'), md.indexOf('## 8. '));
 
 describe('the Floor records', () => {
-  it('has five Floors, in order, with plain text, and 56 requirements', () => {
+  it('has five Floors, in order, with plain text, and 57 requirements', () => {
     expect(FLOORS.map((f) => f.id)).toEqual(['people', 'page', 'host', 'search', 'speed']);
     for (const floor of FLOORS) { expect(floor.name.length).toBeGreaterThanOrEqual(5); expect(floor.what.length).toBeGreaterThan(30); }
-    expect(FLOOR_RULES).toHaveLength(56);
-    expect(Object.fromEntries(FLOORS.map((f) => [f.id, floorRules(f.id).length]))).toEqual({ people: 20, page: 11, host: 5, search: 10, speed: 10 });
+    expect(FLOOR_RULES).toHaveLength(57);
+    expect(Object.fromEntries(FLOORS.map((f) => [f.id, floorRules(f.id).length]))).toEqual({ people: 20, page: 12, host: 5, search: 10, speed: 10 });
   });
 
   it('gives every requirement an id, a text, what a person must still check, a source on an approved host with a short quotation, a grade, and a review date', () => {
@@ -192,6 +192,23 @@ describe('Floor edition 4 (decision D97: swarm findings A2-01, A2-02, A2-03, A2-
     if (!found) throw new Error(`no ${id}`);
     return found;
   };
+
+  it('asks every form that collects personal data for a link to the owner’s privacy notice and a sentence on where the data goes (decision D107, row SW-A5-11)', () => {
+    const s12 = rule('S12');
+    expect(s12.floor).toBe('page');
+    expect(s12.text).toMatch(/privacy notice/);
+    expect(s12.text).toMatch(/where the data goes|where its data goes/);
+    // No made-up address: where the owner gave none, the builder says so in the report.
+    expect(s12.text).toMatch(/report to the owner/);
+    expect(s12.person).toMatch(/law/);
+    expect(s12.source.url).toBe('https://developer.mozilla.org/en-US/docs/Web/Privacy');
+    expect(s12.source.text).toBe('When providing you with data, your users should be given an opportunity to read your privacy policy');
+    expect(s12.evidence).toBe('convention');
+    expect(s12.standard).toBe(false);
+    expect(s12.reviewed).toBe('2026-12-17');
+    // A new requirement leaves the wording of every other one as it was, so the edition stays 4 and older Visions stay readable.
+    for (const a11y of ['enforce', 'off'] as const) expect(section7(visionMd({ ...createProject('Privacy'), a11y }))).toMatch(/\*\*S12\.\*\*/);
+  });
 
   it('is edition 4, and every changed requirement carries the date of its new review', () => {
     expect(FLOORS_EDITION).toBe(4);

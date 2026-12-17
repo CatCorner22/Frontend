@@ -108,16 +108,28 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
-### 2026-12-17: four enhancements from the owner's book (decisions D112 and D113; SPEC.md section 2.33; features F040 to F043)
+### 2026-12-17: four enhancements from the owner's book (decisions D112 and D113; SPEC.md section 2.35; features F041 to F044)
 
 The first build of 2026-12-12 was lost with its machine before it was committed; this is the rebuild, on the owner's word "Proceed".
 
-- **F040, evidence bar.** Each Step shows "N of M: read in full / study summary / search snippet / your own file / assistant’s judgment" beside its eyebrow line (`evidenceMix` in the core). It takes no row of its own, so the large preview keeps its height (finding FTU-17).
-- **F041, line length.** `--measure` is 50ch (was 65ch). A Mockup test counts the drawn lines of 38 Directions and 15 letter styles at 375, 768 and 1280 pixels: at 65ch the longest line held 90 characters; at 50ch, 74. Preview Current Design counts the drawn lines of the build (`plugin/fit/src/lines.ts`) and lists a line over 80 characters under "Look at these"; it never blocks.
-- **F042, cognitive-load counts.** The Summary shows six counts of the Mockup's first screen at 1280 by 800 pixels against the book's budgets (`LOAD_RULES`, graded "expert opinion"), measured in a hidden frame sandboxed with `allow-same-origin` only.
-- **F043, dark-pattern scan.** The Fit check's new measure "Persuasion" lists a pre-checked box for sharing or offers, urgency wording, a shaming decline, and an accept control at least 3 times the area of its decline, as information; deviations stay 0.
+- **F041, evidence bar.** Each Step shows "N of M: read in full / study summary / search snippet / your own file / assistant’s judgment" beside its eyebrow line (`evidenceMix` in the core). It takes no row of its own, so the large preview keeps its height (finding FTU-17).
+- **F042, line length.** `--measure` is 50ch (was 65ch). A Mockup test counts the drawn lines of 38 Directions and 15 letter styles at 375, 768 and 1280 pixels: at 65ch the longest line held 90 characters; at 50ch, 74. Preview Current Design counts the drawn lines of the build (`plugin/fit/src/lines.ts`) and lists a line over 80 characters under "Look at these"; it never blocks.
+- **F043, cognitive-load counts.** The Summary shows six counts of the Mockup's first screen at 1280 by 800 pixels against the book's budgets (`LOAD_RULES`, graded "expert opinion"), measured in a hidden frame sandboxed with `allow-same-origin` only.
+- **F044, dark-pattern scan.** The Fit check's new measure "Persuasion" lists a pre-checked box for sharing or offers, urgency wording, a shaming decline, and an accept control at least 3 times the area of its decline, as information; deviations stay 0.
 - **Stored records remade:** the core snapshots and `docs/reference/directions.md` (width and fingerprints only), trials 001 to 003 (fingerprint and the new measure; no deviation count changed), `plugin/fit/trials/reference-floors/`, and the visual baselines.
 - **Not yet done:** the three red-team reviewers and the `reviewer` helper (hard rule 12; ask the owner first, decision D55). The features stay `"passes": false` until those reviews and the full checks are done.
+
+### 2026-12-17: feature F040: a privacy requirement, S12, in the Floor for the page's security (decision D107)
+
+- **What changed.** The Catalog holds requirement S12: every form that collects personal data shows a link to the owner's privacy notice and one sentence on where the data goes; with no address or words from the owner, the builder points the link at `#privacy`, promises nothing, and says in its report that both are missing. Source: MDN Web Docs, "Privacy on the web", read in full on 2026-12-17. Every Vision now writes 57 requirements (37 under "Leave out"). Requirement: `SPEC.md` section 2.34. Row SW-A5-11, repaired.
+- **What did not change.** The edition stays 4 (no other requirement's wording changed), so Visions written before today stay readable by the Fit check. The Fit check checks no part of S12; its receipt lists S12 among the requirements it checked nothing of. The Mockup does not change.
+- **Changed with it.** The stored `VISION.md` texts of the unit tests (S12 added, nothing else), `plugin/fit/trials/reference-floors/VISION.md`, two counts in Fitter tests, the guarantees reference (version 1.40) and `docs/reference/ui-ux-reference-v2.md`.
+- **Evidence.** `npm run check`: 384 of 384 pass. `npm run e2e` on the building machine: 7 files, 629 of 629 pass, exit status 0.
+- **Tests (written first; each failed before the record existed).** "asks every form that collects personal data ..." in `packages/core/test/floors.test.ts`; "names a checked part only ..." in `plugin/fit/e2e/exit.e2e.ts` (19 unchecked, S12 among them; it failed with the record taken out).
+
+### 2026-12-17: D111 built (the project file as a separate download), recorded here
+
+- Pull request 42 was merged as commit `f421dd9`. Its content follows decision D111, not its own title: the Summary has a button "Save a separate project file" beside the seven-file archive, and the Vision stays at seven files. `SPEC.md` section 2.33 records it. The commit title ("the archive of a Vision carries its project file as an eighth file") describes the earlier plan of D105 and is wrong about the code; history is not rewritten.
 
 ### 2026-12-11: three findings of the outside reviews of pull request 41 (PR41-1 to PR41-3)
 
@@ -201,6 +213,12 @@ The first build of 2026-12-12 was lost with its machine before it was committed;
 - The owner's two schedules from the volume, as text: `docs/sources/2026-12-07-audit-rubric.md` and `docs/sources/2026-12-07-anvil-roadmap.md`. No Catalog record and no screen changed. Chapter 13 of Version 2 lists eleven open questions for the owner.
 - Not done: the three red-team reviewers and the `reviewer` helper did not read Version 2 (decision D55: the builder asks first). The helpers' working files stay in the session's scratchpad, not in the repository.
 - Checks: `npm run check` exit 0 (type check, lint, boundary rule, 375 unit tests). `npm run e2e` not run: no code, no screen of the Studio, no Mockup and no saving logic changed (verification rule 2). Every JSON file of the knowledge base parses; every record id that Version 2 names exists.
+
+### 2026-12-07: three unused color functions removed (dead-code finding)
+- Feature worked on (ID): none in the list. A dead-code scan found that only the unit tests called `isInGamut`, `contrastOver`, and `contrastOnWash` in `packages/core/src/color.ts`.
+- Cause: since findings T2-01 and T3-01, every contrast check measures the colors as written to the page, with `contrastOverEmitted` and `contrastOnWashEmitted`. The two older functions measured the ideal colors, and nothing in the engine, the Studio, or the Fitter called them. `toGamut` uses the private `inGamut` directly, so nothing called `isInGamut` either.
+- Repair: the three functions are gone. The notes on the two `…Emitted` functions now say what each measures instead of pointing to the removed ones. The gamut test now checks the mapping with `toGamut` alone. The translucent test keeps its `hexOver` check and drops the lines for the removed functions.
+- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests). The browser suites were not run: no screen, Mockup, or saving code changed. The three red-team reviewers were not run: decision D55 says the builder asks the owner before a helper.
 
 ### 2026-12-04: a handler written without a space no longer runs in the axe-core window (finding PR31-05)
 - Feature worked on (ID): none in the list. The owner squash-merged pull request 31, then said "Repair please" for the review posted on that pull request the same morning.
