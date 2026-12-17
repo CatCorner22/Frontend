@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   CRAFT_RULES, CSS_ONLY_KEY, DEFAULT_PARAMS, DIRECTIONS, ITEM_LIMITS, NOT_CHECKED, VISION_FILES, STEPS, TEXT_LIMITS, setContentItem, setNavWord, type ContentTextKey,
-  applyDirection, craftReport, craftSheet, createProject, cssValueOfToken, deriveTokens, findOverlay, designMd, fingerprint, fontsMd, isSampleContent, themeCss, keep, notCheckedIn, pick, visionMd, setBriefAnswer, setContentText, quoted, setOverlay, setReason, tokensCss, tokensJson, tune, visibleText, writeVision,
+  applyDirection, craftReport, craftSheet, createProject, deriveTokens, findOverlay, designMd, fingerprint, fontsMd, isSampleContent, themeCss, keep, notCheckedIn, pick, visionMd, setBriefAnswer, setContentText, quoted, setOverlay, setReason, tokensCss, tokensJson, tune, visibleText, writeVision,
   type Project,
 } from '../src/index.js';
+import { cssValueOfToken } from './helpers.js';
 
 const AT = '2026-11-15T12:00:00.000Z';
 /** A project whose every text of the page is the owner's: none is the sample's. */

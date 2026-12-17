@@ -436,7 +436,13 @@ function locateTexts(wanted: string[], key: string, max: number): { found: numbe
           const size = letters ? Number.parseFloat(letters.fontSize) : 0;
           const weight = letters ? Number(letters.fontWeight) : 400;
           if (!(size >= 24 || (size * 3 >= 56 - 1e-9 && weight >= 700))) large = false;
-          smallest = Math.min(smallest, Number.isFinite(size) ? size : 0);
+          // The size as drawn: a transform on the element or on a parent shrinks the letters without changing the font size, so the
+          // font size is scaled by the element's drawn height over its laid-out height (pull request 41, review finding of Cursor Bugbot).
+          const parent = node.parentElement;
+          const laid = parent instanceof HTMLElement ? parent.offsetHeight : 0;
+          const drawn = parent ? parent.getBoundingClientRect().height : 0;
+          const scale = laid > 0 && Number.isFinite(drawn) ? drawn / laid : 1;
+          smallest = Math.min(smallest, Number.isFinite(size) ? size * scale : 0);
           const hard = node.parentElement ? hardOf(node.parentElement) : { fills: [], own: false };
           if (hard.fills.length > 0 || hard.own) {
             special = true;

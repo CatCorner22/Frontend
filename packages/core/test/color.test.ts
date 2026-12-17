@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, contrastOnWash, contrastOver, ensureContrast, ensureContrastAll, hexOver, isInGamut, luminance, readableOn, toGamut, toHex, toRgb, type Oklch } from '../src/index.js';
+import { contrast, ensureContrast, ensureContrastAll, hexOver, luminance, readableOn, toGamut, toHex, toRgb, type Oklch } from '../src/index.js';
 import { contrastHex } from './helpers.js';
 
 const WHITE: Oklch = { l: 1, c: 0, h: 0 };
@@ -41,14 +41,14 @@ describe('color conversion', () => {
 
   it('maps an out-of-gamut color into gamut by lowering chroma only', () => {
     const vivid: Oklch = { l: 0.7, c: 0.4, h: 150 };
-    expect(isInGamut(vivid)).toBe(false);
     const mapped = toGamut(vivid);
     expect(mapped.l).toBe(vivid.l);
     expect(mapped.h).toBe(vivid.h);
     expect(mapped.c).toBeLessThan(vivid.c);
-    expect(isInGamut(mapped)).toBe(true);
+    // The mapped color fits, so mapping it again changes nothing.
+    expect(toGamut(mapped)).toEqual(mapped);
     // The mapped chroma is the largest that fits: a little more would leave the gamut.
-    expect(isInGamut({ ...mapped, c: mapped.c + 0.004 })).toBe(false);
+    expect(toGamut({ ...mapped, c: mapped.c + 0.004 }).c).toBeLessThan(mapped.c + 0.004);
     // A color that already fits is returned unchanged.
     expect(toGamut({ l: 0.5, c: 0.05, h: 200 })).toEqual({ l: 0.5, c: 0.05, h: 200 });
   });
@@ -68,14 +68,9 @@ describe('WCAG contrast', () => {
     expect(luminance(gray(0x80))).toBeCloseTo(0.2159, 3);
   });
 
-  it('measures translucent text as the eye receives it', () => {
-    // White at half strength over black is a mid gray.
-    expect(contrastOver(WHITE, 0.5, BLACK)).toBeCloseTo(contrastHex('#808080', '#000000'), 1);
-    expect(contrastOver(WHITE, 1, BLACK)).toBeCloseTo(21, 1);
+  it('paints translucent white over black as a mid gray', () => {
     // 127.5 of 255 rounds to 127 or 128, depending on the last bit of the arithmetic.
     expect(['#7f7f7f', '#808080']).toContain(hexOver(WHITE, 0.5, BLACK));
-    // Black text over a half-strength white wash on black: the wash is the same mid gray.
-    expect(contrastOnWash(BLACK, WHITE, 0.5, BLACK)).toBeCloseTo(contrastHex('#000000', '#808080'), 1);
   });
 });
 

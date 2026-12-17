@@ -108,13 +108,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
-### 2026-12-11: feature F040: the archive of a Vision carries its project file as an eighth file (decision D105)
+### 2026-12-11: three findings of the outside reviews of pull request 41 (PR41-1 to PR41-3)
 
-- **What changed.** The Summary's one download for all files now holds 8 files: the seven of the Vision, unchanged, and `project.json`, the project that made them (row SW-A5-04, repaired). Its button reads "Download all seven files, and your project file, as one archive (.zip)", and its notice says what the eighth file is. The plugin's guide and `/fit-build` say that the Fitter does not build from it. `CLAUDE.md`'s row for the term "Vision" names it. Requirement: `SPEC.md` section 2.33.
-- **What did not change.** `VISION.md` and the other six files, so no stored Vision, no fingerprint and no stored receipt changed. The single downloads stay seven.
-- **Tests (written first; the archive test timed out on the old button before the feature existed).** "hands over all seven files ..." in `apps/studio/e2e/studio.e2e.ts`; `apps/studio/e2e/deliverable.e2e.ts`.
-- **Evidence.** `npm run check`: 383 of 383 pass. `npm run e2e` on the building machine: 7 files, 627 of 627 pass, exit status 0 (about 56 minutes).
-- **Not done.** D106 (re-run the building model) and D107 (a privacy requirement) are recorded and not built. The three red-team reviewers and the `reviewer` helper have not read this feature (hard rule 12; decision D55 asks for the owner's yes before each helper).
+- **PR41-1.** `fit-repair` stops at once only when Preview Current Design also gives status 0; an empty `blocking` with status 1 names the window width that was not pictured.
+- **PR41-2.** The 9-pixel bar of D101 reads the size as drawn, so a copy shrunk by a transform no longer counts as readable.
+- **PR41-3.** A token whose `$value` is null disagrees with `tokens.css`, so the Fit check refuses the files.
+- **Evidence.** Each new test was seen failing before its repair. `npm run check`: 383 of 383 pass. `npm run e2e`: 629 of 629 pass, exit status 0.
 
 ### 2026-12-08: D103 (Preview Current Design) and D104 (clearer choice names)
 
@@ -191,6 +190,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 - The owner's two schedules from the volume, as text: `docs/sources/2026-12-07-audit-rubric.md` and `docs/sources/2026-12-07-anvil-roadmap.md`. No Catalog record and no screen changed. Chapter 13 of Version 2 lists eleven open questions for the owner.
 - Not done: the three red-team reviewers and the `reviewer` helper did not read Version 2 (decision D55: the builder asks first). The helpers' working files stay in the session's scratchpad, not in the repository.
 - Checks: `npm run check` exit 0 (type check, lint, boundary rule, 375 unit tests). `npm run e2e` not run: no code, no screen of the Studio, no Mockup and no saving logic changed (verification rule 2). Every JSON file of the knowledge base parses; every record id that Version 2 names exists.
+
+### 2026-12-07: three unused color functions removed (dead-code finding)
+- Feature worked on (ID): none in the list. A dead-code scan found that only the unit tests called `isInGamut`, `contrastOver`, and `contrastOnWash` in `packages/core/src/color.ts`.
+- Cause: since findings T2-01 and T3-01, every contrast check measures the colors as written to the page, with `contrastOverEmitted` and `contrastOnWashEmitted`. The two older functions measured the ideal colors, and nothing in the engine, the Studio, or the Fitter called them. `toGamut` uses the private `inGamut` directly, so nothing called `isInGamut` either.
+- Repair: the three functions are gone. The notes on the two `…Emitted` functions now say what each measures instead of pointing to the removed ones. The gamut test now checks the mapping with `toGamut` alone. The translucent test keeps its `hexOver` check and drops the lines for the removed functions.
+- Checks (exit 0): `npm run check` (type check, lint, boundary rule, 375 unit tests). The browser suites were not run: no screen, Mockup, or saving code changed. The three red-team reviewers were not run: decision D55 says the builder asks the owner before a helper.
 
 ### 2026-12-04: a handler written without a space no longer runs in the axe-core window (finding PR31-05)
 - Feature worked on (ID): none in the list. The owner squash-merged pull request 31, then said "Repair please" for the review posted on that pull request the same morning.

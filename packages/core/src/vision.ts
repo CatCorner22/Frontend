@@ -37,12 +37,6 @@ import { deriveTokens, notCheckedIn } from './tokens.js';
 
 export const VISION_FILES = ['VISION.md', 'DESIGN.md', 'tokens.css', 'tokens.json', 'theme.css', 'mockup.html', 'FONTS.md'] as const;
 export type VisionFile = (typeof VISION_FILES)[number];
-/**
- * The name of the project file inside the archive of a Vision: the eighth file (decision D105). It is the project that made the
- * seven files above, as the Studio's own project download writes it. An AI coding tool does not build from it; the owner keeps
- * it, so that the same design can be opened and written again after a rule of the Studio changes.
- */
-export const VISION_PROJECT_FILE = 'project.json';
 
 export interface VisionContext {
   /**
@@ -118,27 +112,6 @@ function asToken(name: string, value: string): TokenValue | null {
   // such as `inherit` is no list of typefaces: it stays a CSS value (finding T6-10).
   if (/^--font-(heading|body|numeric|mono)$/.test(name) && !/^(inherit|initial|unset|revert)$/.test(value)) return { $type: 'fontFamily', $value: value.split(',').map((family) => family.trim().replace(/^"|"$/g, '')) };
   return null;
-}
-
-/** The CSS value that a token of `tokensJson` stands for: the way back, used to prove that the two files agree. */
-export function cssValueOfToken(token: { $type: string; $value: unknown }): string {
-  const value = token.$value as Record<string, unknown> & unknown[];
-  switch (token.$type) {
-    case 'color': {
-      const color = token.$value as { components: number[]; alpha?: number; hex: string };
-      if (color.alpha === undefined) return color.hex;
-      return `rgb(${[1, 3, 5].map((at) => parseInt(color.hex.slice(at, at + 2), 16)).join(' ')} / ${color.alpha})`;
-    }
-    case 'dimension':
-    case 'duration':
-      return `${String(value['value'])}${String(value['unit'])}`;
-    case 'cubicBezier':
-      return `cubic-bezier(${(token.$value as number[]).join(', ')})`;
-    case 'fontFamily':
-      return (token.$value as string[]).map((family) => (/\s/.test(family) ? `"${family}"` : family)).join(', ');
-    default:
-      return String(token.$value);
-  }
 }
 
 const GROUP_OF: Record<string, string> = { color: 'color', dimension: 'dimension', duration: 'duration', cubicBezier: 'curve', number: 'number', fontFamily: 'typeface' };

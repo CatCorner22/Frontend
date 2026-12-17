@@ -80,7 +80,9 @@ function disagreements(tokens: TokensJson, css: readonly [string, string][]): st
         continue;
       }
       const value = token.$value;
-      let same = true;
+      // A token agrees only when one of the three forms below matches; any other value, null among them, disagrees, so that a
+      // token never drops out of the measured design unnoticed (pull request 41, review finding of Cursor Bugbot).
+      let same = false;
       if (there === undefined) same = false;
       else if (group === 'color' && value && !Array.isArray(value) && typeof value.hex === 'string') {
         // tokens.css writes an opaque color as six-digit hex and a partly transparent one as rgb(r g b / a); any other form is a
