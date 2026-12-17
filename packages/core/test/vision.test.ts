@@ -47,7 +47,7 @@ describe('The Vision, first slice (SPEC.md section 2.6)', () => {
   it('keeps VISION.md as stored under “Include, and fix colors” and under “Leave out”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16)', () => {
     // Since decision D96 a new project starts at “Include, and fix colors”, so the projects above are stored under it; “Leave out, but list weak colors” is stored here.
     expect(visionMd({ ...worked(), a11y: 'advise' })).toMatchSnapshot('a worked project, contrast checks advise: VISION.md');
-    // Under "Include, and fix colors" the file holds all 56 requirements, the 20 of the people Floor among them; under "Leave out" it holds the other wording.
+    // Under "Include, and fix colors" the file holds all 57 requirements, the 20 of the people Floor among them; under "Leave out" it holds the other wording.
     for (const a11y of ['enforce', 'off'] as const) expect(visionMd({ ...worked(), a11y })).toMatchSnapshot(`a worked project, contrast checks ${a11y}: VISION.md`);
   });
 

@@ -456,6 +456,17 @@
         "Run it on the build that holds every defect at once: every defect is found, and every deviation line is explained by a defect"
       ],
       "passes": true
+    },
+    {
+      "id": "F040",
+      "description": "Every Vision asks the builder, in the Floor for the page's security, for a link to the owner's privacy notice and a sentence on where a form's data goes (requirement S12, decision D107).",
+      "spec_section": "SPEC.md section 2.34",
+      "steps": [
+        "Open the Summary and read VISION.md, section 7: requirement S12 stands in the Floor for the page's security, with its source and what a person must still check",
+        "Switch the setting \"Use by people with disabilities\" to \"Leave out\": S12 still stands in VISION.md",
+        "Run the Fit check on a page: the receipt lists S12 among the requirements that it checked nothing of"
+      ],
+      "passes": true
     }
   ]
 }
