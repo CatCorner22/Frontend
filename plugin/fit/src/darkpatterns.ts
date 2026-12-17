@@ -59,9 +59,15 @@ export function scanDark(): string[] {
       group = group.parentElement;
     }
     if (others.length === 0) continue;
-    const largest = others.reduce((best, other) => (areaOf(other) > areaOf(best) ? other : best));
-    const ratio = areaOf(largest) / small;
-    if (ratio >= AREA_RATIO) add(`An accept control is ${String(Math.round(ratio))} times the area of the decline control beside it: “${quote(nameOf(largest))}” and “${quote(name)}”.`);
+    // The control beside the decline is the nearest one, not the largest of the group (Bugbot finding on pull request 48).
+    const own = control.getBoundingClientRect();
+    const distance = (other: Element): number => {
+      const rect = other.getBoundingClientRect();
+      return Math.hypot(rect.left + rect.width / 2 - (own.left + own.width / 2), rect.top + rect.height / 2 - (own.top + own.height / 2));
+    };
+    const beside = others.reduce((best, other) => (distance(other) < distance(best) ? other : best));
+    const ratio = areaOf(beside) / small;
+    if (ratio >= AREA_RATIO) add(`An accept control is ${String(Math.round(ratio))} times the area of the decline control beside it: “${quote(nameOf(beside))}” and “${quote(name)}”.`);
   }
   return [...lines].sort();
 }

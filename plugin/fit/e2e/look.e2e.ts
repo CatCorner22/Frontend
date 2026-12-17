@@ -388,6 +388,13 @@ describe('The look: what prevents status 0 of the repair loop (decisions D95 and
     expect(long.markdown).not.toContain(sentence);
   });
 
+  it('does not count text that no visitor sees: hidden, or clipped to a screen-reader-only box (Codex finding on pull request 48)', async () => {
+    const sentence = 'A long description for screen readers only that runs far beyond eighty characters on one single unbroken line of text.';
+    const page = afterBodyTag(reference, `${SR_ONLY}${sentence}</span><p style="visibility:hidden;white-space:nowrap;margin:0">${sentence}</p>`);
+    const result = await look(inputOf(page));
+    for (const at of result.look.widths) expect(at.lines.build.over, String(at.width)).toBe(0);
+  });
+
   it('gives the reference build status 0, with nothing that prevents it and nothing to look at', async () => {
     const result = await look(inputOf(reference));
     expect(result.status).toBe(0);
