@@ -25,7 +25,7 @@ export interface LineCount {
 export function readLines(limit: number, read: number): LineCount {
   const skip = new Set(['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'OPTION', 'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG']);
   const lengths: number[] = [];
-  const state = new Map<Element, { bottom: number; text: string }>();
+  const state = new Map<Element, { bottom: number; right: number; text: string }>();
   const close = (block: Element): void => {
     const line = state.get(block);
     if (line) {
@@ -42,12 +42,22 @@ export function readLines(limit: number, read: number): LineCount {
     if (text.trim() === '') continue;
     let block: Element | null = null;
     let skipped = false;
+    // Text that no visitor sees is not running text: hidden by `visibility` (which the parent inherits), or inside a box that
+    // clips it away, such as a box for screen readers only (Codex finding on pull request 48).
+    if (node.parentElement !== null && getComputedStyle(node.parentElement).visibility !== 'visible') continue;
     for (let at = node.parentElement; at !== null; at = at.parentElement) {
+      const style = getComputedStyle(at);
       if (skip.has(at.tagName.toUpperCase())) {
         skipped = true;
         break;
       }
-      if (block === null && !getComputedStyle(at).display.startsWith('inline')) block = at;
+      const box = at.getBoundingClientRect();
+      const clips = style.overflow !== 'visible' || style.clip !== 'auto' || style.clipPath !== 'none';
+      if (clips && (box.width <= 1 || box.height <= 1)) {
+        skipped = true;
+        break;
+      }
+      if (block === null && !style.display.startsWith('inline')) block = at;
     }
     if (skipped || block === null) continue;
     for (let index = 0; index < text.length; index += 1) {
@@ -61,12 +71,15 @@ export function readLines(limit: number, read: number): LineCount {
       const rect = range.getBoundingClientRect();
       if (rect.width === 0) continue;
       const line = state.get(block);
-      if (!line || rect.top >= line.bottom - 1) {
+      // A new line starts below the line before it, or back at the left: in a heading with tight line spacing, the boxes of
+      // two wrapped lines overlap, so the height alone would join them (Bugbot finding on pull request 48).
+      if (!line || rect.top >= line.bottom - 1 || (rect.left < line.right - 1 && rect.top > line.bottom - rect.height)) {
         close(block);
-        state.set(block, { bottom: rect.bottom, text: text.charAt(index) });
+        state.set(block, { bottom: rect.bottom, right: rect.right, text: text.charAt(index) });
       } else {
         line.text += text.charAt(index);
         line.bottom = Math.max(line.bottom, rect.bottom);
+        line.right = rect.right;
       }
     }
     if (cut) break;

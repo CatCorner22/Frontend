@@ -31,6 +31,30 @@ function saturationOf([r, g, b]: readonly number[]): number {
   return (max - min) / (1 - Math.abs(2 * light - 1));
 }
 
+/**
+ * Counts the words of a document that stand, at least in part, inside a window of `width` by `height` pixels. It runs on its
+ * own in a page too (a test reads it there), so it uses nothing from outside its own body. Each word is measured by itself, so a
+ * paragraph that crosses the bottom edge counts only the words above it.
+ */
+export function visibleWords(doc: Document, width: number, height: number): number {
+  const view = doc.defaultView;
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const range = doc.createRange();
+  let words = 0;
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node.nodeValue ?? '';
+    const parent = node.parentElement;
+    if (text.trim() === '' || parent === null || (view !== null && view.getComputedStyle(parent).visibility === 'hidden')) continue;
+    for (const match of text.matchAll(/\S+/g)) {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      const rect = range.getBoundingClientRect();
+      if (rect.width > 0 && rect.bottom > 0 && rect.top < height && rect.right > 0 && rect.left < width) words += 1;
+    }
+  }
+  return words;
+}
+
 /** Counts the first screen of a document drawn in a window of `width` by `height` pixels. */
 export function countLoad(doc: Document, width: number, height: number): LoadCounts {
   const view = doc.defaultView;
@@ -53,7 +77,6 @@ export function countLoad(doc: Document, width: number, height: number): LoadCou
     if (ground !== null && ground[3] > 0.5 && saturationOf(ground) > FILL_SATURATION) fills += 1;
   }
 
-  let words = 0;
   const colors = new Set<string>();
   const sizes = new Set<number>();
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
@@ -64,10 +87,11 @@ export function countLoad(doc: Document, width: number, height: number): LoadCou
     if (text.trim() === '' || parent === null || !shown(parent)) continue;
     range.selectNodeContents(node);
     if (visibleArea(range.getBoundingClientRect()) === 0) continue;
-    words += text.trim().split(/\s+/).length;
     const style = view.getComputedStyle(parent);
-    colors.add(style.color);
+    // Letters painted with a fade have the color "transparent"; that is no text color a visitor sees (Bugbot finding on pull request 48).
+    const ink = rgbaOf(style.color);
+    if (ink === null || ink[3] >= 0.1) colors.add(style.color);
     sizes.add(Math.round(Number.parseFloat(style.fontSize) * 2) / 2);
   }
-  return { interactive: controls.length, filled, words, colors: colors.size, sizes: sizes.size, fills };
+  return { interactive: controls.length, filled, words: visibleWords(doc, width, height), colors: colors.size, sizes: sizes.size, fills };
 }

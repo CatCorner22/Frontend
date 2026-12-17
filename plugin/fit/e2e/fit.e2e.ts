@@ -158,6 +158,13 @@ describe('Fit check: a scan for dark patterns, as information for a person (deci
       expect(scan.information.some((line) => pattern.test(line)), String(pattern)).toBe(true);
     }
   });
+
+  it('compares a decline control with the control beside it, not with a large control elsewhere in its group (Bugbot finding on pull request 48)', async () => {
+    const planted = '<div><button type="button" style="display:block;width:500px;height:120px">Book a visit</button>'
+      + '<p style="margin:300px 0 0">Our newsletter</p><button type="button" style="width:90px;height:30px">Join</button> <button type="button" style="width:90px;height:30px">No thanks</button></div>';
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${planted}</main>`)));
+    expect(measure(receipt, 'persuasion').information.filter((line) => /times the area/.test(line))).toEqual([]);
+  });
 });
 
 describe('Fit check: refusals and faults of the build', () => {

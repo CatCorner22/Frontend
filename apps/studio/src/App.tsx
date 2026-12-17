@@ -1715,8 +1715,9 @@ function EvidenceBar({ sources }: { sources: readonly SourceRef[] }) {
 function LoadSection() {
   const s = useStudio();
   const html = useMemo(() => mockupHtml(s.project, s.project.params, { wireframe: false, focus: 'top', still: true }).html, [s.project]);
-  const [counts, setCounts] = useState<LoadCounts | null>(null);
-  const report = loadReport(counts);
+  // Each count belongs to the page it was made from; a count of an older design, finishing late, is not shown (Bugbot finding on pull request 48).
+  const [counted, setCounted] = useState<{ html: string; counts: LoadCounts } | null>(null);
+  const report = loadReport(counted?.html === html ? counted.counts : null);
   return (
     <section aria-labelledby="load-heading">
       <h2 id="load-heading">What the first screen asks of the mind</h2>
@@ -1727,7 +1728,10 @@ function LoadSection() {
         height={LOAD_VIEW.height}
         onLoad={(doc) => {
           // The letters change the count of lines and words only after the typefaces have loaded.
-          void doc.fonts.ready.then(() => setCounts(countLoad(doc, LOAD_VIEW.width, LOAD_VIEW.height)));
+          void doc.fonts.ready.then(() => {
+            const counts = countLoad(doc, LOAD_VIEW.width, LOAD_VIEW.height);
+            setCounted({ html, counts });
+          });
         }}
       />
       {report === null ? <p className="hint">Counting…</p> : (
