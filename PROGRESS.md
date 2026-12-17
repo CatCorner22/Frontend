@@ -108,6 +108,18 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-17: feature F040: a privacy requirement, S12, in the Floor for the page's security (decision D107)
+
+- **What changed.** The Catalog holds requirement S12: every form that collects personal data shows a link to the owner's privacy notice and one sentence on where the data goes; with no address or words from the owner, the builder points the link at `#privacy`, promises nothing, and says in its report that both are missing. Source: MDN Web Docs, "Privacy on the web", read in full on 2026-12-17. Every Vision now writes 57 requirements (37 under "Leave out"). Requirement: `SPEC.md` section 2.34. Row SW-A5-11, repaired.
+- **What did not change.** The edition stays 4 (no other requirement's wording changed), so Visions written before today stay readable by the Fit check. The Fit check checks no part of S12; its receipt lists S12 among the requirements it checked nothing of. The Mockup does not change.
+- **Changed with it.** The stored `VISION.md` texts of the unit tests (S12 added, nothing else), `plugin/fit/trials/reference-floors/VISION.md`, two counts in Fitter tests, the guarantees reference (version 1.40) and `docs/reference/ui-ux-reference-v2.md`.
+- **Evidence.** `npm run check`: 384 of 384 pass. `npm run e2e` on the building machine: 7 files, 629 of 629 pass, exit status 0.
+- **Tests (written first; each failed before the record existed).** "asks every form that collects personal data ..." in `packages/core/test/floors.test.ts`; "names a checked part only ..." in `plugin/fit/e2e/exit.e2e.ts` (19 unchecked, S12 among them; it failed with the record taken out).
+
+### 2026-12-17: D111 built (the project file as a separate download), recorded here
+
+- Pull request 42 was merged as commit `f421dd9`. Its content follows decision D111, not its own title: the Summary has a button "Save a separate project file" beside the seven-file archive, and the Vision stays at seven files. `SPEC.md` section 2.33 records it. The commit title ("the archive of a Vision carries its project file as an eighth file") describes the earlier plan of D105 and is wrong about the code; history is not rewritten.
+
 ### 2026-12-11: three findings of the outside reviews of pull request 41 (PR41-1 to PR41-3)
 
 - **PR41-1.** `fit-repair` stops at once only when Preview Current Design also gives status 0; an empty `blocking` with status 1 names the window width that was not pictured.

@@ -355,6 +355,9 @@ What the page itself must and must not contain, so that nothing on it can be use
 - **S11.** Every text field and text area has a length limit (\`maxlength\`), and typed fields use the matching \`type\`, \`pattern\`, \`min\`, or \`max\` where one applies. The receiving endpoint must check every field again; say so in your report to the owner, because the page cannot do it.
   - A person must still check: Whether the real endpoint checks the fields (the page cannot show this).
   - Source: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Input_validation (“So you must also validate input on the server, before processing it.”; long-standing convention)
+- **S12.** Every form that collects personal data (a name, an email address, a phone number, or a message) shows, next to its send button, a visible link to the owner's privacy notice and one sentence that says where the data goes: who receives it and what it is used for. Use the address and the words that the owner gives; when the owner has given none, point the link at \`#privacy\`, write no promise that the owner has not made, and say in your report to the owner that the privacy notice and that sentence are still missing.
+  - A person must still check: Whether the privacy notice exists and is the owner's own; whether it says truthfully what the form collects, why, who receives it, how long it is kept, and how a visitor can see or delete it; and whether the law of the owner's place or the visitors' places asks for more. No program can judge this.
+  - Source: https://developer.mozilla.org/en-US/docs/Web/Privacy (“When providing you with data, your users should be given an opportunity to read your privacy policy”; long-standing convention)
 
 ### 7.3 Security settings of the host
 
@@ -877,6 +880,9 @@ What the page itself must and must not contain, so that nothing on it can be use
 - **S11.** Every text field and text area has a length limit (\`maxlength\`), and typed fields use the matching \`type\`, \`pattern\`, \`min\`, or \`max\` where one applies. The receiving endpoint must check every field again; say so in your report to the owner, because the page cannot do it.
   - A person must still check: Whether the real endpoint checks the fields (the page cannot show this).
   - Source: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Input_validation (“So you must also validate input on the server, before processing it.”; long-standing convention)
+- **S12.** Every form that collects personal data (a name, an email address, a phone number, or a message) shows, next to its send button, a visible link to the owner's privacy notice and one sentence that says where the data goes: who receives it and what it is used for. Use the address and the words that the owner gives; when the owner has given none, point the link at \`#privacy\`, write no promise that the owner has not made, and say in your report to the owner that the privacy notice and that sentence are still missing.
+  - A person must still check: Whether the privacy notice exists and is the owner's own; whether it says truthfully what the form collects, why, who receives it, how long it is kept, and how a visitor can see or delete it; and whether the law of the owner's place or the visitors' places asks for more. No program can judge this.
+  - Source: https://developer.mozilla.org/en-US/docs/Web/Privacy (“When providing you with data, your users should be given an opportunity to read your privacy policy”; long-standing convention)
 
 ### 7.3 Security settings of the host
 
@@ -1339,6 +1345,9 @@ What the page itself must and must not contain, so that nothing on it can be use
 - **S11.** Every text field and text area has a length limit (\`maxlength\`), and typed fields use the matching \`type\`, \`pattern\`, \`min\`, or \`max\` where one applies. The receiving endpoint must check every field again; say so in your report to the owner, because the page cannot do it.
   - A person must still check: Whether the real endpoint checks the fields (the page cannot show this).
   - Source: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Input_validation (“So you must also validate input on the server, before processing it.”; long-standing convention)
+- **S12.** Every form that collects personal data (a name, an email address, a phone number, or a message) shows, next to its send button, a visible link to the owner's privacy notice and one sentence that says where the data goes: who receives it and what it is used for. Use the address and the words that the owner gives; when the owner has given none, point the link at \`#privacy\`, write no promise that the owner has not made, and say in your report to the owner that the privacy notice and that sentence are still missing.
+  - A person must still check: Whether the privacy notice exists and is the owner's own; whether it says truthfully what the form collects, why, who receives it, how long it is kept, and how a visitor can see or delete it; and whether the law of the owner's place or the visitors' places asks for more. No program can judge this.
+  - Source: https://developer.mozilla.org/en-US/docs/Web/Privacy (“When providing you with data, your users should be given an opportunity to read your privacy policy”; long-standing convention)
 
 ### 7.3 Security settings of the host
 
@@ -1861,6 +1870,9 @@ What the page itself must and must not contain, so that nothing on it can be use
 - **S11.** Every text field and text area has a length limit (\`maxlength\`), and typed fields use the matching \`type\`, \`pattern\`, \`min\`, or \`max\` where one applies. The receiving endpoint must check every field again; say so in your report to the owner, because the page cannot do it.
   - A person must still check: Whether the real endpoint checks the fields (the page cannot show this).
   - Source: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Input_validation (“So you must also validate input on the server, before processing it.”; long-standing convention)
+- **S12.** Every form that collects personal data (a name, an email address, a phone number, or a message) shows, next to its send button, a visible link to the owner's privacy notice and one sentence that says where the data goes: who receives it and what it is used for. Use the address and the words that the owner gives; when the owner has given none, point the link at \`#privacy\`, write no promise that the owner has not made, and say in your report to the owner that the privacy notice and that sentence are still missing.
+  - A person must still check: Whether the privacy notice exists and is the owner's own; whether it says truthfully what the form collects, why, who receives it, how long it is kept, and how a visitor can see or delete it; and whether the law of the owner's place or the visitors' places asks for more. No program can judge this.
+  - Source: https://developer.mozilla.org/en-US/docs/Web/Privacy (“When providing you with data, your users should be given an opportunity to read your privacy policy”; long-standing convention)
 
 ### 7.3 Security settings of the host
 
@@ -3374,6 +3386,9 @@ What the page itself must and must not contain, so that nothing on it can be use
 - **S11.** Every text field and text area has a length limit (\`maxlength\`), and typed fields use the matching \`type\`, \`pattern\`, \`min\`, or \`max\` where one applies. The receiving endpoint must check every field again; say so in your report to the owner, because the page cannot do it.
   - A person must still check: Whether the real endpoint checks the fields (the page cannot show this).
   - Source: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Input_validation (“So you must also validate input on the server, before processing it.”; long-standing convention)
+- **S12.** Every form that collects personal data (a name, an email address, a phone number, or a message) shows, next to its send button, a visible link to the owner's privacy notice and one sentence that says where the data goes: who receives it and what it is used for. Use the address and the words that the owner gives; when the owner has given none, point the link at \`#privacy\`, write no promise that the owner has not made, and say in your report to the owner that the privacy notice and that sentence are still missing.
+  - A person must still check: Whether the privacy notice exists and is the owner's own; whether it says truthfully what the form collects, why, who receives it, how long it is kept, and how a visitor can see or delete it; and whether the law of the owner's place or the visitors' places asks for more. No program can judge this.
+  - Source: https://developer.mozilla.org/en-US/docs/Web/Privacy (“When providing you with data, your users should be given an opportunity to read your privacy policy”; long-standing convention)
 
 ### 7.3 Security settings of the host
 

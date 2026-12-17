@@ -59,7 +59,7 @@ The numbers below were read from the code on 2026-12-07.
 | Overlay | A small helper the owner switches on or off | 6: Tooltip; "Are you sure?" question; Notice after an action; Error message beside a field; Loading placeholder; Main button that stays in view on a phone |
 | Research rule | A check the Studio measures on the open design and shows as "Holds" or "Does not hold" | 5 |
 | Craft rule | An invisible-detail rule written into every Vision | 12 |
-| Floor | A requirement written into the Vision | 5 Floors, 56 requirements |
+| Floor | A requirement written into the Vision | 5 Floors, 57 requirements |
 | Vision | The export bundle | 7 files: `VISION.md`, `DESIGN.md`, `tokens.json`, `tokens.css`, `theme.css`, `mockup.html`, `FONTS.md` |
 | Fit check | The Fitter's measurement of a build | 3 window widths (375, 768, 1280 px); 3 repair rounds at most; checks a part of 38 of the 56 Floor requirements |
 | Taste ledger | The record of Decisions across past projects | Planned (milestone M12); not started |

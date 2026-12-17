@@ -574,6 +574,22 @@ The owner asked for a run that repairs the current bugs, with the final delivera
 - **Edge cases.** The builder measured, before building, that the pixels read below the colors' own ratio on correct pages (a pair of 4.54 to 1 read 3.89 to 4.17 at 12 to 18 pixels, 3.36 at weight 300, 2.07 at weight 100), and that text for screen readers only, or a menu parked off the screen, reads "drawn in 4 of 5 places"; neither may withhold status 0. A page that no window width pictures says so under "What prevents status 0".
 - **How to test it end to end:** the tests "The look: what prevents status 0 of the repair loop" and the two command-line tests of decision D95 in `plugin/fit/e2e/look.e2e.ts`.
 
+### 2.33 The project file is a separate download that the owner keeps (decision D111, which amends D105; row SW-A5-04)
+
+- **What the user does.** Opens the Summary and presses "Save a separate project file", beside "Download all seven files as one archive (.zip)".
+- **What the system does.** It hands the browser the project file, the same file as the Summary's own project download, which "Open a project file" reads. A line under the buttons says to keep the project file and to share the seven-file archive with the builder, because the project file holds the Brief and the reasons for the Decisions. The Vision stays at seven files; the defined term "Vision" does not change.
+- **Built** in commit `f421dd9` on 2026-12-17. That commit's title still describes the earlier plan of D105 (an eighth file inside the archive); its content follows D111.
+- **How to test it.** Browser test "hands over all seven files ..." in `apps/studio/e2e/studio.e2e.ts`: the archive holds exactly the seven files, and the separate file equals the saved project.
+
+### 2.34 A privacy requirement in the Floor for the page's security (decision D107; row SW-A5-11)
+
+- **Why.** The Mockup's form collects names and contact details, and no Floor asked the builder to tell visitors where that data goes.
+- **What the system does.** The Catalog holds requirement S12 in the Floor for the page's security: every form that collects personal data shows, next to its send button, a link to the owner's privacy notice and one sentence on where the data goes. Where the owner gave no address or words, the builder points the link at `#privacy`, writes no promise for the owner, and says in its report that the notice and the sentence are missing. Source: MDN Web Docs, "Privacy on the web" (read in full on 2026-12-17; page last changed 2025-12-03), quoted in the record; grade "convention"; not a standard. The five Floors stay five; the Floor for the page's security holds 12 requirements; the Catalog holds 57.
+- **The edition stays 4.** The edition rises when the wording of a requirement changes. S12 is new and no other requirement's wording changed, so a Vision written before this change stays readable by the Fit check, which then reads 56 requirements from it.
+- **The Fitter.** The Fit check checks no part of S12; the receipt lists S12 among the requirements it checked nothing of. The Mockup does not change: it is a reference for the design, and where it and a Floor requirement differ, the requirement decides (`/fit-build`, step 2).
+- **What a person must still check.** That the privacy notice exists, is the owner's, and says truthfully what the form collects, why, who receives it, how long it is kept, and how a visitor can see or delete it; and whether the law of the owner's place or the visitors' places asks for more.
+- **How to test it.** Unit test "asks every form that collects personal data for a link to the owner's privacy notice ..." in `packages/core/test/floors.test.ts`; the stored `VISION.md` texts in `packages/core/test/__snapshots__/vision.test.ts.snap`; the freshness test of `plugin/fit/trials/reference-floors/`.
+
 ## 3. Out of scope
 
 - For the Direction Creator: sharing with other people; a Direction written by an AI inside the Studio; Skins for own Directions; new Options.
