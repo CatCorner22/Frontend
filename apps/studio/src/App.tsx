@@ -1166,7 +1166,7 @@ const VISION_WORDS: Record<VisionFile, string> = {
 function VisionSection(): React.JSX.Element {
   const s = useStudio();
   // The message names the file that it is about, so that it can stand in that file's entry (finding U6-21).
-  const [said, setSaidOf] = useState<{ name: VisionFile | 'all'; text: string } | null>(null);
+  const [said, setSaidOf] = useState<{ name: VisionFile | 'all' | 'project'; text: string } | null>(null);
   const untouched = s.project.direction === null && Object.keys(s.project.decisions).length === 0;
   const sample = isSampleContent(s.project.content);
   const write = (): Record<VisionFile, string> => {
@@ -1183,6 +1183,13 @@ function VisionSection(): React.JSX.Element {
       : outcome === 'renamed' ? `This page may not hand over a file whose name ends as “${name}” does, so it was saved as “${name}.txt”. Take “.txt” off its name, or use the one download for all files below, which keeps every name.`
       : outcome === 'declined' ? 'The download was cancelled. Nothing was saved to a file.'
         : `This page cannot hand over files here. Use “Copy ${name}” and paste the text into a file of that name.`);
+  };
+  const keepProject = async (): Promise<void> => {
+    const outcome = await saveFile(fileNameFor(s.project.name), JSON.stringify(s.project, null, 2));
+    setSaidOf({ name: 'project', text: outcome === 'saved' || outcome === 'renamed'
+      ? 'Your browser received the separate project file. Use “Open a project file” to return to this design.'
+      : outcome === 'declined' ? 'The download was cancelled. Nothing was saved to a file.'
+        : 'Use “Copy the project as text” under Project file and save the text in a file.' });
   };
   const downloadAll = async (): Promise<void> => {
     const files = write();
@@ -1216,7 +1223,10 @@ function VisionSection(): React.JSX.Element {
       </ul>
       <div className="button-row">
         <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files as one archive (.zip)</button>
+        <button type="button" className="btn quiet" onClick={() => void keepProject()}>Save a separate project file</button>
       </div>
+      <p className="hint">Keep the project file for yourself. It includes your Brief and the reasons for your Decisions. Share the seven-file archive with your builder.</p>
+      {said?.name === 'project' && <p className="note" role="status">{said.text}</p>}
       {said?.name === 'all' && <p className="note" role="status">{said.text}</p>}
       <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on the host’s settings (a list of settings that you or your host must make; the page cannot make them), on being found by search, and on speed, each with its source, and, when the setting “Use by people with disabilities” is “Include, and fix colors”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
     </section>
