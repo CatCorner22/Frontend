@@ -1,4 +1,4 @@
-// The three fixed projects of the model runs (decision D106; SPEC.md section 2.35). A model run builds each project twice with the
+// The three fixed projects of the model runs (decision D106; SPEC.md section 2.36). A model run builds each project twice with the
 // building model and measures every build, so that a model that builds worse shows as higher deviation counts (row SW-A5-08).
 // The projects never change: a run compares with the runs before it only while the projects stay the same. A change of the
 // Studio's rules can still change the files that a project writes; each run therefore keeps the files that its builder received.

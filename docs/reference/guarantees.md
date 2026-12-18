@@ -1118,7 +1118,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
-- 2026-12-18 v1.42: decision D115 renumbered the evidence bar F045 and the book section SPEC.md 2.36; the line for v1.41 below keeps the old numbers. §60.09 says that the label carries the number of sources.
+- 2026-12-18 v1.42: the numbers of v1.41 stand (decisions D115 and D116). §60.09 says that the label carries the number of sources.
 - 2026-12-18 v1.41: added §60.09 (the evidence bar), §60.10 (the cognitive-load counts), §66.16 (the scan for patterns that can deceive), and §66.17 (line length) for features F041 to F044 (decisions D112 and D113; drift-audit finding, 2026-12-18).
 - 2026-12-17 v1.40: §65.13 and §66.09: 57 Floor requirements; S12 (a link to the owner's privacy notice and a sentence on where a form's data goes) joins the page's security (decision D107). The Fit check checks no part of S12. The edition stays 4, because no other requirement's wording changed.
 - 2026-12-11 v1.39: §66.15: the 9-pixel bar reads the size as drawn, so a copy shrunk by a transform counts as unreadable (finding PR41-2).
