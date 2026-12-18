@@ -114,7 +114,7 @@ A fresh session reads this file to learn where the project stands. Update it aft
 - **Changed with it.** The stored Vision snapshots, `plugin/fit/trials/reference-floors/VISION.md`, one sentence of trial 003's stored receipt, the first model run's receipts (only their Floors note), and the guarantees reference (version 1.44).
 - **Reverted.** A first build also changed the sample headline to name the business. It broke 47 browser tests, and the owner chose to revert it: the old headline names the main offer and already meets Q7.
 - **Renumbered.** Built first as D112, F042 and SPEC 2.36; the main line had given those numbers to the book features and the model run, so this work became D116, F046 and SPEC 2.37. Pull request 51 then took D116 on the main line, so this work is D117, and its guarantees line is version 1.44 (pull request 51 used 1.41 to 1.43).
-- **Evidence.** On the main line: `npm run check` 392 of 392; `npm run e2e` 649 of 649, exit status 0. (Before the move: 386 of 386 and 637 of 637.)
+- **Evidence.** On the main line: `npm run check` 392 of 392; `npm run e2e` 649 of 649, exit status 0. (Before the move: 386 of 386 and 637 of 637.) After the merge with pull requests 51 and 59 (decision renumbered D117): `npm run check` 392 of 392; `npm run e2e` 657 of 657, exit status 0.
 
 ### 2026-12-18: six dependency raises from Dependabot (pull requests 52 to 57), in one change
 
