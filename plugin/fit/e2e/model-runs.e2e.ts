@@ -1,4 +1,4 @@
-// The model runs (decision D106; SPEC.md section 2.35): after each change of the building model, the three fixed projects of
+// The model runs (decision D106; SPEC.md section 2.36): after each change of the building model, the three fixed projects of
 // `model-run-projects.ts` are built twice each, every build is measured, and the record names the model and the deviation
 // counts of each measure. This file checks that every stored run is whole and that its record says what its receipts say.
 //

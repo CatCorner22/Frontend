@@ -11,14 +11,14 @@
 The Fit check measured each `index.html`. The table below comes from the receipts; a program writes it.
 
 <!-- table: start (written by MEASURE_MODEL_RUN; do not edit by hand) -->
-| Project | Build | Status | Requests | Colors | Typefaces | Corner radii | Contrast | Content | Width | Floors | axe-core |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| dental-light | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| dental-light | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| dental-floors | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| dental-floors | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| night-direction | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| night-direction | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Project | Build | Status | Requests | Colors | Typefaces | Corner radii | Contrast | Content | Width | Floors | axe-core | Persuasion |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dental-light | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dental-light | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dental-floors | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dental-floors | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| night-direction | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| night-direction | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 <!-- table: end -->
 
 ## What the run shows
