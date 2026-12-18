@@ -108,6 +108,14 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-18: feature F046: Q7 keeps the owner's headline; Floor edition 5 (decision D117)
+
+- **What changed.** Q7 asks the builder to keep the owner's headline and report a mismatch. The Floor edition is 5, and the Fit check reads editions 5 and 4. Requirement: `SPEC.md` section 2.37.
+- **Changed with it.** The stored Vision snapshots, `plugin/fit/trials/reference-floors/VISION.md`, one sentence of trial 003's stored receipt, the first model run's receipts (only their Floors note), and the guarantees reference (version 1.44).
+- **Reverted.** A first build also changed the sample headline to name the business. It broke 47 browser tests, and the owner chose to revert it: the old headline names the main offer and already meets Q7.
+- **Renumbered.** Built first as D112, F042 and SPEC 2.36; the main line had given those numbers to the book features and the model run, so this work became D116, F046 and SPEC 2.37. Pull request 51 then took D116 on the main line, so this work is D117, and its guarantees line is version 1.44 (pull request 51 used 1.41 to 1.43).
+- **Evidence.** On the main line: `npm run check` 392 of 392; `npm run e2e` 649 of 649, exit status 0. (Before the move: 386 of 386 and 637 of 637.) After the merge with pull requests 51 and 59 (decision renumbered D117): `npm run check` 392 of 392; `npm run e2e` 657 of 657, exit status 0.
+
 ### 2026-12-18: six dependency raises from Dependabot (pull requests 52 to 57), in one change
 
 - **What changed.** `axe-core` 4.14.0 to 4.14.1 (root and `plugin/package.json`, which must match, D94); `dependency-cruiser` 18.9.0 to 18.9.1; `vite` 8.4.0 to 8.4.2; `@google/design.md` 0.4.0 to 0.5.0 in `validators/` (it brings zod 4 there); and all 13 `@fontsource-variable` packages 5.3.0 to 5.3.1 with `FONT_PACKAGE_VERSION`. Dependabot raised two fonts only, but `FONT_PACKAGE_VERSION` names one version for every font package, so all 13 move together. Every version was published at least 7 days ago (D27); the newer `vite` 8.4.4 and the font 5.3.2 releases are younger and wait.

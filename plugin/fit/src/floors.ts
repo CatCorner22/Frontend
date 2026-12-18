@@ -314,7 +314,21 @@ export function writtenFloorIds(visionMd: string): string[] {
 }
 
 /** The edition of the Floors whose wording this program reads. The Studio's core writes the same number into `VISION.md` section 7. */
-export const FLOORS_EDITION = 4;
+export const FLOORS_EDITION = 5;
+
+/**
+ * Older editions that the program still reads, each with what changed since. Edition 5 changed only the builder's instruction in Q7
+ * (keep the owner's headline and report a mismatch, decision D117); the part of Q7 that the program checks is the same in both, so a
+ * Vision of edition 4 keeps its Floors checked.
+ */
+export const OLDER_EDITIONS: ReadonlyMap<number, string> = new Map([
+  [4, 'Edition 4 words Q7 so that a builder may rewrite the headline to name the business; edition 5 asks the builder to keep the owner\u2019s headline and report a mismatch. The part of Q7 that the program checks is the same in both.'],
+]);
+
+/** Whether the program reads the Floors of this edition. */
+export function readsEdition(edition: number | null): boolean {
+  return edition === FLOORS_EDITION || (edition !== null && OLDER_EDITIONS.has(edition));
+}
 
 /**
  * A measure over its aim, printed with its last decimal rounded up, so that a value just over the aim never prints as the aim

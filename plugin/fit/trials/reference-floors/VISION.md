@@ -293,7 +293,7 @@ A Floor is a requirement that stands whatever the design is. Build to each requi
 
 `mockup.html` is a reference for the design only. It carries things that a built page must not copy: its own Content-Security-Policy (which blocks files and forms so that the sample stays still), its title, its lack of a description for search engines (Q8), its lack of a referrer policy (S8), its form that neither posts nor limits the length of its fields (S9, S11), its links without addresses (Q10; they stay still on purpose), and the address `http://www.w3.org/2000/svg` inside its inline pictures (a name only; nothing loads from it). Where `mockup.html` and a requirement below differ, the requirement decides.
 
-Edition 4 of the Floors. (The number rises when the wording of a requirement changes; the Fit check reads only the edition that it knows.)
+Edition 5 of the Floors. (The number rises when the wording of a requirement changes; the Fit check reads only the editions that it knows.)
 
 The Fit check of Frontend Focus checks a part of some of these requirements on a built page, and its receipt says which part. No program checks the rest. Say, for each requirement, whether you built it and how you checked it, and leave the rest to a person.
 
@@ -447,8 +447,8 @@ What a search engine needs on the page in order to find it, read it, and describ
 - **Q6.** The business name, address, phone, hours, and the main services are in the HTML text the server sends, and no primary content waits for a click, swipe, or scroll event.
   - A person must still check: That a visitor can reach every primary fact without a hidden step; that Google's rendered view shows the content (URL Inspection).
   - Source: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics (“server-side or pre-rendering is still a great idea because it makes your website faster for users and crawlers”; long-standing convention)
-- **Q7.** The page has one visible `<h1>` that names the business or main offer and is the most prominent heading; heading levels go down in order without skips.
-  - A person must still check: Whether the `h1` wording is useful to a visitor.
+- **Q7.** The page has one visible `<h1>` that names the business or main offer and is the most prominent heading; heading levels go down in order without skips. Where the owner's headline does not name the business or main offer, the builder keeps the owner's words and says so in its report.
+  - A person must still check: Whether the `h1` wording is useful to a visitor, and, where the builder reported a mismatch, whether the owner wants to change the headline.
   - Source: https://developers.google.com/search/docs/appearance/title-link (“putting the title text in the first visible <h1> element on the page”; long-standing convention)
 - **Q8.** The page has one `<meta name="description">` with a one- or two-sentence summary that is specific to this page and is not a list of keywords.
   - A person must still check: Whether the summary is true, specific, and worth reading.

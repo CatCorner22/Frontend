@@ -37,3 +37,4 @@ The Fit check measured each `index.html`. The table below comes from the receipt
   - The helper of `night-direction/build-1` read the seven files through a saved copy of its own command output, wrote a scratch copy of the tokens and deleted it, and created its build folder.
   - The helper of `dental-light/build-2` printed the seven files once into a saved output that it did not open.
 - The served model cannot be confirmed (see **Model** above).
+- The receipts were measured again on 2026-12-18 after decision D117 (Floor edition 5, which still reads this run's edition-4 Visions). Only the Floors note of each receipt changed; the table did not change. The run's Visions keep the old sample headline and the old wording of Q7.

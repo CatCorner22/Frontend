@@ -610,6 +610,14 @@ The owner asked for a run that repairs the current bugs, with the final delivera
 - **What a person must still check.** Which model actually served each helper (the session cannot read it); the look of each build; everything each receipt lists as still needing a person.
 - **How to test it.** `plugin/fit/e2e/model-runs.e2e.ts`.
 
+### 2.37 Q7 keeps the owner's headline, and the Fit check still reads edition 4 (decision D117)
+
+- **Why.** The first model run (2.36) showed that builders rewrote the sample headline to meet rule Q7, and then failed the Content measure.
+- **What the system does.** Q7 asks the builder to keep the owner's headline where it does not name the business or main offer, and to say so in its report. The Floor edition is 5. The Fit check reads editions 5 and 4; for a Vision of edition 4, the Floors note says that edition 5 changed only Q7's instruction to the builder, not its checked part.
+- **The sample headline stays.** "Dental care that explains itself before it begins." names the main offer, so it meets Q7.
+- **The first model run.** Its six builds and its table stay as measured; its receipts were measured again on 2026-12-18, and only their Floors note changed. Trial 003's stored receipt changed in one sentence ("this program reads edition 5 and 4").
+- **How to test it.** "is edition 5: Q7 asks the builder to keep the owner's headline ..." in `packages/core/test/floors.test.ts`; "The sample headline" in `packages/core/test/mockup.test.ts`; "still reads the Floors of edition 4 ..." in `plugin/fit/e2e/exit.e2e.ts`.
+
 ## 3. Out of scope
 
 - For the Direction Creator: sharing with other people; a Direction written by an AI inside the Studio; Skins for own Directions; new Options.
