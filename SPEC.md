@@ -590,6 +590,15 @@ The owner asked for a run that repairs the current bugs, with the final delivera
 - **What a person must still check.** That the privacy notice exists, is the owner's, and says truthfully what the form collects, why, who receives it, how long it is kept, and how a visitor can see or delete it; and whether the law of the owner's place or the visitors' places asks for more.
 - **How to test it.** Unit test "asks every form that collects personal data for a link to the owner's privacy notice ..." in `packages/core/test/floors.test.ts`; the stored `VISION.md` texts in `packages/core/test/__snapshots__/vision.test.ts.snap`; the freshness test of `plugin/fit/trials/reference-floors/`.
 
+### 2.35 A repeatable model run checks the builder, not only the Fitter (decision D106; row SW-A5-08)
+
+- **Why.** The Fit check proves what it measures, but nothing showed how a building model does with a Vision, or whether that changes when the model changes.
+- **What the system does.** `plugin/fit/e2e/model-run-projects.ts` fixes three projects: `dental-light` (Floors advise), `dental-floors` (Floors enforce) and `night-direction` (the midnight-aurora Direction, side rail, soft corners). `plugin/fit/trials/model-runs/INSTRUCTION.md` fixes the builder's instruction. A run has three steps: `PREPARE_MODEL_RUN=<id>` writes the seven Vision files of each project and two empty build folders; two fresh building helpers per project each write one `index.html` and their reply is saved as `REPLY.md`; `MEASURE_MODEL_RUN=<id>` runs the Fit check on each build and writes `receipt.json`, `RECEIPT.md` and the table in `RECORD.md`. `RECORD.md` names the model requested and the date, and says what the run shows, what it does not show, and that six builds are not a rate.
+- **The stored test.** For every stored run, the test checks that the record has its required lines and no claim words, that every file exists, that each build still measures to its stored receipt byte for byte, and that the table equals the receipts. A change of the Fit check that changes a stored receipt therefore fails until the run is measured again.
+- **The first run (2026-12-18, Opus 5.5 requested).** Three builds pass every measure; three fail only the Content measure, because their helpers rewrote the headline to name the business (rule Q7) while the Content measure expects the Mockup's headline. The run thereby found a conflict inside the Vision; the owner decides which rule gives way.
+- **What a person must still check.** Which model actually served each helper (the session cannot read it); the look of each build; everything each receipt lists as still needing a person.
+- **How to test it.** `plugin/fit/e2e/model-runs.e2e.ts`.
+
 ## 3. Out of scope
 
 - For the Direction Creator: sharing with other people; a Direction written by an AI inside the Studio; Skins for own Directions; new Options.

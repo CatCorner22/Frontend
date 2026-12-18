@@ -108,6 +108,14 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-18: feature F041: a repeatable model run (decision D106)
+
+- **What changed.** Three fixed projects (`plugin/fit/e2e/model-run-projects.ts`), a fixed builder instruction (`plugin/fit/trials/model-runs/INSTRUCTION.md`), and a test (`plugin/fit/e2e/model-runs.e2e.ts`) that prepares a run, measures it, and checks every stored run against its receipts. Requirement: `SPEC.md` section 2.35. Row SW-A5-08, repaired.
+- **The first run.** `plugin/fit/trials/model-runs/runs/2026-12-18-opus-5-5/`: six builds by six fresh helpers (Opus 5.5 requested; the served model cannot be read). Three builds pass every measure. Three fail only the Content measure: their helpers rewrote the headline to name the business (rule Q7), and the Content measure expects the Mockup's headline. This conflict inside the Vision waits for the owner's decision.
+- **Departures, stated in the record.** Each helper read its filled-in instruction from a scratch file; one helper wrote and deleted a scratch file.
+- **Evidence.** `npm run check`: 384 of 384 pass. `npm run e2e`: 8 files, 636 of 636 pass, exit status 0.
+- **Not yet done.** The reviewer helper and the three red-team reviewers have not seen F041 (they need the owner's yes).
+
 ### 2026-12-17: feature F040: a privacy requirement, S12, in the Floor for the page's security (decision D107)
 
 - **What changed.** The Catalog holds requirement S12: every form that collects personal data shows a link to the owner's privacy notice and one sentence on where the data goes; with no address or words from the owner, the builder points the link at `#privacy`, promises nothing, and says in its report that both are missing. Source: MDN Web Docs, "Privacy on the web", read in full on 2026-12-17. Every Vision now writes 57 requirements (37 under "Leave out"). Requirement: `SPEC.md` section 2.34. Row SW-A5-11, repaired.
