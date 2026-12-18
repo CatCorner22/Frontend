@@ -108,6 +108,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-18: repair of feature_list.json and SPEC.md after pull request 49 (decision D115)
+
+- **What broke.** The web merge of pull request 49 joined its model-run record (F041) onto the front of the book feature F041. `feature_list.json` no longer parsed, and `SPEC.md` held two sections 2.35.
+- **What changed.** F001 to F044 match pull request 48 exactly (decision D114). The model run becomes F045 and `SPEC.md` section 2.36, with no other field changed. Its references in this file, the two model-run tests and `redteam/FINDINGS.md` cite the new numbers.
+- **Evidence.** `npm run check`: 19 files, 390 tests passed. `npm run e2e`: see pull request 50.
+
 ### 2026-12-18: feature F045 (numbered F041 until decision D115): a repeatable model run (decision D106)
 
 - **What changed.** Three fixed projects (`plugin/fit/e2e/model-run-projects.ts`), a fixed builder instruction (`plugin/fit/trials/model-runs/INSTRUCTION.md`), and a test (`plugin/fit/e2e/model-runs.e2e.ts`) that prepares a run, measures it, and checks every stored run against its receipts. Requirement: `SPEC.md` section 2.36. Row SW-A5-08, repaired.
