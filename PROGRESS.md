@@ -112,7 +112,8 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 - **What broke.** The web merge of pull request 49 joined its model-run record (F041) onto the front of the book feature F041. `feature_list.json` no longer parsed, and `SPEC.md` held two sections 2.35.
 - **What changed.** F001 to F044 match pull request 48 exactly (decision D114). The model run becomes F045 and `SPEC.md` section 2.36, with no other field changed. Its references in this file, the two model-run tests and `redteam/FINDINGS.md` cite the new numbers.
-- **Evidence.** `npm run check`: 19 files, 390 tests passed. `npm run e2e`: see pull request 50.
+- **The stored model run, measured again.** Pull request 49 stored its receipts before pull request 48 added the measure "Persuasion", so the test "measures every stored build to its stored receipt, byte for byte" failed on the base branch. `MEASURE_MODEL_RUN=2026-12-18-opus-5-5` wrote the receipts again against the run's stored Vision files: each receipt and the table of `RECORD.md` gain Persuasion with 0 deviations; no other count changes.
+- **Evidence.** `npm run check`: 19 files, 390 tests passed. `npm run e2e` before the new receipts: 647 of 648 passed; the one failure was the byte-for-byte test. `model-runs.e2e.ts` after the new receipts: 7 of 7 passed.
 
 ### 2026-12-18: feature F045 (numbered F041 until decision D115): a repeatable model run (decision D106)
 
