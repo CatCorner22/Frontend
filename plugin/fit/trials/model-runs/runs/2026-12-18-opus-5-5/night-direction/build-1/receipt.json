@@ -218,6 +218,18 @@
       "informationHead": "Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader:",
       "information": [],
       "informationMore": 0
+    },
+    {
+      "id": "persuasion",
+      "title": "Persuasion: patterns that can deceive (information)",
+      "deviations": 0,
+      "notMeasured": 0,
+      "items": [],
+      "more": 0,
+      "note": "The program scanned each reading of the page for patterns that can deceive a visitor: a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the decline control beside it. The program cannot tell whether a stated scarcity is true, cannot see a pattern that spans several pages, and reads words in English only; an empty list proves nothing. Each line is for a person to look at. This measure does not change the status.",
+      "informationHead": "Lines for a person to look at; none is counted as a deviation:",
+      "information": [],
+      "informationMore": 0
     }
   ],
   "repairRound": 0,

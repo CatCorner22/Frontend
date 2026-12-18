@@ -108,13 +108,20 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
-### 2026-12-18: feature F041: a repeatable model run (decision D106)
+### 2026-12-18: repair of feature_list.json and SPEC.md after pull request 49 (decision D115)
 
-- **What changed.** Three fixed projects (`plugin/fit/e2e/model-run-projects.ts`), a fixed builder instruction (`plugin/fit/trials/model-runs/INSTRUCTION.md`), and a test (`plugin/fit/e2e/model-runs.e2e.ts`) that prepares a run, measures it, and checks every stored run against its receipts. Requirement: `SPEC.md` section 2.35. Row SW-A5-08, repaired.
+- **What broke.** The web merge of pull request 49 joined its model-run record (F041) onto the front of the book feature F041. `feature_list.json` no longer parsed, and `SPEC.md` held two sections 2.35.
+- **What changed.** F001 to F044 match pull request 48 exactly (decision D114). The model run becomes F045 and `SPEC.md` section 2.36, with no other field changed. Its references in this file, the two model-run tests and `redteam/FINDINGS.md` cite the new numbers.
+- **The stored model run, measured again.** Pull request 49 stored its receipts before pull request 48 added the measure "Persuasion", so the test "measures every stored build to its stored receipt, byte for byte" failed on the base branch. `MEASURE_MODEL_RUN=2026-12-18-opus-5-5` wrote the receipts again against the run's stored Vision files: each receipt and the table of `RECORD.md` gain Persuasion with 0 deviations; no other count changes.
+- **Evidence.** `npm run check`: 19 files, 390 tests passed. `npm run e2e` before the new receipts: 647 of 648 passed; the one failure was the byte-for-byte test. `model-runs.e2e.ts` after the new receipts: 7 of 7 passed.
+
+### 2026-12-18: feature F045 (numbered F041 until decision D115): a repeatable model run (decision D106)
+
+- **What changed.** Three fixed projects (`plugin/fit/e2e/model-run-projects.ts`), a fixed builder instruction (`plugin/fit/trials/model-runs/INSTRUCTION.md`), and a test (`plugin/fit/e2e/model-runs.e2e.ts`) that prepares a run, measures it, and checks every stored run against its receipts. Requirement: `SPEC.md` section 2.36. Row SW-A5-08, repaired.
 - **The first run.** `plugin/fit/trials/model-runs/runs/2026-12-18-opus-5-5/`: six builds by six fresh helpers (Opus 5.5 requested; the served model cannot be read). Three builds pass every measure. Three fail only the Content measure: their helpers rewrote the headline to name the business (rule Q7), and the Content measure expects the Mockup's headline. This conflict inside the Vision waits for the owner's decision.
 - **Departures, stated in the record.** Each helper read its filled-in instruction from a scratch file; one helper wrote and deleted a scratch file.
 - **Evidence.** `npm run check`: 384 of 384 pass. `npm run e2e`: 8 files, 636 of 636 pass, exit status 0.
-- **Not yet done.** The reviewer helper and the three red-team reviewers have not seen F041 (they need the owner's yes).
+- **Not yet done.** The reviewer helper and the three red-team reviewers have not seen F045 (they need the owner's yes).
 ### 2026-12-17: four enhancements from the owner's book (decisions D112 and D113; SPEC.md section 2.35; features F041 to F044)
 
 The first build of 2026-12-12 was lost with its machine before it was committed; this is the rebuild, on the owner's word "Proceed".
