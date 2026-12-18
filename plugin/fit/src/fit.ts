@@ -9,7 +9,7 @@ import { chromium, type Browser, type CDPSession, type LaunchOptions, type Page 
 import { contrastRatio, hexOf, hundredthsDown, over, parseRgba, type Rgba } from './color.ts';
 import { collect, mediaConditions, readBrief, type Collected } from './collect.ts';
 import { scanDark } from './darkpatterns.ts';
-import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, floorsThisLoad, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, OLDER_EDITIONS, readsEdition, checkedFacts, collectFloorFacts, floorFindings, floorsThisLoad, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
 import { FitError, READ_FILES, readDesignValues, type DesignValues } from './vision.ts';
 import { JUDGED_MAX, MAX_REPAIR_ROUNDS, STILL_NEEDS_A_PERSON, receiptMarkdown, shown, type Measure, type Receipt, readingsOf } from './receipt.ts';
 
@@ -665,7 +665,7 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
   // The Floors (SPEC.md section 2.22): the part of each written requirement that a program can check on this page.
   // Contrast binds only where the program reads the Floors: a Vision of another edition has none of its Floors checked, so its A1
   // does not bind either (retest finding R-U03: the receipt said "required by Floor A1" beside "checked none").
-  const binding = written.includes('A1') && edition === FLOORS_EDITION;
+  const binding = written.includes('A1') && readsEdition(edition);
   const floorLines = new Set<string>();
   for (const p of good) {
     const http = p.collected.references.map((ref) => ref.address.replace(/[\t\n\r]/g, '').trim()).filter((address) => /^http:/i.test(address));
@@ -675,7 +675,8 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
   const floorsCut = good.some((p) => p.floors.cutLists.length > 0) ? 1 : 0;
   // The program reads the Floors as one edition words them. A Vision of another edition may word a requirement another way (the first
   // draft of S5 asked for the opposite order of two tags), so the program checks none of its requirements and says so (findings G-U01, G-T27).
-  const otherEdition = written.length > 0 && edition !== FLOORS_EDITION;
+  const otherEdition = written.length > 0 && !readsEdition(edition);
+  const olderNote = edition !== null && edition !== FLOORS_EDITION ? ` The Vision is in edition ${String(edition)} of the Floors; this program reads edition ${String(FLOORS_EDITION)} and edition ${String(edition)}. ${OLDER_EDITIONS.get(edition) ?? ''}` : '';
   if (otherEdition) floorLines.clear();
   // P1 and P2 stay off the checked list when no sample was recorded. A missing sample is not a pass (review of pull request 31).
   const sawLcp = good.some((p) => p.floors.lcpMs !== null);
@@ -688,8 +689,8 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
   const floorsNote = written.length === 0
     ? 'The Vision’s section 7 writes no requirement that this program reads.'
     : otherEdition
-    ? `The Vision’s section 7 writes ${String(written.length)} requirements in ${edition === null ? 'an edition without a number (an older Vision)' : `edition ${String(edition)}`} of the Floors; this program reads edition ${String(FLOORS_EDITION)}, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.`
-    : `The Vision’s section 7 writes ${String(written.length)} requirements. The program checked a part of ${String(partly.length)} of them (${partly.join(', ')}); each deviation line names its requirement, and the list below says which part of each the program checked. Passing that part does not show that the page meets the requirement: the rest of each, and all of ${floorsNotChecked.join(', ')}, stay with a person.${sampleNote}`;
+    ? `The Vision’s section 7 writes ${String(written.length)} requirements in ${edition === null ? 'an edition without a number (an older Vision)' : `edition ${String(edition)}`} of the Floors; this program reads edition ${String(FLOORS_EDITION)} and ${[...OLDER_EDITIONS.keys()].map(String).join(', ')}, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.`
+    : `The Vision’s section 7 writes ${String(written.length)} requirements. The program checked a part of ${String(partly.length)} of them (${partly.join(', ')}); each deviation line names its requirement, and the list below says which part of each the program checked. Passing that part does not show that the page meets the requirement: the rest of each, and all of ${floorsNotChecked.join(', ')}, stay with a person.${sampleNote}${olderNote}`;
   const contrastNote = `The ratio of each text to its background by the WCAG 2.x formula. The minimum is the one that the WCAG 2.x rules ask for at their level AA: 4.5 to 1 for ordinary text, and 3 to 1 for large text (at least 24 pixels, or at least 18⅔ pixels and bold). Ratios are cut to two decimals and never rounded up, so a ratio just under the minimum never prints as the minimum. ${binding ? 'The Vision writes Floor A1, so a ratio below its minimum is a deviation.' : written.includes('A1') ? 'The Vision writes Floor A1 in an edition of the Floors that this program does not read, so no ratio counts as a deviation here; the lines show texts below the minimum.' : 'The Vision does not write Floor A1 for this project, so no ratio is a deviation from it; the lines show texts below the minimum.'}${unreadable > 0 ? ` ${readingsOf(unreadable, unreadTexts.size)} could not be measured (the program reads each text at 3 window widths, and up to 3 times at each width). The reasons, by reading: ${whyUnread}.${binding ? (sum(unexcusedLabels) > 0 ? ` ${String(sum(unexcusedLabels))} of these texts ${sum(unexcusedLabels) === 1 ? 'is' : 'are'} not among the texts that the Mockup leaves unread, so the page counts as not measured (status 1): the Vision requires contrast, and a text the Mockup does not leave unread must be readable to the program too.` : ' Each of these texts is among the texts that the Mockup leaves unread, so they do not change the status.') : ''}` : ''}`;
   const pageErrors = [...new Set(good.flatMap((p) => p.errors.map((e) => [...shown(e)].slice(0, 200).join(''))))].sort().slice(0, 5);
   const most = (pick: (c: Collected) => number): number => Math.max(0, ...good.map((p) => pick(p.collected)));
@@ -904,7 +905,7 @@ export async function fit(input: FitInput): Promise<FitResult> {
       vision: {
         files: visionFiles,
         // The requirements count as read only in the edition that the program knows.
-        floorsRead: statedEdition(visionMd) === FLOORS_EDITION ? written.length : 0,
+        floorsRead: readsEdition(statedEdition(visionMd)) ? written.length : 0,
         changedSinceLastRound: repairRound > 0 && input.lastRoundVision ? visionFiles.filter((f) => input.lastRoundVision?.find((last) => last.name === f.name)?.sha256 !== f.sha256).map((f) => f.name) : null,
         ...(repairRound > 0 && input.lastRoundVision && input.lastRound !== undefined ? { comparedWithRound: input.lastRound } : {}),
       },

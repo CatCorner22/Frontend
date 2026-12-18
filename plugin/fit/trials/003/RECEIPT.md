@@ -66,7 +66,7 @@ dd "treatment rooms"
 
 ### Floors: the part of each requirement that a program can check
 
-Not checked: none of the 48 Floor requirements that the Vision writes. The Vision’s section 7 writes 48 requirements in an edition without a number (an older Vision) of the Floors; this program reads edition 4, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.
+Not checked: none of the 48 Floor requirements that the Vision writes. The Vision’s section 7 writes 48 requirements in an edition without a number (an older Vision) of the Floors; this program reads edition 5 and 4, and the two may word a requirement differently. The program checked none of them. Write the Vision again from the Studio, then check again.
 
 ### axe-core: barriers the program saw (information)
 

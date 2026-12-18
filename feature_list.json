@@ -522,6 +522,16 @@
         "Run the test without either setting: it checks every stored run against its receipts"
       ],
       "passes": true
+    },
+    {
+      "id": "F046",
+      "description": "A builder keeps the owner's headline and reports where it does not name the business or main offer (Q7, Floor edition 5), and the Fit check still reads Visions of edition 4 (decision D116).",
+      "spec_section": "SPEC.md section 2.37",
+      "steps": [
+        "Open the Summary and read VISION.md, section 7: it states edition 5, and Q7 asks the builder to keep the owner's headline and report a mismatch",
+        "Run the Fit check on a build of an edition-4 Vision: the Floors are checked, and the note says that the Vision is in edition 4"
+      ],
+      "passes": true
     }
   ]
 }

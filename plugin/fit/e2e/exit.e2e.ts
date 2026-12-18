@@ -523,6 +523,16 @@ describe('the gate review of 2026-11-17: what a hostile page or folder can no lo
     expect(status).toBe(1);
   });
 
+  it('still reads the Floors of edition 4, whose checked part of Q7 is the same, and says so in the receipt (decision D116)', async () => {
+    const four = { ...files, 'VISION.md': (files['VISION.md'] ?? '').replace(/^Edition \d+ of the Floors\./m, 'Edition 4 of the Floors.') };
+    expect(statedEdition(four['VISION.md'])).toBe(4);
+    const { receipt } = await fit({ files: four, html: reference, browser });
+    const floors = measure(receipt, 'floors');
+    expect(floors.note).not.toContain('The program checked none of them');
+    expect(floors.note).toContain('The Vision is in edition 4 of the Floors; this program reads edition 5 and edition 4.');
+    expect(receipt.vision.floorsRead).toBe(writtenFloorIds(four['VISION.md']).length);
+  });
+
   it.each([
     ['inside a box of height 0 that hides what overflows', (h1: string) => `<div style="height:0;overflow:hidden">${h1}</div>`],
     ['moved far above the top of the page', (h1: string) => h1.replace('<h1', '<h1 style="position:absolute;top:-9999px"')],

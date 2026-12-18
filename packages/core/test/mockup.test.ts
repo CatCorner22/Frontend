@@ -248,3 +248,9 @@ describe('Mockup: Overlays (decision D52)', () => {
     expect(SMALL_BUSINESS_CSS.indexOf(rule)).toBeGreaterThan(hidden);
   });
 });
+
+describe('The sample headline (decision D116)', () => {
+  it('names the main offer, so that a builder who keeps it meets Q7 and passes the Content measure', () => {
+    expect(SAMPLE_CONTENT.headline.startsWith('Dental care')).toBe(true);
+  });
+});

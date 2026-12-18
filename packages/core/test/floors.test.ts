@@ -210,9 +210,14 @@ describe('Floor edition 4 (decision D97: swarm findings A2-01, A2-02, A2-03, A2-
     for (const a11y of ['enforce', 'off'] as const) expect(section7(visionMd({ ...createProject('Privacy'), a11y }))).toMatch(/\*\*S12\.\*\*/);
   });
 
-  it('is edition 4, and every changed requirement carries the date of its new review', () => {
-    expect(FLOORS_EDITION).toBe(4);
+  it('edition 4 changed these requirements, and each carries the date of its new review', () => {
     for (const id of ['A1', 'A3', 'A4', 'A7', 'A10', 'A11', 'A15', 'A16', 'Q2', 'P1', 'P2', 'P7', 'P13']) expect(rule(id).reviewed, id).toBe('2026-12-08');
+  });
+
+  it('is edition 5: Q7 asks the builder to keep the owner’s headline and report a mismatch, with its new review date (decision D116)', () => {
+    expect(FLOORS_EDITION).toBe(5);
+    expect(rule('Q7').text).toContain('the builder keeps the owner\'s words and says so in its report');
+    expect(rule('Q7').reviewed).toBe('2026-12-18');
   });
 
   it('gives large text in WCAG’s own units: 18 points is 24 pixels, and 14 points is 18⅔ pixels, not 18.66 (A2-14)', () => {
