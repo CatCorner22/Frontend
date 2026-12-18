@@ -1691,7 +1691,7 @@ export function App(): React.JSX.Element {
 const BASIS_SHORT: Record<SourceBasis, string> = {
   read: 'read in full',
   abstract: 'study summary',
-  snippet: 'search snippet',
+  snippet: 'search result',
   'owner-file': 'your own file',
   builder: 'assistant’s judgment',
 };
@@ -1702,9 +1702,10 @@ function EvidenceBar({ sources }: { sources: readonly SourceRef[] }) {
   if (total === 0) return null;
   return (
     <div className="evidence">
+      <span className="evidence-label">Sources ({total}):</span>
       <ul className="evidence-bar" aria-label="How the sources of this Step are known" title="How each source of this Step is known. The list under “What changes on this Step” names every source.">
         {evidenceMix(sources).map((part) => (
-          <li key={part.basis} className={`evidence-part basis-${part.basis}`}>{part.count} of {total}: {BASIS_SHORT[part.basis]}</li>
+          <li key={part.basis} className={`evidence-part basis-${part.basis}`}>{part.count} {BASIS_SHORT[part.basis]}</li>
         ))}
       </ul>
     </div>
@@ -1725,7 +1726,7 @@ function LoadSection({ overlays }: { overlays: ReturnType<typeof overlaysOf> }) 
   return (
     <section aria-labelledby="load-heading">
       <h2 id="load-heading">What the first screen asks of the mind</h2>
-      <p className="hint">The Studio counts what the first screen of the sample website holds, in a window of {LOAD_VIEW.width} by {LOAD_VIEW.height} pixels, and holds each count against a budget from your book “Frontend Everything”. Its author calls the budgets a proposal, so each line is advice; none of them changes your design.</p>
+      <p className="hint">The Studio counts what the first screen of the sample website holds, in a window of {LOAD_VIEW.width} by {LOAD_VIEW.height} pixels, and holds each count against a budget (an upper limit) from your book “Frontend Everything”. Its author calls the budgets a proposal, so each line is advice; none of them changes your design. The Studio counts the wide window only; the first screen of a phone holds less and is not counted.</p>
       <MeasuringFrame
         html={html}
         width={LOAD_VIEW.width}
@@ -1745,6 +1746,7 @@ function LoadSection({ overlays }: { overlays: ReturnType<typeof overlaysOf> }) 
               <details className="source">
                 <summary><strong>{result.holds ? 'Holds' : 'Does not hold'}:</strong> {result.rule.name}. <span className="found">{result.found}</span></summary>
                 <p><strong>Why the budget exists:</strong> {result.rule.why}</p>
+                <p className="load-remedy"><strong>What you can do:</strong> {result.rule.remedy}</p>
                 <p><strong>How strong the guidance is:</strong> {EVIDENCE_LABEL[result.rule.evidence]}. Written on {result.rule.reviewed}; no person has reviewed it yet.</p>
                 <ul><li>{result.rule.source.text} <em>({BASIS_LABEL[result.rule.source.basis]})</em></li></ul>
               </details>
