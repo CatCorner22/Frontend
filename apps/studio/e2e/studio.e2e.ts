@@ -2315,6 +2315,16 @@ describe('Studio: cognitive-load counts on the Summary (decision D112)', () => {
     expect(errors).toEqual([]);
     await context.close();
   });
+
+  it('counts the same page that the Summary shows, Overlays included (Bugbot finding on pull request 48)', async () => {
+    const project = setOverlay(setOverlay(worked('With Overlays'), 'tooltip', true), 'confirm', true);
+    const { context, page } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(project) } });
+    await page.locator('.load-list > li').first().waitFor();
+    const measured = await page.locator('iframe.load-frame').getAttribute('srcdoc');
+    const shown = await page.getByTitle('Large preview of the sample website in your design').getAttribute('srcdoc');
+    expect(measured).toBe(shown);
+    await context.close();
+  });
 });
 
 describe('Studio: research rules on the Summary (decision D52)', () => {

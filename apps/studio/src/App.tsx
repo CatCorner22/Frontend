@@ -1549,7 +1549,7 @@ function SummaryView(): React.JSX.Element {
             })}
           </ul>
         </section>
-        <LoadSection />
+        <LoadSection overlays={overlaysOn} />
         {(clashes.length > 0 || html.issues.length > 0) && (
           <section className="notes" aria-labelledby="notes-heading">
             <h2 id="notes-heading">Notes on this design</h2>
@@ -1712,9 +1712,13 @@ function EvidenceBar({ sources }: { sources: readonly SourceRef[] }) {
 }
 
 /** The cognitive-load counts of the first screen (decision D112), measured in a hidden frame of LOAD_VIEW's size. */
-function LoadSection() {
+function LoadSection({ overlays }: { overlays: ReturnType<typeof overlaysOf> }) {
   const s = useStudio();
-  const html = useMemo(() => mockupHtml(s.project, s.project.params, { wireframe: false, focus: 'top', still: true }).html, [s.project]);
+  // The same page as the Summary's large preview, Overlays included (Bugbot finding on pull request 48).
+  const html = useMemo(() => mockupHtml(s.project, s.project.params, { wireframe: false, focus: 'top', still: true, overlays }).html, [s.project, overlays]);
+  // A count that finishes after the page has changed is dropped, so it cannot overwrite the count of the page now shown.
+  const current = useRef(html);
+  current.current = html;
   // Each count belongs to the page it was made from; a count of an older design, finishing late, is not shown (Bugbot finding on pull request 48).
   const [counted, setCounted] = useState<{ html: string; counts: LoadCounts } | null>(null);
   const report = loadReport(counted?.html === html ? counted.counts : null);
@@ -1730,7 +1734,7 @@ function LoadSection() {
           // The letters change the count of lines and words only after the typefaces have loaded.
           void doc.fonts.ready.then(() => {
             const counts = countLoad(doc, LOAD_VIEW.width, LOAD_VIEW.height);
-            setCounted({ html, counts });
+            if (current.current === html) setCounted({ html, counts });
           });
         }}
       />

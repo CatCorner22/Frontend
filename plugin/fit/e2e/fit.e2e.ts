@@ -159,6 +159,12 @@ describe('Fit check: a scan for dark patterns, as information for a person (deci
     }
   });
 
+  it('skips a control with no area when it finds the control beside a decline (Bugbot finding on pull request 48)', async () => {
+    const planted = '<div><button type="button" style="width:400px;height:80px">Yes, save my seat</button><button type="button" style="display:inline-block;width:0;height:0;padding:0;border:0;overflow:hidden">x</button><button type="button" style="width:90px;height:24px">No thanks</button></div>';
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${planted}</main>`)));
+    expect(measure(receipt, 'persuasion').information.some((line) => /times the area/.test(line))).toBe(true);
+  });
+
   it('compares a decline control with the control beside it, not with a large control elsewhere in its group (Bugbot finding on pull request 48)', async () => {
     const planted = '<div><button type="button" style="display:block;width:500px;height:120px">Book a visit</button>'
       + '<p style="margin:300px 0 0">Our newsletter</p><button type="button" style="width:90px;height:30px">Join</button> <button type="button" style="width:90px;height:30px">No thanks</button></div>';

@@ -54,7 +54,8 @@ export function scanDark(): string[] {
     let group = control.parentElement;
     let others: Element[] = [];
     while (group !== null && group !== document.body) {
-      others = [...group.querySelectorAll(CONTROLS)].filter((other) => other !== control);
+      // A control with no area is hidden, so it stands beside nothing (Bugbot finding on pull request 48).
+      others = [...group.querySelectorAll(CONTROLS)].filter((other) => other !== control && areaOf(other) > 0);
       if (others.length > 0) break;
       group = group.parentElement;
     }
