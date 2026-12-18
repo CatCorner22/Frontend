@@ -108,6 +108,10 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-18: CI repair on PR #51 (finding FTU-17, BK-FTU-2)
+
+The CI machine wrapped the eyebrow row, so the large preview fell to 203.9 pixels (floor 216) at 1280 by 720. In windows 64rem and wider, `app.css` now keeps the row on one line; a cramped eyebrow ends with "…" and the Sources bar stays whole. Checks: `npm run check` 390 of 390; full `npm run e2e` 653 of 653 in one run. A second full run went at the same time by mistake and failed one focus-timing test under the double load; that test passed when run alone.
+
 ### 2026-12-18: the reviews of the four book features, and their repairs (rows BK-* in `redteam/FINDINGS.md`)
 
 - **The reviews.** With the owner's approval ("All four (Recommended)"), the security attacker, the confused first-time user, the drift and truth auditor, and the reviewer subagent examined `git diff 3870668..HEAD`. No blocker. 28 findings; the four reports are stored in `redteam/reports/2026-12-18-book-*.md`.
