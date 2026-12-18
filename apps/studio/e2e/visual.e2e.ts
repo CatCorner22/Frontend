@@ -12,6 +12,8 @@ import {
   type ContentList, type ContentTextKey, type DesignParams, type FontId, type MockupFocus, type SiteContent,
 } from '@refraction/core';
 import { chromium, type Browser, type Page } from 'playwright';
+import { visibleWords } from '../src/load.js';
+import { LINE_CHARACTERS_MAX, LINE_CHARACTERS_READ, readLines, type LineCount } from '../../../plugin/fit/src/lines.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
@@ -95,6 +97,52 @@ const STILL_TWINS: Record<string, string> = {
 };
 /** Steps that change paint only: nothing may move. */
 const PAINT_ONLY = ['neutral', 'accent', 'color-strategy', 'theme', 'contrast', 'atmosphere', 'button-finish', 'display-treatment', 'radius'];
+
+describe('Mockup: line length, counted on the drawn lines (decisions D112 and D113)', () => {
+  // Every Direction, and every letter style as the reading text of the first Direction: the digit 0 is wider in some letter styles.
+  const designs: { name: string; params: DesignParams }[] = [
+    ...DIRECTIONS.map((d) => ({ name: d.name, params: d.params })),
+    ...(Object.keys(FONTS) as FontId[]).map((fontBody) => ({ name: `letter style ${fontBody}`, params: { ...DIRECTIONS[0]!.params, fontBody } })),
+  ];
+  it(`draws no line of more than ${String(LINE_CHARACTERS_MAX)} characters at 375, 768 and 1280 pixels`, async () => {
+    const tooLong: string[] = [];
+    try {
+      for (const width of [375, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const design of designs) {
+          await show(mockup(design.params, 'services'));
+          const count = await page.evaluate(`(${readLines.toString()})(${String(LINE_CHARACTERS_MAX)}, ${String(LINE_CHARACTERS_READ)})`) as LineCount;
+          expect(count.lines, `${design.name} at ${String(width)} pixels`).toBeGreaterThan(10);
+          if (count.over > 0) tooLong.push(`${design.name} at ${String(width)} pixels: longest line ${String(count.longest)} characters`);
+        }
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(tooLong).toEqual([]);
+  }, 600_000);
+});
+
+describe('Fitter: the line counter keeps wrapped lines apart where their boxes overlap (Bugbot finding on pull request 48)', () => {
+  it('counts each wrapped line of a heading with tight line spacing as its own line', async () => {
+    const words = Array.from({ length: 40 }, () => 'word').join(' ');
+    await page.setContent(`<body style="margin:0"><h2 style="font:40px/0.6 monospace;width:400px;margin:0">${words}</h2></body>`);
+    const count = await page.evaluate(`(${readLines.toString()})(${String(LINE_CHARACTERS_MAX)}, ${String(LINE_CHARACTERS_READ)})`) as LineCount;
+    expect(count.over).toBe(0);
+    expect(count.lines).toBeGreaterThan(5);
+  });
+});
+
+describe('Studio: the word count of the first screen counts only the words in view (Codex finding on pull request 48)', () => {
+  it('leaves out the words of a paragraph below the bottom edge of the window', async () => {
+    const words = Array.from({ length: 300 }, (_, i) => `word${String(i)}`).join(' ');
+    await page.setContent(`<body style="margin:0"><div style="height:760px"></div><p style="margin:0;font:16px/20px monospace;width:600px">${words}</p></body>`);
+    const counted = await page.evaluate(`(${visibleWords.toString()})(document, 1280, 800)`) as number;
+    // Two lines of the paragraph stand above 800 pixels; the 300 words fill many more.
+    expect(counted).toBeGreaterThan(0);
+    expect(counted).toBeLessThan(40);
+  });
+});
 
 describe('Mockup: every Option shows (M3 exit test)', () => {
   for (const step of STEPS) {

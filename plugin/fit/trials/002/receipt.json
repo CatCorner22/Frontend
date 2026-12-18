@@ -1,5 +1,5 @@
 {
-  "fingerprint": "0fabf790",
+  "fingerprint": "4a9c4ba0",
   "build": {
     "bytes": 11022,
     "sha256": "f50b23e8363a0c8390056dea5ccdad1e6caefaad900bfd95ddae4a469c9ab54e"
@@ -9,22 +9,22 @@
       {
         "name": "VISION.md",
         "bytes": 17939,
-        "sha256": "a694a7f4b6bb475ad655e51b02d4d2f83e0b6484287afd73078df39073c28c42"
+        "sha256": "29454201c67d49b5ea026f7401448de27013b4ef1fb14ca75562befe68e810d1"
       },
       {
         "name": "tokens.css",
         "bytes": 3485,
-        "sha256": "1c8318c02d1129fc2944c152ed4aaadb76c5b309953d9cf755d194c796a44284"
+        "sha256": "89118849d0ff4e31f43ff7db793c503dc1c3fd58121ea37b2f24913a379ffa65"
       },
       {
         "name": "tokens.json",
         "bytes": 17022,
-        "sha256": "a27772d0c858dc80a5ec571cdc4dc9a24d29c5003d34d5085d38e5af6aa5b34f"
+        "sha256": "964635e412776d4d733e45124c91b31d573d25756cd0434f2498c9c4c850673e"
       },
       {
         "name": "mockup.html",
         "bytes": 41737,
-        "sha256": "cbbac8327a74ef5255c75cd4703b6b4da67248b01d5fef39553cdae5be70c33e"
+        "sha256": "6b678895eebbbb004505069d5639e8b2362785e63d4496009a039dedd56e9d7c"
       }
     ],
     "floorsRead": 0,
@@ -193,6 +193,18 @@
       "information": [
         "color-contrast (1): .promise"
       ],
+      "informationMore": 0
+    },
+    {
+      "id": "persuasion",
+      "title": "Persuasion: patterns that can deceive (information)",
+      "deviations": 0,
+      "notMeasured": 0,
+      "items": [],
+      "more": 0,
+      "note": "The program scanned each reading of the page for patterns that can deceive a visitor: a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the decline control beside it. The program cannot tell whether a stated scarcity is true, cannot see a pattern that spans several pages, and reads words in English only; an empty list proves nothing. Each line is for a person to look at. This measure does not change the status.",
+      "informationHead": "Lines for a person to look at; none is counted as a deviation:",
+      "information": [],
       "informationMore": 0
     }
   ],

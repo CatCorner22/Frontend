@@ -108,6 +108,17 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-17: four enhancements from the owner's book (decisions D112 and D113; SPEC.md section 2.35; features F041 to F044)
+
+The first build of 2026-12-12 was lost with its machine before it was committed; this is the rebuild, on the owner's word "Proceed".
+
+- **F041, evidence bar.** Each Step shows "N of M: read in full / study summary / search snippet / your own file / assistant’s judgment" beside its eyebrow line (`evidenceMix` in the core). It takes no row of its own, so the large preview keeps its height (finding FTU-17).
+- **F042, line length.** `--measure` is 50ch (was 65ch). A Mockup test counts the drawn lines of 38 Directions and 15 letter styles at 375, 768 and 1280 pixels: at 65ch the longest line held 90 characters; at 50ch, 74. Preview Current Design counts the drawn lines of the build (`plugin/fit/src/lines.ts`) and lists a line over 80 characters under "Look at these"; it never blocks.
+- **F043, cognitive-load counts.** The Summary shows six counts of the Mockup's first screen at 1280 by 800 pixels against the book's budgets (`LOAD_RULES`, graded "expert opinion"), measured in a hidden frame sandboxed with `allow-same-origin` only.
+- **F044, dark-pattern scan.** The Fit check's new measure "Persuasion" lists a pre-checked box for sharing or offers, urgency wording, a shaming decline, and an accept control at least 3 times the area of its decline, as information; deviations stay 0.
+- **Stored records remade:** the core snapshots and `docs/reference/directions.md` (width and fingerprints only), trials 001 to 003 (fingerprint and the new measure; no deviation count changed), `plugin/fit/trials/reference-floors/`, and the visual baselines.
+- **Not yet done:** the three red-team reviewers and the `reviewer` helper (hard rule 12; ask the owner first, decision D55). The features stay `"passes": false` until those reviews and the full checks are done.
+
 ### 2026-12-17: feature F040: a privacy requirement, S12, in the Floor for the page's security (decision D107)
 
 - **What changed.** The Catalog holds requirement S12: every form that collects personal data shows a link to the owner's privacy notice and one sentence on where the data goes; with no address or words from the owner, the builder points the link at `#privacy`, promises nothing, and says in its report that both are missing. Source: MDN Web Docs, "Privacy on the web", read in full on 2026-12-17. Every Vision now writes 57 requirements (37 under "Leave out"). Requirement: `SPEC.md` section 2.34. Row SW-A5-11, repaired.

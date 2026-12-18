@@ -50,7 +50,7 @@ const unguarded = (extra: string): string => once(inBody(extra), /<meta http-equ
 describe('M7 exit test: the reference build shows no deviation (no false blocker)', () => {
   it('shows no deviation in any measure, with every Floor written, and status 0', async () => {
     const { receipt, status } = await fit({ files, html: reference, browser });
-    expect(receipt.measured.map((m) => `${m.id} ${String(m.deviations)}`)).toEqual(['requests 0', 'colors 0', 'typefaces 0', 'radii 0', 'contrast 0', 'content 0', 'width 0', 'floors 0', 'axe 0']);
+    expect(receipt.measured.map((m) => `${m.id} ${String(m.deviations)}`)).toEqual(['requests 0', 'colors 0', 'typefaces 0', 'radii 0', 'contrast 0', 'content 0', 'width 0', 'floors 0', 'axe 0', 'persuasion 0']);
     expect(status).toBe(0);
     expect(receipt.widths).toEqual([375, 768, 1280]);
     expect(measure(receipt, 'contrast').title).toBe('Contrast: required by Floor A1 of the Vision');

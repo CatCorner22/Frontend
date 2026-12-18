@@ -467,6 +467,49 @@
         "Run the Fit check on a page: the receipt lists S12 among the requirements that it checked nothing of"
       ],
       "passes": true
+    },
+    {
+      "id": "F041",
+      "description": "Each Step shows how its sources are known, as counts beside its eyebrow line, without taking room from the large preview.",
+      "spec_section": "SPEC.md section 2.35",
+      "steps": [
+        "Start from Soft Daylight and reach the Step \"Menu (navigation)\"",
+        "Find the list \"How the sources of this Step are known\": its parts read \"N of M\" with the counts of evidenceMix for that Step",
+        "In a window of 1280 by 720 pixels the large preview keeps at least 30 percent of the height (finding FTU-17)"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F042",
+      "description": "Paragraphs draw no line of more than 80 characters: the paragraph limit is 50ch, a browser test counts the drawn lines of every Direction and letter style at three widths, and Preview Current Design counts the drawn lines of a build.",
+      "spec_section": "SPEC.md section 2.35",
+      "steps": [
+        "Run the Mockup test \"line length, counted on the drawn lines\": no line of more than 80 characters at 375, 768 and 1280 pixels",
+        "Run Preview Current Design on the reference build: no build line over 80 characters, and LOOK.md holds \"### Line length\"",
+        "Plant a 1200-pixel-wide paragraph: \"Look at these\" names 1280 pixels and more than 80 characters, and nothing blocks status 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F043",
+      "description": "The Summary shows six cognitive-load counts of the Mockup's first screen, each with \"Holds\" or \"Does not hold\" against the book's budget.",
+      "spec_section": "SPEC.md section 2.35",
+      "steps": [
+        "Open the Summary of any project",
+        "Under \"What the first screen asks of the mind\", read six rows of the form \"Holds: name. Measured: N (budget B).\" or \"Does not hold: ...\"",
+        "The measuring frame is sandboxed with allow-same-origin only"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F044",
+      "description": "The Fit check lists patterns that can deceive, as information for a person, and counts none as a deviation.",
+      "spec_section": "SPEC.md section 2.35",
+      "steps": [
+        "Run the Fit check on the reference build: the measure \"Persuasion\" lists nothing, and its note says what it cannot see",
+        "Plant a checked partners box, \"Only 2 left in stock, hurry!\", a large accept button beside a small one, and \"No thanks, I don't want to save\": each is listed, and deviations stay 0"
+      ],
+      "passes": false
     }
   ]
 }

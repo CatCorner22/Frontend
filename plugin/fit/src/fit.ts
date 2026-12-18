@@ -8,11 +8,13 @@ import { createRequire } from 'node:module';
 import { chromium, type Browser, type CDPSession, type LaunchOptions, type Page } from 'playwright';
 import { contrastRatio, hexOf, hundredthsDown, over, parseRgba, type Rgba } from './color.ts';
 import { collect, mediaConditions, readBrief, type Collected } from './collect.ts';
+import { scanDark } from './darkpatterns.ts';
 import { CHECKED_PART, FLOORS_EDITION, checkedFacts, collectFloorFacts, floorFindings, floorsThisLoad, statedEdition, writtenFloorIds, type FloorFacts } from './floors.ts';
 import { FitError, READ_FILES, readDesignValues, type DesignValues } from './vision.ts';
 import { JUDGED_MAX, MAX_REPAIR_ROUNDS, STILL_NEEDS_A_PERSON, receiptMarkdown, shown, type Measure, type Receipt, readingsOf } from './receipt.ts';
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const PERSUASION_NOTE = 'The program scanned each reading of the page for patterns that can deceive a visitor: a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the decline control beside it. The program cannot tell whether a stated scarcity is true, cannot see a pattern that spans several pages, and reads words in English only; an empty list proves nothing. Each line is for a person to look at. This measure does not change the status.';
 const AXE_NOTE = 'axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.';
 
 export { FitError } from './vision.ts';
@@ -76,7 +78,7 @@ const DEAD_PROXY = { server: 'http://127.0.0.1:1', bypass: '<-loopback>' } as co
 const WHITE: Rgba = { r: 255, g: 255, b: 255, a: 1 };
 
 /** One reading of the page. A reading that failed still keeps the requests that its page made before it failed. */
-type Pass = { label: string; width: number; requests: string[]; own: string[] } & ({ collected: Collected; floors: FloorFacts; errors: string[]; media: string[]; closedRoots: number } | { failure: string });
+type Pass = { label: string; width: number; requests: string[]; own: string[] } & ({ collected: Collected; floors: FloorFacts; errors: string[]; media: string[]; closedRoots: number; dark: string[] } | { failure: string });
 
 /** Launch settings that hide the mark of automation and keep WebRTC from sending without a proxy (campaign A2, findings J-1 and J-3). */
 export const LAUNCH_ARGS: readonly string[] = ['--disable-blink-features=AutomationControlled', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
@@ -344,15 +346,15 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
         const contextId = worlds.get(frameTree.frame.id);
         if (contextId === undefined || (worldsAfterLoad.get(frameTree.frame.id) ?? 0) > 0) return fail(label, 'the page replaced itself: its document was opened again');
         const speed = await speedSample(session, timeline, timelineOn, frameTree.frame.id, origin);
-        const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(${JSON.stringify(speed)}), media: (${mediaConditions.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
+        const { result, exceptionDetails } = await within(session.send('Runtime.evaluate', { expression: `({ collected: (${collect.toString()})(), floors: (${collectFloorFacts.toString()})(${JSON.stringify(speed)}), media: (${mediaConditions.toString()})(), dark: (${scanDark.toString()})(), replaced: globalThis.__refractionWatch ? globalThis.__refractionWatch.replaced : true })`, contextId, returnByValue: true }), ms, 'the page did not answer');
         if (exceptionDetails) return fail(label, 'the program could not read the page');
-        const value = result.value as { collected: Collected; floors: unknown; media: unknown; replaced: boolean };
+        const value = result.value as { collected: Collected; floors: unknown; media: unknown; dark: unknown; replaced: boolean };
         if (value.replaced) return fail(label, 'the page replaced itself: a script wrote a new document over it');
         // A closed shadow root is out of reach of every reading inside the page; the browser's own list of the page's parts
         // names it (finding A2-V4).
         const { root } = await within(session.send('DOM.getDocument', { depth: -1, pierce: true }), ms, 'the page did not answer');
         const closedRoots = countClosedRoots(root);
-        return { label, width, collected: value.collected, floors: checkedFacts(value.floors), media: Array.isArray(value.media) ? value.media.filter((m): m is string => typeof m === 'string') : [], closedRoots, errors: [...errors], requests: [...requests], own: [...own] };
+        return { label, width, collected: value.collected, floors: checkedFacts(value.floors), media: Array.isArray(value.media) ? value.media.filter((m): m is string => typeof m === 'string') : [], dark: Array.isArray(value.dark) ? value.dark.filter((d): d is string => typeof d === 'string').slice(0, 50).map((d) => d.slice(0, 400)) : [], closedRoots, errors: [...errors], requests: [...requests], own: [...own] };
       };
       if (motion === 'reduce') passes.push(await read(base));
       else {
@@ -706,6 +708,8 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
       { ...measureOf('floors', 'Floors: the part of each requirement that a program can check', `${floorsNote}${!otherEdition && written.length > 0 && floorsCut > 0 ? ' The page held more entries than the program reads in at least one list (200 of each: titles, descriptions, robots tags, viewport tags, referrer tags, headings, forms, font rules, images without alt, fields without a label, links and buttons without a name, links with generic words); an entry after the first 200 was not read, so the Floors count as not measured once.' : ''}`, [...floorLines], failed + (otherEdition ? 1 : written.length > 0 ? floorsCut : 0), partly.map((id) => `${id}: ${CHECKED_PART[id] ?? ''}`), 'What the program checked of each requirement, and no more than this:'), ...(written.length === 0 ? { nothingToCheck: true } : {}), ...(otherEdition ? { noneCheckedOf: written.length } : {}) },
       // axe-core findings are information only: they never change the status (hard rule 8; decision D88 / E6).
       measureOf('axe', 'axe-core: barriers the program saw (information)', AXE_NOTE, [], 0, [...axeInfo], 'Serious and critical findings axe-core reported. A person must still check with a keyboard and a screen reader:'),
+      // The scan for patterns that can deceive is information only (decision D112): no line changes the status.
+      measureOf('persuasion', 'Persuasion: patterns that can deceive (information)', PERSUASION_NOTE, [], 0, [...new Set(good.flatMap((p) => p.dark))].sort(), 'Lines for a person to look at; none is counted as a deviation:'),
     ],
     floorsNotChecked,
   };
