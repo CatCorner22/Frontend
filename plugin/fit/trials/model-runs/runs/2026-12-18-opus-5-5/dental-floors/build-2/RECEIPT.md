@@ -121,6 +121,10 @@ S9: every form that holds a field posts, and to no http:// address (the program 
 
 0 deviations; 0 not measured. axe-core checked this page against the WCAG 2.x A and AA rules it implements (serious and critical findings listed below as information). A finding names a barrier the program saw. No finding does not mean the page has no barriers, and this receipt never claims that the page meets any standard of use by people with disabilities. A person must still check with a keyboard and a screen reader. This measure does not change the status.
 
+### Persuasion: patterns that can deceive (information)
+
+0 deviations; 0 not measured. The program scanned each reading of the page for patterns that can deceive a visitor: a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the decline control beside it. The program cannot tell whether a stated scarcity is true, cannot see a pattern that spans several pages, and reads words in English only; an empty list proves nothing. Each line is for a person to look at: open the page, find the quoted words, and decide whether they mislead a visitor; if they do, change the build. This measure does not change the status.
+
 ### The page’s own scripts
 
 0 scripts are written into the page and 0 scripts are fetched from outside. The program did not run the page’s scripts. Every reading except the axe-core reading measures a page that builds its text or its style with a script as the markup stands, before any script. The axe-core reading removes the page’s scripts and event handlers in the top document. It does not enter a shadow root or a document inside a frame. It seals each iframe, a page embedded in this one, so the document inside it does not run, and only then turns JavaScript on so the checker can finish. It does not run the page’s scripts. The program reports the scripts and does not judge them.
