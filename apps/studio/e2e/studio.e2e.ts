@@ -2725,6 +2725,22 @@ describe('Studio: layout', () => {
     }
   });
 
+  it('keeps the whole Sources bar inside its row, on one line, on a Step whose sources are of four kinds (Bugbot finding on pull request 51)', async () => {
+    for (const [hash, width] of [['#content-width', 1280], ['#typeface', 1280], ['#content-width', 1024], ['#typeface', 1024]] as const) {
+      const { context, page } = await open({ hash, viewport: { width, height: 720 } });
+      await page.waitForSelector('.large-preview iframe');
+      const fit = await page.evaluate(() => {
+        const row = document.querySelector('.eyebrow-row')!.getBoundingClientRect();
+        const parts = [...document.querySelectorAll('.evidence-label, .evidence-part')].map((el) => el.getBoundingClientRect());
+        const line = document.querySelector('.evidence-label')!.getBoundingClientRect().height;
+        return { inside: parts.every((r) => r.left >= row.left - 1 && r.right <= row.right + 1), oneLine: row.height <= line * 1.5 };
+      });
+      expect(fit.inside, `${hash} at ${String(width)}`).toBe(true);
+      expect(fit.oneLine, `${hash} at ${String(width)}`).toBe(true);
+      await context.close();
+    }
+  });
+
   it('never scrolls sideways at 320, 375, and 400 pixels wide', async () => {
     for (const width of [320, 375, 400]) {
       for (const hash of ['#directions', '#nav', '#accent', '#overlays', '#summary', '#licences']) {

@@ -108,6 +108,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-18: Bugbot findings on PR #51 (rows BK-BOT-1 to BK-BOT-5)
+
+- **Fixed, tests first and seen failing.** The urgency quote now starts 20 characters before the matched words (BK-BOT-2); hidden decline controls no longer use the limit of 200 (BK-BOT-3); only `display: inline` or `contents` joins texts, so separate buttons stay apart (BK-BOT-4).
+- **Not reproduced.** BK-BOT-1: on the two Steps with sources of four kinds, at 1024 and 1280 pixels, the Sources bar stays inside its row on one line; a new browser test guards it (it passed before any change).
+- **New, open.** BK-BOT-5: the Step "Page width" leaves the large preview 210.4 pixels at 1280 by 720, below the 216 that FTU-17 holds for "Main color"; the eyebrow row is not the cause.
+
 ### 2026-12-18: CI repair on PR #51 (finding FTU-17, BK-FTU-2)
 
 The CI machine wrapped the eyebrow row, so the large preview fell to 203.9 pixels (floor 216) at 1280 by 720. In windows 64rem and wider, `app.css` now keeps the row on one line; a cramped eyebrow ends with "…" and the Sources bar stays whole. Checks: `npm run check` 390 of 390; full `npm run e2e` 653 of 653 in one run. A second full run went at the same time by mistake and failed one focus-timing test under the double load; that test passed when run alone.

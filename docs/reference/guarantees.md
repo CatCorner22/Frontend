@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.42. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.43. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -1037,7 +1037,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: dark patterns | persuasion; urgency; box checked in advance; shaming decline; accept control larger -->
 
-- **Rule.** The measure "Persuasion: patterns that can deceive (information)" lists a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording, read per block of text; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the nearest control beside a decline control. No line counts as a deviation or changes the status. The scan compares at most 200 decline controls and says so when a page holds more. [S18; S1 at D112]
+- **Rule.** The measure "Persuasion: patterns that can deceive (information)" lists a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording, read per block of text and quoted from shortly before the matched words; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the nearest control beside a decline control. No line counts as a deviation or changes the status. The scan compares at most 200 visible decline controls and says so when a page holds more. [S18; S1 at D112]
 - **Test.** The tests of "Fit check: a scan for dark patterns, as information for a person (decision D112)", including the page with 3000 decline controls. [S18]
 - **Exceptions.** The scan cannot tell whether a stated scarcity is true, sees one page only, and reads English words only; an empty list proves nothing.
 - Last verified: 2026-12-18
@@ -1118,6 +1118,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-18 v1.43: §66.16: the urgency quote starts shortly before the matched words, and the limit of 200 counts visible decline controls only (Bugbot findings on pull request 51).
 - 2026-12-18 v1.42: the numbers of v1.41 stand (decisions D115 and D116). §60.09 says that the label carries the number of sources.
 - 2026-12-18 v1.41: added §60.09 (the evidence bar), §60.10 (the cognitive-load counts), §66.16 (the scan for patterns that can deceive), and §66.17 (line length) for features F041 to F044 (decisions D112 and D113; drift-audit finding, 2026-12-18).
 - 2026-12-17 v1.40: §65.13 and §66.09: 57 Floor requirements; S12 (a link to the owner's privacy notice and a sentence on where a form's data goes) joins the page's security (decision D107). The Fit check checks no part of S12. The edition stays 4, because no other requirement's wording changed.

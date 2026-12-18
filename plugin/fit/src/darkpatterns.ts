@@ -29,6 +29,7 @@ export function scanDark(): string[] {
   // Urgency or scarcity wording, read from each text of the page.
   const urgency = /\b(only \d+ left|hurry|offer ends|ends (soon|today|tonight)|last chance|selling fast|limited time|while (stocks|supplies) last)\b/i;
   // The texts are joined per block (the nearest box that is not inline), so "Only <b>2</b> left" reads as one sentence (reviewer finding, 2026-12-18).
+  // Only display: inline (or contents) joins; an inline-block box such as a button is a block of its own (Bugbot finding on pull request 51).
   const blocks = new Map<Element, string>();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
@@ -36,11 +37,16 @@ export function scanDark(): string[] {
     const tag = parent?.tagName ?? '';
     if (parent === null || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') continue;
     let block: Element = parent;
-    while (block !== document.body && block.parentElement !== null && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+    while (block !== document.body && block.parentElement !== null && ['inline', 'contents'].includes(getComputedStyle(block).display)) block = block.parentElement;
     blocks.set(block, (blocks.get(block) ?? '') + (node.nodeValue ?? ''));
   }
   for (const text of blocks.values()) {
-    if (urgency.test(text)) add(`Urgency or scarcity wording: “${quote(text)}”; a person must check that it is true.`);
+    const match = urgency.exec(text);
+    // The quote starts a little before the matched words, so the words a person must find stand in it (Bugbot finding on pull request 51).
+    if (match !== null) {
+      const start = Math.max(0, match.index - 20);
+      add(`Urgency or scarcity wording: “${start > 0 ? '…' : ''}${quote(text.slice(start))}”; a person must check that it is true.`);
+    }
   }
 
   // Controls: a decline that shames, and an accept control far larger than the decline beside it.
@@ -70,10 +76,11 @@ export function scanDark(): string[] {
     const name = nameOf(control);
     if (shaming.test(name)) add(`A decline control shames the visitor for declining: “${quote(name)}”.`);
     if (!decline.test(name)) continue;
+    const small = areaOf(control);
+    // A hidden decline control uses none of the limit (Bugbot finding on pull request 51).
+    if (small <= 0) continue;
     declines += 1;
     if (declines > MAX_DECLINES) continue;
-    const small = areaOf(control);
-    if (small <= 0) continue;
     // The nearest group that holds another control, never the whole page: a link far away is not the accept control.
     let group = control.parentElement;
     let others: Element[] = [];
@@ -94,6 +101,6 @@ export function scanDark(): string[] {
     const ratio = areaOf(beside) / small;
     if (ratio >= AREA_RATIO) add(`An accept control is ${String(Math.round(ratio))} times the area of the decline control beside it: “${quote(nameOf(beside))}” and “${quote(name)}”.`);
   }
-  if (declines > MAX_DECLINES) add(`The page has ${String(declines)} decline controls; the scan compared the first ${String(MAX_DECLINES)} with the controls beside them.`);
+  if (declines > MAX_DECLINES) add(`The page has ${String(declines)} visible decline controls; the scan compared the first ${String(MAX_DECLINES)} with the controls beside them.`);
   return [...lines].sort();
 }

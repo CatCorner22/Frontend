@@ -187,6 +187,22 @@ describe('Fit check: a scan for dark patterns, as information for a person (deci
     expect(lines.filter((line) => /times the area/.test(line))).toEqual([]);
   });
 
+  it('quotes the urgency words themselves when they stand late in a long block, and does not join separate buttons into one text (Bugbot findings on pull request 51)', async () => {
+    const late = `<p>${'Our practice has served the town for many years and welcomes new patients. '.repeat(3)}Only 2 left this week.</p>`;
+    const buttons = '<div><button type="button">Only </button><button type="button">2 left</button></div>';
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${late}${buttons}</main>`)));
+    const urgent = measure(receipt, 'persuasion').information.filter((line) => /^Urgency or scarcity wording/.test(line));
+    expect(urgent).toHaveLength(1);
+    expect(urgent[0]).toContain('Only 2 left');
+  });
+
+  it('compares a visible decline control even after 200 hidden ones (Bugbot finding on pull request 51)', async () => {
+    const hidden = '<button type="button" style="display:none">No thanks</button>'.repeat(250);
+    const visible = '<div><button type="button" style="width:400px;height:80px">Book a visit</button><button type="button" style="width:90px;height:24px">No thanks</button></div>';
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${hidden}${visible}</main>`)));
+    expect(measure(receipt, 'persuasion').information.filter((line) => /times the area/.test(line))).toHaveLength(1);
+  }, 120_000);
+
   it('finishes the reading of a page with 3000 decline controls in one group (security review, 2026-12-18)', async () => {
     const planted = `<div>${'<button type="button" style="width:90px;height:24px">No thanks</button>'.repeat(3000)}</div>`;
     const started = Date.now();
