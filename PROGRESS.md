@@ -108,13 +108,39 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
-### 2026-12-18: feature F046: Q7 keeps the owner's headline; Floor edition 5 (decision D116)
+### 2026-12-18: feature F046: Q7 keeps the owner's headline; Floor edition 5 (decision D117)
 
 - **What changed.** Q7 asks the builder to keep the owner's headline and report a mismatch. The Floor edition is 5, and the Fit check reads editions 5 and 4. Requirement: `SPEC.md` section 2.37.
-- **Changed with it.** The stored Vision snapshots, `plugin/fit/trials/reference-floors/VISION.md`, one sentence of trial 003's stored receipt, the first model run's receipts (only their Floors note), and the guarantees reference (version 1.41).
+- **Changed with it.** The stored Vision snapshots, `plugin/fit/trials/reference-floors/VISION.md`, one sentence of trial 003's stored receipt, the first model run's receipts (only their Floors note), and the guarantees reference (version 1.44).
 - **Reverted.** A first build also changed the sample headline to name the business. It broke 47 browser tests, and the owner chose to revert it: the old headline names the main offer and already meets Q7.
-- **Renumbered.** Built first as D112, F042 and SPEC 2.36; the main line had given those numbers to the book features and the model run, so this work is D116, F046 and SPEC 2.37.
+- **Renumbered.** Built first as D112, F042 and SPEC 2.36; the main line had given those numbers to the book features and the model run, so this work became D116, F046 and SPEC 2.37. Pull request 51 then took D116 on the main line, so this work is D117, and its guarantees line is version 1.44 (pull request 51 used 1.41 to 1.43).
 - **Evidence.** On the main line: `npm run check` 392 of 392; `npm run e2e` 649 of 649, exit status 0. (Before the move: 386 of 386 and 637 of 637.)
+
+### 2026-12-18: six dependency raises from Dependabot (pull requests 52 to 57), in one change
+
+- **What changed.** `axe-core` 4.14.0 to 4.14.1 (root and `plugin/package.json`, which must match, D94); `dependency-cruiser` 18.9.0 to 18.9.1; `vite` 8.4.0 to 8.4.2; `@google/design.md` 0.4.0 to 0.5.0 in `validators/` (it brings zod 4 there); and all 13 `@fontsource-variable` packages 5.3.0 to 5.3.1 with `FONT_PACKAGE_VERSION`. Dependabot raised two fonts only, but `FONT_PACKAGE_VERSION` names one version for every font package, so all 13 move together. Every version was published at least 7 days ago (D27); the newer `vite` 8.4.4 and the font 5.3.2 releases are younger and wait.
+- **What the font raise changes.** For 12 of the 13 packages, 5.3.1 changes only the version and publish hash in `package.json`; the font files are identical. Manrope 5.3.1 carries the upstream typeface 4.505 (it was 4.504) with new font files, a new copyright address (github.com/googlefonts/manrope) and the licence address openfontlicense.org; `THIRD_PARTY_NOTICES.md` and `notices.generated.ts` were made again. No stored picture changed.
+- **Records.** The rows of the 17 raised packages in "Package checks" (`DECISIONS.md`); two of them were stale (dependency-cruiser and vite). The version line of `FONTS.md` in the stored reference Vision and in trials 001 to 003, as earlier builder changes did; the FONTS.md snapshot and one test line of `vision.test.ts`.
+- **Lock file.** `npm install` under npm 10 dropped six `libc` fields and moved the fonts under `apps/studio/`; both were put back by hand, and `npm ci` accepts the file.
+- **Evidence.** `npm run check`: 390 of 390. `npm run e2e`: 652 of 656, the 4 failures being the stored `FONTS.md` version lines; after those lines, the four tests pass, and `exit.e2e.ts` and `trial.e2e.ts`, run again in full, pass 163 of 163.
+
+### 2026-12-18: Bugbot findings on PR #51 (rows BK-BOT-1 to BK-BOT-5)
+
+- **Fixed, tests first and seen failing.** The urgency quote now starts 20 characters before the matched words (BK-BOT-2); hidden decline controls no longer use the limit of 200 (BK-BOT-3); only `display: inline` or `contents` joins texts, so separate buttons stay apart (BK-BOT-4).
+- **Not reproduced.** BK-BOT-1: on the two Steps with sources of four kinds, at 1024 and 1280 pixels, the Sources bar stays inside its row on one line; a new browser test guards it (it passed before any change).
+- **New, open.** BK-BOT-5: the Step "Page width" leaves the large preview 210.4 pixels at 1280 by 720, below the 216 that FTU-17 holds for "Main color"; the eyebrow row is not the cause.
+
+### 2026-12-18: CI repair on PR #51 (finding FTU-17, BK-FTU-2)
+
+The CI machine wrapped the eyebrow row, so the large preview fell to 203.9 pixels (floor 216) at 1280 by 720. In windows 64rem and wider, `app.css` now keeps the row on one line; a cramped eyebrow ends with "…" and the Sources bar stays whole. Checks: `npm run check` 390 of 390; full `npm run e2e` 653 of 653 in one run. A second full run went at the same time by mistake and failed one focus-timing test under the double load; that test passed when run alone.
+
+### 2026-12-18: the reviews of the four book features, and their repairs (rows BK-* in `redteam/FINDINGS.md`)
+
+- **The reviews.** With the owner's approval ("All four (Recommended)"), the security attacker, the confused first-time user, the drift and truth auditor, and the reviewer subagent examined `git diff 3870668..HEAD`. No blocker. 28 findings; the four reports are stored in `redteam/reports/2026-12-18-book-*.md`.
+- **Repairs in code.** The dark-pattern scan reads each rectangle once and compares at most 200 decline controls (3000 controls took 22.8 s before); it joins text per block, so split urgency wording is found; it reads a checked box's name from `aria-label` and `aria-labelledby`. The cognitive-load counter counts a filled submit input, button input, and role of button. The evidence bar has the visible label "Sources (M):" and no jargon. Each cognitive-load line says what the owner can do. LOOK.md explains `ch` and `--measure`; the persuasion note says what to do with a line.
+- **Tests first.** Seen failing before their code: the 3000-control test, the filled-button test (2 of 5), the split-urgency test, the `aria-label` test, the core "remedy" test. Not seen failing first: the Studio tests of the "Sources:" label and the "What you can do" lines (the code was written in the same step), and the "Does not hold" test (it checks behavior that already worked).
+- **Records.** Guarantees reference version 1.41 (§60.09, §60.10, §66.16, §66.17; the refresh script reports no findings). SPEC 2.35 names the new details and edge cases. PROGRESS's figure of 90 characters names its letters. The research record lists the six budgets. Trials 001 to 003 measured again (only the persuasion note changed).
+- **Still open.** BK-SEC-2, BK-FTU-2, BK-FTU-6, BK-REV-6 to BK-REV-8. BK-TRU-5 corrected with the owner's approval (D113's wording). The full browser suite passed (646 of 646) after one repair (the FTU-17 layout test failed once, see BK-FTU-2). F041 to F044 are `"passes": true`. **Numbering (decision D116).** This branch first renumbered the features its own way, also as D115; the owner chose the numbering of pull request 50 instead, so the evidence bar stays F041 in section 2.35, and F041's step 2 names the label "Sources (M):". **Model run re-measured.** The stored receipts of run `2026-12-18-opus-5-5` (pull request #49) were measured before the Fit check had the measure "Persuasion", so the test "measures every stored build to its stored receipt, byte for byte" failed on the default branch. `MEASURE_MODEL_RUN` measured the six stored builds again: every status and count is unchanged; the table gains the column "Persuasion" (0 in every row), and the scan lists no line. Evidence: `npm run check` 390 of 390; `npm run e2e` 652 of 653 on the new base, the one failure being that test, which then passed 8 of 8 after the re-measurement.
 
 ### 2026-12-18: repair of feature_list.json and SPEC.md after pull request 49 (decision D115)
 
@@ -135,7 +161,7 @@ A fresh session reads this file to learn where the project stands. Update it aft
 The first build of 2026-12-12 was lost with its machine before it was committed; this is the rebuild, on the owner's word "Proceed".
 
 - **F041, evidence bar.** Each Step shows "N of M: read in full / study summary / search snippet / your own file / assistant’s judgment" beside its eyebrow line (`evidenceMix` in the core). It takes no row of its own, so the large preview keeps its height (finding FTU-17).
-- **F042, line length.** `--measure` is 50ch (was 65ch). A Mockup test counts the drawn lines of 38 Directions and 15 letter styles at 375, 768 and 1280 pixels: at 65ch the longest line held 90 characters; at 50ch, 74. Preview Current Design counts the drawn lines of the build (`plugin/fit/src/lines.ts`) and lists a line over 80 characters under "Look at these"; it never blocks.
+- **F042, line length.** `--measure` is 50ch (was 65ch). A Mockup test counts the drawn lines of 38 Directions and 15 letter styles at 375, 768 and 1280 pixels: at 65ch the longest line held 90 characters with the real letter styles (decision D113's 86 was measured with stand-in letters); at 50ch, 74. Preview Current Design counts the drawn lines of the build (`plugin/fit/src/lines.ts`) and lists a line over 80 characters under "Look at these"; it never blocks.
 - **F043, cognitive-load counts.** The Summary shows six counts of the Mockup's first screen at 1280 by 800 pixels against the book's budgets (`LOAD_RULES`, graded "expert opinion"), measured in a hidden frame sandboxed with `allow-same-origin` only.
 - **F044, dark-pattern scan.** The Fit check's new measure "Persuasion" lists a pre-checked box for sharing or offers, urgency wording, a shaming decline, and an accept control at least 3 times the area of its decline, as information; deviations stay 0.
 - **Stored records remade:** the core snapshots and `docs/reference/directions.md` (width and fingerprints only), trials 001 to 003 (fingerprint and the new measure; no deviation count changed), `plugin/fit/trials/reference-floors/`, and the visual baselines.

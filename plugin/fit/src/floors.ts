@@ -318,7 +318,7 @@ export const FLOORS_EDITION = 5;
 
 /**
  * Older editions that the program still reads, each with what changed since. Edition 5 changed only the builder's instruction in Q7
- * (keep the owner's headline and report a mismatch, decision D116); the part of Q7 that the program checks is the same in both, so a
+ * (keep the owner's headline and report a mismatch, decision D117); the part of Q7 that the program checks is the same in both, so a
  * Vision of edition 4 keeps its Floors checked.
  */
 export const OLDER_EDITIONS: ReadonlyMap<number, string> = new Map([

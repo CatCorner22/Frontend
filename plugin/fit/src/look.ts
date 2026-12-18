@@ -1102,7 +1102,7 @@ function verdictOf(widths: readonly LookWidth[]): { blocking: string[]; lookAt: 
   // A long line makes reading harder but is no missing page: it is marked for a look and never blocks (decision D112).
   for (const at of widths) {
     const count = at.lines.build;
-    if (count.over > 0) lookAt.push(`At ${String(at.width)} pixels, ${String(count.over)} drawn ${count.over === 1 ? 'line' : 'lines'} of the build ${count.over === 1 ? 'holds' : 'hold'} more than ${String(LINE_CHARACTERS_MAX)} characters (the longest holds ${String(count.longest)}); narrow the text block, for example with the Vision’s \`--measure\`, and look at the pictures.`);
+    if (count.over > 0) lookAt.push(`At ${String(at.width)} pixels, ${String(count.over)} drawn ${count.over === 1 ? 'line' : 'lines'} of the build ${count.over === 1 ? 'holds' : 'hold'} more than ${String(LINE_CHARACTERS_MAX)} characters (the longest holds ${String(count.longest)}); narrow the text block, for example with \`max-width: var(--measure)\` (the paragraph width that \`tokens.css\` sets), and look at the pictures. A long line is advice; it does not change the status.`);
   }
   return { blocking, lookAt };
 }
@@ -1222,7 +1222,7 @@ export function lookMarkdown(look: Look): string {
       const note = build.cut ? ' (not every line was counted)' : '';
       out.push(`| ${String(at.width)} pixels | ${String(build.longest)} characters${note} | ${String(build.over)} of ${String(build.lines)} | ${String(at.lines.mockup.longest)} characters |`);
     }
-    out.push('', `The program counts the characters of each line of running text as the browser drew it, without buttons, fields, and pictures. The limit is ${String(LINE_CHARACTERS_MAX)} characters, from WCAG 2.x success criterion 1.4.8 (level AAA, which the Floors do not require); for Chinese, Japanese, and Korean text that criterion sets 40. A limit set in \`ch\` counts the digit 0, which is wider than an average letter, so a line holds more characters than its limit says.`, '');
+    out.push('', `The program counts the characters of each line of running text as the browser drew it, without buttons, fields, and pictures. The limit is ${String(LINE_CHARACTERS_MAX)} characters, from WCAG 2.x success criterion 1.4.8 (level AAA, which the Floors do not require); for Chinese, Japanese, and Korean text that criterion sets 40. The Vision sets the width of a paragraph with the token \`--measure\` (50ch). The unit \`ch\` is the width of the digit 0 in the letter style of the text; the digit 0 is wider than an average letter, so a line holds more characters than its limit says.`, '');
   }
   out.push('### The three required texts: drawn or not', '');
   if (look.widths.length === 0) out.push('Not read.', '');

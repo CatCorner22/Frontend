@@ -523,7 +523,7 @@ describe('the gate review of 2026-11-17: what a hostile page or folder can no lo
     expect(status).toBe(1);
   });
 
-  it('still reads the Floors of edition 4, whose checked part of Q7 is the same, and says so in the receipt (decision D116)', async () => {
+  it('still reads the Floors of edition 4, whose checked part of Q7 is the same, and says so in the receipt (decision D117)', async () => {
     const four = { ...files, 'VISION.md': (files['VISION.md'] ?? '').replace(/^Edition \d+ of the Floors\./m, 'Edition 4 of the Floors.') };
     expect(statedEdition(four['VISION.md'])).toBe(4);
     const { receipt } = await fit({ files: four, html: reference, browser });

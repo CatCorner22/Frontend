@@ -474,10 +474,10 @@
       "spec_section": "SPEC.md section 2.35",
       "steps": [
         "Start from Soft Daylight and reach the Step \"Menu (navigation)\"",
-        "Find the list \"How the sources of this Step are known\": its parts read \"N of M\" with the counts of evidenceMix for that Step",
+        "Find the label \"Sources (M):\", where M is the Step's number of sources, and the list \"How the sources of this Step are known\": its parts read \"N read in full\" (or another way of knowing) with the counts of evidenceMix for that Step",
         "In a window of 1280 by 720 pixels the large preview keeps at least 30 percent of the height (finding FTU-17)"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F042",
@@ -488,7 +488,7 @@
         "Run Preview Current Design on the reference build: no build line over 80 characters, and LOOK.md holds \"### Line length\"",
         "Plant a 1200-pixel-wide paragraph: \"Look at these\" names 1280 pixels and more than 80 characters, and nothing blocks status 0"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F043",
@@ -499,7 +499,7 @@
         "Under \"What the first screen asks of the mind\", read six rows of the form \"Holds: name. Measured: N (budget B).\" or \"Does not hold: ...\"",
         "The measuring frame is sandboxed with allow-same-origin only"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F044",
@@ -509,7 +509,7 @@
         "Run the Fit check on the reference build: the measure \"Persuasion\" lists nothing, and its note says what it cannot see",
         "Plant a checked partners box, \"Only 2 left in stock, hurry!\", a large accept button beside a small one, and \"No thanks, I don't want to save\": each is listed, and deviations stay 0"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F045",
@@ -525,7 +525,7 @@
     },
     {
       "id": "F046",
-      "description": "A builder keeps the owner's headline and reports where it does not name the business or main offer (Q7, Floor edition 5), and the Fit check still reads Visions of edition 4 (decision D116).",
+      "description": "A builder keeps the owner's headline and reports where it does not name the business or main offer (Q7, Floor edition 5), and the Fit check still reads Visions of edition 4 (decision D117).",
       "spec_section": "SPEC.md section 2.37",
       "steps": [
         "Open the Summary and read VISION.md, section 7: it states edition 5, and Q7 asks the builder to keep the owner's headline and report a mismatch",

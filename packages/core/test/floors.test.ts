@@ -214,7 +214,7 @@ describe('Floor edition 4 (decision D97: swarm findings A2-01, A2-02, A2-03, A2-
     for (const id of ['A1', 'A3', 'A4', 'A7', 'A10', 'A11', 'A15', 'A16', 'Q2', 'P1', 'P2', 'P7', 'P13']) expect(rule(id).reviewed, id).toBe('2026-12-08');
   });
 
-  it('is edition 5: Q7 asks the builder to keep the owner’s headline and report a mismatch, with its new review date (decision D116)', () => {
+  it('is edition 5: Q7 asks the builder to keep the owner’s headline and report a mismatch, with its new review date (decision D117)', () => {
     expect(FLOORS_EDITION).toBe(5);
     expect(rule('Q7').text).toContain('the builder keeps the owner\'s words and says so in its report');
     expect(rule('Q7').reviewed).toBe('2026-12-18');
