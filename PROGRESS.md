@@ -108,6 +108,14 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-18: six dependency raises from Dependabot (pull requests 52 to 57), in one change
+
+- **What changed.** `axe-core` 4.14.0 to 4.14.1 (root and `plugin/package.json`, which must match, D94); `dependency-cruiser` 18.9.0 to 18.9.1; `vite` 8.4.0 to 8.4.2; `@google/design.md` 0.4.0 to 0.5.0 in `validators/` (it brings zod 4 there); and all 13 `@fontsource-variable` packages 5.3.0 to 5.3.1 with `FONT_PACKAGE_VERSION`. Dependabot raised two fonts only, but `FONT_PACKAGE_VERSION` names one version for every font package, so all 13 move together. Every version was published at least 7 days ago (D27); the newer `vite` 8.4.4 and the font 5.3.2 releases are younger and wait.
+- **What the font raise changes.** For 12 of the 13 packages, 5.3.1 changes only the version and publish hash in `package.json`; the font files are identical. Manrope 5.3.1 carries the upstream typeface 4.505 (it was 4.504) with new font files, a new copyright address (github.com/googlefonts/manrope) and the licence address openfontlicense.org; `THIRD_PARTY_NOTICES.md` and `notices.generated.ts` were made again. No stored picture changed.
+- **Records.** The rows of the 17 raised packages in "Package checks" (`DECISIONS.md`); two of them were stale (dependency-cruiser and vite). The version line of `FONTS.md` in the stored reference Vision and in trials 001 to 003, as earlier builder changes did; the FONTS.md snapshot and one test line of `vision.test.ts`.
+- **Lock file.** `npm install` under npm 10 dropped six `libc` fields and moved the fonts under `apps/studio/`; both were put back by hand, and `npm ci` accepts the file.
+- **Evidence.** `npm run check`: 390 of 390. `npm run e2e`: 652 of 656, the 4 failures being the stored `FONTS.md` version lines; after those lines, the four tests pass, and `exit.e2e.ts` and `trial.e2e.ts`, run again in full, pass 163 of 163.
+
 ### 2026-12-18: Bugbot findings on PR #51 (rows BK-BOT-1 to BK-BOT-5)
 
 - **Fixed, tests first and seen failing.** The urgency quote now starts 20 characters before the matched words (BK-BOT-2); hidden decline controls no longer use the limit of 200 (BK-BOT-3); only `display: inline` or `contents` joins texts, so separate buttons stay apart (BK-BOT-4).
