@@ -2,13 +2,13 @@
 // LOAD_VIEW, so that the Summary can hold each count against the book's budget (packages/core/src/catalog/loadRules.ts).
 import type { LoadCounts } from '@refraction/core';
 
-const CONTROLS = 'a[href],a[role=link],button,input:not([type=hidden]),select,textarea,summary,[role=button]';
+export const CONTROLS = 'a[href],a[role=link],button,input:not([type=hidden]),select,textarea,summary,[role=button]';
 /** A fill counts as strong when its saturation is above this share and it covers more than FILL_AREA square pixels in view. */
-const FILL_SATURATION = 0.5;
-const FILL_AREA = 400;
+export const FILL_SATURATION = 0.5;
+export const FILL_AREA = 400;
 
 /** Reads any CSS color as red, green, blue (0 to 255) and opacity (0 to 1), through one pixel of a canvas. */
-function rgbaOf(value: string): [number, number, number, number] | null {
+export function rgbaOf(value: string): [number, number, number, number] | null {
   const canvas = document.createElement('canvas');
   canvas.width = 1;
   canvas.height = 1;
@@ -23,7 +23,7 @@ function rgbaOf(value: string): [number, number, number, number] | null {
 }
 
 /** The saturation of a color in the HSL model, from 0 to 1. */
-function saturationOf([r, g, b]: readonly number[]): number {
+export function saturationOf([r, g, b]: readonly number[]): number {
   const max = Math.max(r ?? 0, g ?? 0, b ?? 0) / 255;
   const min = Math.min(r ?? 0, g ?? 0, b ?? 0) / 255;
   const light = (max + min) / 2;
@@ -64,7 +64,10 @@ export function countLoad(doc: Document, width: number, height: number): LoadCou
 
   const controls = [...doc.querySelectorAll(CONTROLS)].filter((element) => shown(element) && visibleArea(element.getBoundingClientRect()) > 0);
   const filled = controls.filter((element) => {
-    if (element.tagName !== 'A' && element.tagName !== 'BUTTON') return false;
+    // A button is any control that a visitor presses: a link, a button, a submit or button input, or a role of button (reviewer finding, 2026-12-18).
+    const pressed = element.tagName === 'A' || element.tagName === 'BUTTON' || element.getAttribute('role') === 'button'
+      || (element instanceof view.HTMLInputElement && ['submit', 'button', 'reset'].includes(element.type));
+    if (!pressed) return false;
     const ground = rgbaOf(view.getComputedStyle(element).backgroundColor);
     return ground !== null && ground[3] > 0.5;
   }).length;

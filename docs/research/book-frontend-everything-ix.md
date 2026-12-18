@@ -17,6 +17,7 @@ Decision D112 brings four enhancements from the book into milestone M5, and deci
 ## Chapters 3b and V9a: cognitive-load budgets for the first screen
 
 - The book proposes budgets for what the first screen of a page asks of a visitor: the number of links, buttons, and fields; filled buttons; words; text colors; text sizes; and strong color fills.
+- The budgets that the Catalog records (`packages/core/src/catalog/loadRules.ts`): links, buttons, and fields 12; filled buttons 1; words 120; text colors 4; text sizes 4; strong color fills 2. This record does not say which of the two chapters states which number; the builder did not note that split when reading the book (drift-audit finding, 2026-12-18).
 - The author calls these budgets a proposal, not a research finding. The book's own example of a calm page uses five colors, more than its own budget of four.
 - The Studio uses the budgets as advice on the Summary ("Holds" or "Does not hold"), never as a Floor.
 

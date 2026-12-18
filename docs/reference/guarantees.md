@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.40. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.43. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -116,6 +116,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
   - [60.06 Every quiet button has a drawn edge](#6006-every-quiet-button-has-a-drawn-edge)
   - [60.07 A line beside the Undo button says what the next Undo takes back](#6007-a-line-beside-the-undo-button-says-what-the-next-undo-takes-back)
   - [60.08 A double click does not record the next Step's default](#6008-a-double-click-does-not-record-the-next-steps-default)
+  - [60.09 Each Step shows how its sources are known, as counts](#6009-each-step-shows-how-its-sources-are-known-as-counts)
+  - [60.10 The Summary counts what the first screen asks of the mind, and each count is advice](#6010-the-summary-counts-what-the-first-screen-asks-of-the-mind-and-each-count-is-advice)
 - [65 The craft rules and the Vision](#65-the-craft-rules-and-the-vision)
   - [65.01 Every craft rule carries its mark on the sample website of every built-in Direction, and says so when a design sets it aside](#6501-every-craft-rule-carries-its-mark-on-the-sample-website-of-every-built-in-direction-and-says-so-when-a-design-sets-it-aside)
   - [65.02 tokens.css, tokens.json, and mockup.html hold the same design values, value by value](#6502-tokenscss-tokensjson-and-mockuphtml-hold-the-same-design-values-value-by-value)
@@ -148,6 +150,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
   - [66.13 Superseded on 2026-12-08: a flawed build in `plugin/fit/exit/` shows every planted defect, and contrast is measured through opacity](#6613-superseded-on-2026-12-08-a-flawed-build-in-pluginfitexit-shows-every-planted-defect-and-contrast-is-measured-through-opacity)
   - [66.14 A dark canvas, a refresh in any form, a later script directive, a ratio just under its minimum, and an editor's byte-order mark no longer mislead the Fit check](#6614-a-dark-canvas-a-refresh-in-any-form-a-later-script-directive-a-ratio-just-under-its-minimum-and-an-editors-byte-order-mark-no-longer-mislead-the-fit-check)
   - [66.15 The repair loop reports status 0 only when the Fit check and the look both give it, and the look withholds it only for a required text drawn nowhere or drawn only where no visitor can read it](#6615-the-repair-loop-reports-status-0-only-when-the-fit-check-and-the-look-both-give-it-and-the-look-withholds-it-only-for-a-required-text-drawn-nowhere-or-drawn-only-where-no-visitor-can-read-it)
+  - [66.16 The Fit check lists patterns that can deceive a visitor, for a person to look at, and counts none as a deviation](#6616-the-fit-check-lists-patterns-that-can-deceive-a-visitor-for-a-person-to-look-at-and-counts-none-as-a-deviation)
+  - [66.17 Preview Current Design counts the drawn lines of running text and lists a line over 80 characters, without blocking](#6617-preview-current-design-counts-the-drawn-lines-of-running-text-and-lists-a-line-over-80-characters-without-blocking)
 - [70 How the Studio is built](#70-how-the-studio-is-built)
   - [70.01 The shared core holds no React import and no browser API](#7001-the-shared-core-holds-no-react-import-and-no-browser-api)
   - [70.02 No look changes by accident](#7002-no-look-changes-by-accident)
@@ -725,6 +729,24 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **Open.** Pressing Enter several times in a row moves on by several Steps, each press a Decision; the builder takes each press as deliberate (finding U7-02, second half).
 - Last verified: 2026-11-16
 
+### [60.09] Each Step shows how its sources are known, as counts
+
+<!-- index: evidence bar | how known; read in full; search result only -->
+
+- **Rule.** Beside its eyebrow line, each Step shows the label "Sources (M):", where M is the number of its sources, and one part for each way they are known: "N read in full", "study summary", "search result", "your own file", or "assistant’s judgment". The counts add up to the Step's number of sources. The bar takes no row of its own, so the large preview keeps its height (finding FTU-17). [S3; S1 at D112]
+- **Test.** "shows how the sources of a Step are known, as counts (decision D112)". [S3]
+- **Exceptions.** The bar counts how each source is known; it does not judge whether the source is right. On a phone-width window the parts can wrap onto a second line.
+- Last verified: 2026-12-18
+
+### [60.10] The Summary counts what the first screen asks of the mind, and each count is advice
+
+<!-- index: cognitive load | first screen; filled button; words; text colors; text sizes; strong color -->
+
+- **Rule.** Under "What the first screen asks of the mind", the Summary counts the Mockup's first screen in a window of 1280 by 800 pixels, Overlays included, and holds six counts against the book's budgets: links, buttons, and fields (12); filled buttons (1); words (120); text colors (4); text sizes (4); areas of strong color (2). Each line says "Holds" or "Does not hold", the measured number, why the budget exists, and what the owner can do. The budgets are Catalog records graded "expert opinion"; no line changes the design or the Vision. [S3; S4; S1 at D112]
+- **Test.** The tests of "Studio: cognitive-load counts on the Summary (decision D112)" [S3]; "the cognitive-load counter counts every kind of filled button" and "the word count of the first screen counts only the words in view" [S4].
+- **Exceptions.** The Studio counts the wide window only; the first screen of a phone is not counted. A count of an older design that finishes late is dropped.
+- Last verified: 2026-12-18
+
 ## [65] The craft rules and the Vision
 
 ### [65.01] Every craft rule carries its mark on the sample website of every built-in Direction, and says so when a design sets it aside
@@ -1011,6 +1033,24 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **Exceptions.** No program can make the model run the look: the commands tell it to. The pixels read below the colors' own ratio, so a ratio under "Look at these" asks a person to look and proves nothing by itself.
 - Last verified: 2026-12-08
 
+### [66.16] The Fit check lists patterns that can deceive a visitor, for a person to look at, and counts none as a deviation
+
+<!-- index: dark patterns | persuasion; urgency; box checked in advance; shaming decline; accept control larger -->
+
+- **Rule.** The measure "Persuasion: patterns that can deceive (information)" lists a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording, read per block of text and quoted from shortly before the matched words; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the nearest control beside a decline control. No line counts as a deviation or changes the status. The scan compares at most 200 visible decline controls and says so when a page holds more. [S18; S1 at D112]
+- **Test.** The tests of "Fit check: a scan for dark patterns, as information for a person (decision D112)", including the page with 3000 decline controls. [S18]
+- **Exceptions.** The scan cannot tell whether a stated scarcity is true, sees one page only, and reads English words only; an empty list proves nothing.
+- Last verified: 2026-12-18
+
+### [66.17] Preview Current Design counts the drawn lines of running text and lists a line over 80 characters, without blocking
+
+<!-- index: drawn line length | measure; 50ch; drawn lines; 80 characters -->
+
+- **Rule.** The paragraph limit `--measure` is 50ch (decision D113). Preview Current Design counts the characters of each drawn line of running text in the build and the Mockup at each window width, shows them under "Line length" in `LOOK.md`, and lists a build line over 80 characters under "Look at these"; that line never withholds status 0. A Mockup test fails at a drawn line over 80 characters for any Direction or letter style. [S23; S4; S1 at D113]
+- **Test.** The line-count test in `plugin/fit/e2e/look.e2e.ts` [S23]; "Mockup: line length, counted on the drawn lines" [S4].
+- **Exceptions.** The counter reads at most 60,000 characters of a page and says "not every line was counted" when it stops. The unit `ch` is the width of the digit 0, so a line holds more characters than its limit says.
+- Last verified: 2026-12-18
+
 ## [70] How the Studio is built
 
 ### [70.01] The shared core holds no React import and no browser API
@@ -1078,6 +1118,9 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-18 v1.43: §66.16: the urgency quote starts shortly before the matched words, and the limit of 200 counts visible decline controls only (Bugbot findings on pull request 51).
+- 2026-12-18 v1.42: the numbers of v1.41 stand (decisions D115 and D116). §60.09 says that the label carries the number of sources.
+- 2026-12-18 v1.41: added §60.09 (the evidence bar), §60.10 (the cognitive-load counts), §66.16 (the scan for patterns that can deceive), and §66.17 (line length) for features F041 to F044 (decisions D112 and D113; drift-audit finding, 2026-12-18).
 - 2026-12-17 v1.40: §65.13 and §66.09: 57 Floor requirements; S12 (a link to the owner's privacy notice and a sentence on where a form's data goes) joins the page's security (decision D107). The Fit check checks no part of S12. The edition stays 4, because no other requirement's wording changed.
 - 2026-12-11 v1.39: §66.15: the 9-pixel bar reads the size as drawn, so a copy shrunk by a transform counts as unreadable (finding PR41-2).
 - 2026-12-08 v1.38: the three choices of the setting "Use by people with disabilities" are now "Leave out", "Leave out, but list weak colors", and "Include, and fix colors" (decision D104); §40.03 and §65.14 renamed to match.
@@ -1154,10 +1197,10 @@ The lines used most often. Each line ends with the ID of the section that suppor
 ## [91] Cite index
 
 <!-- authorities:start -->
-- [S1] The builder and the owner, *DECISIONS.md*, repository `catcorner22/frontend`, file `DECISIONS.md` (2026-11-13) — §10.02, §10.03, §10.05, §10.07, §10.08, §10.09, §10.12, §10.13, §20.05, §20.06, §20.07, §30.06, §40.01, §50.05, §50.06, §50.07, §50.08, §50.09, §55.01, §55.06, §55.07, §60.01, §60.03, §60.04, §60.05, §60.06, §60.07, §60.08, §65.01, §65.02, §65.03, §65.07, §65.09, §65.13, §65.14, §65.15, §65.12, §65.11, §66.01, §66.04, §66.05, §66.06, §66.07, §66.08, §66.09, §66.10, §66.12, §70.02, §70.03
+- [S1] The builder and the owner, *DECISIONS.md*, repository `catcorner22/frontend`, file `DECISIONS.md` (2026-11-13) — §10.02, §10.03, §10.05, §10.07, §10.08, §10.09, §10.12, §10.13, §20.05, §20.06, §20.07, §30.06, §40.01, §50.05, §50.06, §50.07, §50.08, §50.09, §55.01, §55.06, §55.07, §60.01, §60.03, §60.04, §60.05, §60.06, §60.07, §60.08, §60.09, §60.10, §65.01, §65.02, §65.03, §65.07, §65.09, §65.13, §65.14, §65.15, §65.12, §65.11, §66.01, §66.04, §66.05, §66.06, §66.07, §66.08, §66.09, §66.10, §66.12, §66.16, §66.17, §70.02, §70.03
 - [S2] The builder, *Unit tests of the project file*, file `packages/core/test/project-file.test.ts` (2026-11-13) — §20.01, §20.02, §20.03, §20.04, §20.05, §20.07, §50.08, §55.07
-- [S3] The builder, *Browser tests of the Studio*, file `apps/studio/e2e/studio.e2e.ts` (2026-11-13) — §10.01, §10.02, §10.03, §10.04, §10.05, §10.06, §10.07, §10.08, §10.09, §10.10, §10.11, §10.12, §10.13, §10.14, §20.02, §20.03, §20.05, §20.06, §20.07, §30.02, §30.03, §30.04, §50.06, §50.07, §50.08, §50.09, §55.01, §55.04, §55.05, §55.06, §60.01, §60.04, §60.05, §60.06, §60.07, §60.08, §65.01, §65.03, §65.06, §65.10, §65.14, §70.04
-- [S4] The builder, *Browser tests of the Mockup and of drawn colors*, file `apps/studio/e2e/visual.e2e.ts`… — §30.05, §40.02, §55.03, §70.02
+- [S3] The builder, *Browser tests of the Studio*, file `apps/studio/e2e/studio.e2e.ts` (2026-11-13) — §10.01, §10.02, §10.03, §10.04, §10.05, §10.06, §10.07, §10.08, §10.09, §10.10, §10.11, §10.12, §10.13, §10.14, §20.02, §20.03, §20.05, §20.06, §20.07, §30.02, §30.03, §30.04, §50.06, §50.07, §50.08, §50.09, §55.01, §55.04, §55.05, §55.06, §60.01, §60.04, §60.05, §60.06, §60.07, §60.08, §60.09, §60.10, §65.01, §65.03, §65.06, §65.10, §65.14, §70.04
+- [S4] The builder, *Browser tests of the Mockup and of drawn colors*, file `apps/studio/e2e/visual.e2e.ts`… — §30.05, §40.02, §55.03, §60.10, §66.17, §70.02
 - [S5] The builder, *Unit tests of the color values and contrast checks*, file `packages/core/test/tokens.test.ts`… — §40.01, §40.02, §40.03, §40.05, §40.04
 - [S7] The builder, *Unit tests of the Mockup*, file `packages/core/test/mockup.test.ts` (2026-11-13) — §30.01, §30.02, §30.03, §30.06
 - [S8] The builder, *Unit tests of the Catalog*, file `packages/core/test/catalog.test.ts` (2026-11-13) — §40.04, §50.02, §50.03, §50.07, §60.01, §60.02, §60.03, §60.04, §65.01, §70.05
@@ -1170,12 +1213,12 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - [S15] The builder, *Unit tests of the Brief*, file `packages/core/test/brief.test.ts` (2026-11-16) — §55.01, §55.02, §55.06, §55.07
 - [S16] The builder, *Unit tests of the archive file*, file `packages/core/test/zip.test.ts` (2026-11-16) — §65.10
 - [S17] The builder, *The outside validators' tests, run on GitHub only*, file `validators/outside.test.mjs`… — §65.09
-- [S18] The builder, *Browser tests of the Fit check*, file `plugin/fit/e2e/fit.e2e.ts` (2026-11-16) — §66.01, §66.02, §66.03, §66.06, §66.07, §66.08, §66.11, §66.14
+- [S18] The builder, *Browser tests of the Fit check*, file `plugin/fit/e2e/fit.e2e.ts` (2026-11-16) — §66.01, §66.02, §66.03, §66.06, §66.07, §66.08, §66.11, §66.14, §66.16
 - [S19] The builder, *Tests of the stored build trial*, file `plugin/fit/e2e/trial.e2e.ts` (2026-11-16) — §66.04, §66.05
 - [S20] The builder, *Unit tests of the Floors*, file `packages/core/test/floors.test.ts` (2026-11-16) — §65.13, §65.14
 - [S21] The builder, *Unit tests of the book of Directions*, file `packages/core/test/directionsBook.test.ts`… — §65.15
 - [S22] The builder, *The exit test of milestone M7*, file `plugin/fit/e2e/exit.e2e.ts` (2026-11-17) — §66.09, §66.10, §66.11, §66.12, §66.14
-- [S23] The builder, *Browser tests of the look*, file `plugin/fit/e2e/look.e2e.ts` (2026-12-08) — §66.14, §66.15
+- [S23] The builder, *Browser tests of the look*, file `plugin/fit/e2e/look.e2e.ts` (2026-12-08) — §66.14, §66.15, §66.17
 <!-- authorities:end -->
 
 ## [92] Index
@@ -1185,9 +1228,12 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - 100 Directions of your own — *see* limit of own Directions
 - 200 characters — *see* receipt lines
+- 50ch — *see* drawn line length
+- 80 characters — *see* drawn line length
 
 **A**
 
+- accept control larger — *see* dark patterns
 - accessible — *see* compliance claim
 - ADA — *see* compliance claim
 - added frame — *see* dark color scheme
@@ -1205,6 +1251,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **book of Directions** — §65.15
 - boundary — *see* core
 - bounded size — *see* receipt lines
+- box checked in advance — *see* dark patterns
 - Brief — *see* your content
 - budget — *see* repair rounds
 - **build trial** — §66.04
@@ -1221,6 +1268,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - cleaned — *see* receipt lines
 - closing a tab — *see* unsaved work
 - **closing in the same instant** — §10.13; *see also* two tabs
+- **cognitive load** — §60.10
 - color fade — *see* Skin
 - **comparison run** — §66.05
 - **compliance claim** — §40.04
@@ -1244,6 +1292,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - damaged project — *see* unreadable project
 - **dark color scheme** — §66.14
+- **dark patterns** — §66.16
 - dead proxy — *see* hostile page
 - **Decision** — §50.01; *see also* project file
 - **dependency** — §70.03
@@ -1258,6 +1307,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - download — *see* project file
 - **download a Vision file** — §65.06
 - **drawn color** — §40.05; *see also* contrast check
+- **drawn line length** — §66.17
+- drawn lines — *see* drawn line length
 
 **E**
 
@@ -1269,6 +1320,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - enforce — *see* Include, and fix colors
 - error message — *see* refused file
 - evidence — *see* source
+- **evidence bar** — §60.09
 - **evidence grade** — §60.03; *see also* source
 - exact digits — *see* written color
 - **exit test of M7** — §66.11
@@ -1281,8 +1333,10 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - fewest and most items — *see* long word
 - file name — *see* quotation marks
 - files to build from — *see* Vision
+- filled button — *see* cognitive load
 - fine detail — *see* craft rule
 - **fingerprint** — §65.07
+- first screen — *see* cognitive load
 - **fit check** — §66.01
 - five approved hosts — *see* Floors
 - **Floors** — §65.13
@@ -1315,6 +1369,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **honest receipt** — §66.03
 - **hostile page** — §66.06
 - **hostile text** — §30.02; *see also* Mockup
+- how known — *see* evidence bar
 - how to ship the letter styles — *see* FONTS.md
 
 **I**
@@ -1364,6 +1419,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 - markup — *see* hostile text
 - markup in your content — *see* empty text
+- measure — *see* drawn line length
 - measured — *see* evidence grade
 - measured style — *see* stored picture
 - measures a build — *see* fit check
@@ -1425,6 +1481,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - page wider than the window — *see* long word
 - parser — *see* outside validators
 - passing pair — *see* contrast check
+- persuasion — *see* dark patterns
 - **phone width** — §30.05; *see also* Mockup
 - pick — *see* Decision
 - pinned version — *see* dependency
@@ -1455,6 +1512,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 **R**
 
 - race — *see* closing in the same instant
+- read in full — *see* evidence bar
 - reading size — *see* research rule
 - ready-made parts — *see* FONTS.md
 - **reason** — §50.06, §60.05; *see also* Decision
@@ -1495,12 +1553,14 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - script — *see* Mockup
 - script-src-elem — *see* dark color scheme
 - scripts off — *see* hostile page
+- search result only — *see* evidence bar
 - search summary — *see* evidence grade
 - second color — *see* following value
 - second tab — *see* two tabs
 - section 7 — *see* Floors section
 - **self-test** — §66.02
 - set aside — *see* craft rule
+- shaming decline — *see* dark patterns
 - side by side — *see* comparison run
 - **Skin** — §50.07; *see also* Direction
 - Skins — *see* book of Directions
@@ -1524,6 +1584,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **stored copy of the files** — §65.04
 - **stored picture** — §70.02
 - stored run — *see* build trial
+- strong color — *see* cognitive load
 - **superseded exit test** — §66.13
 - switch — *see* Overlay
 - **symbolic link; result folder** — §66.08
@@ -1533,6 +1594,8 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - table — *see* comparison run
 - target size — *see* research rule
 - **text as text** — §70.05; *see also* hostile text
+- text colors — *see* cognitive load
+- text sizes — *see* cognitive load
 - texts of the page — *see* your content
 - theme.css — *see* FONTS.md
 - **three answers** — §55.04
@@ -1555,6 +1618,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - **unreadable project** — §10.04; *see also* kept copy
 - **unsaved work** — §10.08; *see also* kept copy
 - upgrade — *see* old project
+- urgency — *see* dark patterns
 - Use by people with disabilities Off — *see* DESIGN.md button pair
 
 **V**
@@ -1574,6 +1638,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 - who it is for — *see* three answers
 - why this choice — *see* reason
 - without the files — *see* comparison run
+- words — *see* cognitive load
 - **written color** — §40.01
 - written on the Summary — *see* reason
 - wrong file — *see* refused file
@@ -1591,7 +1656,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 ## [99] Health
 
 <!-- health:start -->
-_112 sections, 22 sources, 90 index terms. Cadence: 90 days. Generated content last changed 2026-12-08._
+_116 sections, 22 sources, 94 index terms. Cadence: 90 days. Generated content last changed 2026-12-18._
 
 - No findings.
 <!-- health:end -->

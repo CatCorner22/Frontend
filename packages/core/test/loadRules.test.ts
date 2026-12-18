@@ -8,6 +8,8 @@ describe('the cognitive-load rules', () => {
     for (const rule of LOAD_RULES) {
       expect(rule.name.length).toBeGreaterThan(20);
       expect(rule.why.length).toBeGreaterThan(20);
+      // What the owner can do, and where (first-time-user review, 2026-12-18).
+      expect(rule.remedy.length).toBeGreaterThan(30);
       expect(Number.isInteger(rule.budget) && rule.budget > 0).toBe(true);
       expect(rule.evidence).toBe('expert-opinion');
       expect(rule.source.basis).toBe('owner-file');
