@@ -111,7 +111,7 @@ color-contrast (1): .promise
 
 ### Persuasion: patterns that can deceive (information)
 
-0 deviations; 0 not measured. The program scanned each reading of the page for patterns that can deceive a visitor: a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the decline control beside it. The program cannot tell whether a stated scarcity is true, cannot see a pattern that spans several pages, and reads words in English only; an empty list proves nothing. Each line is for a person to look at. This measure does not change the status.
+0 deviations; 0 not measured. The program scanned each reading of the page for patterns that can deceive a visitor: a box checked when the page opens whose label offers sharing, partners, offers, a newsletter, or money; urgency or scarcity wording; a decline control whose words shame the visitor; and an accept control at least 3 times the area of the decline control beside it. The program cannot tell whether a stated scarcity is true, cannot see a pattern that spans several pages, and reads words in English only; an empty list proves nothing. Each line is for a person to look at: open the page, find the quoted words, and decide whether they mislead a visitor; if they do, change the build. This measure does not change the status.
 
 ### The page’s own scripts
 

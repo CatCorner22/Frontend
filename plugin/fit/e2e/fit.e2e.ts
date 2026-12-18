@@ -171,6 +171,30 @@ describe('Fit check: a scan for dark patterns, as information for a person (deci
     const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${planted}</main>`)));
     expect(measure(receipt, 'persuasion').information.filter((line) => /times the area/.test(line))).toEqual([]);
   });
+
+  it('reads urgency wording that the page splits across inline elements (reviewer finding, 2026-12-18)', async () => {
+    const planted = '<p>Only <strong>2</strong> left in stock</p>';
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${planted}</main>`)));
+    expect(measure(receipt, 'persuasion').information.filter((line) => /^Urgency or scarcity wording/.test(line))).toHaveLength(1);
+  });
+
+  it('reads the name of a box checked in advance from aria-label, and takes no "Skip to content" link for a decline control (reviewer findings, 2026-12-18)', async () => {
+    const planted = '<input type="checkbox" checked aria-label="Share my details with partners">'
+      + '<div><a href="#main" style="display:inline-block;width:90px;height:24px">Skip to content</a><a href="#main" style="display:inline-block;width:400px;height:80px">Book a visit</a></div>';
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${planted}</main>`)));
+    const lines = measure(receipt, 'persuasion').information;
+    expect(lines.filter((line) => /checked when the page opens/.test(line))).toHaveLength(1);
+    expect(lines.filter((line) => /times the area/.test(line))).toEqual([]);
+  });
+
+  it('finishes the reading of a page with 3000 decline controls in one group (security review, 2026-12-18)', async () => {
+    const planted = `<div>${'<button type="button" style="width:90px;height:24px">No thanks</button>'.repeat(3000)}</div>`;
+    const started = Date.now();
+    const { receipt } = await fit(inputOf(files, replaceOnce(reference, '</main>', `${planted}</main>`)));
+    expect(measure(receipt, 'persuasion').note).toContain('cannot');
+    expect(Date.now() - started).toBeLessThan(20_000);
+    expect(JSON.stringify(receipt)).not.toMatch(/did not answer/);
+  }, 120_000);
 });
 
 describe('Fit check: refusals and faults of the build', () => {

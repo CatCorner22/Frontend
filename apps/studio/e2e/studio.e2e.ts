@@ -374,8 +374,11 @@ describe('Studio: the Step flow keeps the design the person chose', () => {
     const total = step.sources.length;
     const bar = page.getByRole('list', { name: 'How the sources of this Step are known' });
     const parts = await bar.getByRole('listitem').allInnerTexts();
-    expect(parts.map((t) => /^\d+ of \d+/.exec(t)?.[0])).toEqual(evidenceMix(step.sources).map((p) => `${String(p.count)} of ${String(total)}`));
+    expect(parts.map((t) => /^\d+ /.exec(t)?.[0])).toEqual(evidenceMix(step.sources).map((p) => `${String(p.count)} `));
     for (const text of parts) expect(text.length).toBeGreaterThan(12);
+    // A visible label names the bar, and no part uses the word "snippet" (first-time-user review, 2026-12-18).
+    expect(await page.locator('.evidence-label').innerText()).toBe(`Sources (${String(total)}):`);
+    for (const text of parts) expect(text).not.toMatch(/snippet/);
     await context.close();
   });
 
@@ -2310,9 +2313,22 @@ describe('Studio: cognitive-load counts on the Summary (decision D112)', () => {
       expect(lines[i]).toMatch(new RegExp(`^(Holds|Does not hold): ${escaped}\\. Measured: \\d+ \\(budget ${String(rule.budget)}\\)\\.$`));
     });
     expect(await page.getByRole('heading', { name: 'What the first screen asks of the mind' }).count()).toBe(1);
+    // Each line says what the owner can do about it (first-time-user review, 2026-12-18).
+    const advice = await rows.locator('.load-remedy').allTextContents();
+    expect(advice).toEqual(LOAD_RULES.map((rule) => `What you can do: ${rule.remedy}`));
     // The measuring frame lets the Studio read the page but runs no script of it.
     expect(await page.locator('iframe.load-frame').getAttribute('sandbox')).toBe('allow-same-origin');
     expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  it('says "Does not hold" when the first screen holds more words than the budget (reviewer finding, 2026-12-18)', async () => {
+    const base = worked('Many words');
+    const project = { ...base, content: { ...base.content, lede: Array.from({ length: 100 }, () => 'go').join(' ') } };
+    const { context, page } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(project) } });
+    await page.locator('.load-list > li').first().waitFor();
+    const words = LOAD_RULES.findIndex((rule) => rule.count === 'words');
+    expect(await page.locator('.load-list > li').nth(words).locator('summary').textContent()).toMatch(/^Does not hold: /);
     await context.close();
   });
 

@@ -338,10 +338,10 @@ select, .name, .project-text {
 .nowrap { white-space: nowrap; }
 
 /* The evidence bar of a Step (decision D112). It shares the eyebrow's row so that the large preview keeps its height (finding FTU-17). */
-.eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; }
-.evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-size: 0.75rem; }
+.eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; }
+.evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; font-size: 0.75rem; }
 .evidence-bar { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
-.evidence-part { padding: 0.0625rem 0.375rem; border-left: 0.25rem solid var(--border-strong); background: var(--surface-2); color: var(--text); border-radius: var(--radius-small); }
+.evidence-part { padding: 0.0625rem 0.25rem; border-left: 0.25rem solid var(--border-strong); background: var(--surface-2); color: var(--text); border-radius: var(--radius-small); }
 .evidence-part.basis-read { border-left-color: var(--accent); }
 .evidence-part.basis-abstract { border-left-color: color-mix(in srgb, var(--accent) 70%, var(--surface-2)); }
 .evidence-part.basis-snippet { border-left-color: color-mix(in srgb, var(--accent) 45%, var(--surface-2)); }

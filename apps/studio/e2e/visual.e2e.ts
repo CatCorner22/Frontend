@@ -12,7 +12,8 @@ import {
   type ContentList, type ContentTextKey, type DesignParams, type FontId, type MockupFocus, type SiteContent,
 } from '@refraction/core';
 import { chromium, type Browser, type Page } from 'playwright';
-import { visibleWords } from '../src/load.js';
+import { CONTROLS, FILL_AREA, FILL_SATURATION, countLoad, rgbaOf, saturationOf, visibleWords } from '../src/load.js';
+import type { LoadCounts } from '@refraction/core';
 import { LINE_CHARACTERS_MAX, LINE_CHARACTERS_READ, readLines, type LineCount } from '../../../plugin/fit/src/lines.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -141,6 +142,19 @@ describe('Studio: the word count of the first screen counts only the words in vi
     // Two lines of the paragraph stand above 800 pixels; the 300 words fill many more.
     expect(counted).toBeGreaterThan(0);
     expect(counted).toBeLessThan(40);
+  });
+});
+
+describe('Studio: the cognitive-load counter counts every kind of filled button (reviewer finding, 2026-12-18)', () => {
+  const count = (): Promise<LoadCounts> => page.evaluate(`(() => { const CONTROLS = ${JSON.stringify(CONTROLS)}; const FILL_SATURATION = ${String(FILL_SATURATION)}; const FILL_AREA = ${String(FILL_AREA)}; ${rgbaOf.toString()}; ${saturationOf.toString()}; ${visibleWords.toString()}; return (${countLoad.toString()})(document, 1280, 800); })()`) as Promise<LoadCounts>;
+
+  it('counts a filled link, button, submit input, button input, and role of button, and leaves out an unfilled one', async () => {
+    const fill = 'background:#2050c0;color:#fff';
+    await page.setContent(`<body style="margin:0"><a href="#" style="${fill}">A</a><button style="${fill}">B</button><input type="submit" value="C" style="${fill}">`
+      + `<input type="button" value="D" style="${fill}"><span role="button" tabindex="0" style="${fill}">E</span><button style="background:transparent">F</button></body>`);
+    const counts = await count();
+    expect(counts.interactive).toBe(6);
+    expect(counts.filled).toBe(5);
   });
 });
 
