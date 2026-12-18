@@ -348,3 +348,12 @@ select, .name, .project-text {
 .evidence-part.basis-owner-file, .evidence-part.basis-builder { border-left-style: dashed; }
 /* The measuring frame of the cognitive-load counts (decision D112): drawn at full size, off the screen and unseen. */
 .load-frame { position: absolute; left: -20000px; top: 0; border: 0; visibility: hidden; }
+/* In a wide window the eyebrow row stays on one line, so the large preview keeps its room (finding FTU-17, BK-FTU-2).
+   The Step's place and name also show in the rail and the heading, so a cramped eyebrow ends with "…" and the Sources bar stays whole. */
+@media (min-width: 64rem) {
+  .eyebrow-row { flex-wrap: nowrap; }
+  .eyebrow-row .eyebrow { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eyebrow-row .evidence { flex: 0 0 auto; flex-wrap: nowrap; }
+  .eyebrow-row .evidence-bar { flex-wrap: nowrap; }
+  .evidence-part { white-space: nowrap; }
+}
