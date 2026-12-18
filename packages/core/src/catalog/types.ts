@@ -26,6 +26,16 @@ export interface SourceRef {
   record?: string;
 }
 
+/** How many sources of one list share one basis (decision D112: the evidence bar of a Step). */
+export interface BasisCount { basis: SourceBasis; count: number; }
+
+/** Counts the sources by basis, in the order of SOURCE_BASES, and leaves out each basis with no source. */
+export function evidenceMix(sources: readonly SourceRef[]): BasisCount[] {
+  return SOURCE_BASES
+    .map((basis) => ({ basis, count: sources.filter((s) => s.basis === basis).length }))
+    .filter((part) => part.count > 0);
+}
+
 /** A system or product that works the way an Option does. Allowed only when a record in this repository supports it. */
 export interface Exemplar {
   text: string;

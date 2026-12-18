@@ -21,6 +21,9 @@ Deviations that the program counted on each page. Trial 001's helper had the sev
 | Width | 0 | 0 |
 | Floors | 0 | 0 |
 | axe-core | 0 | 0 |
+| Persuasion | 0 | 0 |
+
+The Persuasion row was added on 2026-12-17, when the receipt gained that measure (decision D112); it lists patterns that can deceive as information and never changes the status. No other count changed.
 
 - **Colors: 20 deviations on the plain-words page (12 when this line was first written; the program has since learned to read more paints, and the table above holds today's count).** The helper chose its own dark green (`#1f4d3a`), its own tints and grays, and its own page color; none is a value of the Prescription. The Prescription's green is another green.
 - **Typefaces: 2 deviations, which are a difference of name.** The helper wrote "Fraunces" and "Public Sans", as the owner's words name them. The Prescription's names are "Fraunces Variable" and "Public Sans Variable". The program compares names; it does not compare what the browser draws. Neither font was loaded on the page, so a viewer sees fallback fonts unless the fonts are installed.

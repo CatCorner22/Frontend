@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { CITED_NAMES, CRAFT_RULES, DIRECTIONS, FONTS, LIST_LIMITS, OVERLAYS, RESEARCH_RULES, SAMPLE_CONTENT, STEPS, applyDirection, craftReport, createProject, deriveTokens, findSkin, VISION_FILES, pick, researchReport, setOverlay, setReason, skinParams, skinsOf, tradeWordsOutsideBrackets, tune, vaguePhrasesIn, writeVision, type Project } from '@refraction/core';
+import { CITED_NAMES, CRAFT_RULES, DIRECTIONS, FONTS, LIST_LIMITS, LOAD_RULES, OVERLAYS, RESEARCH_RULES, SAMPLE_CONTENT, STEPS, applyDirection, craftReport, createProject, deriveTokens, evidenceMix, findSkin, VISION_FILES, pick, researchReport, setOverlay, setReason, skinParams, skinsOf, tradeWordsOutsideBrackets, tune, vaguePhrasesIn, writeVision, type Project } from '@refraction/core';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -363,6 +363,19 @@ describe('Studio: the Step flow keeps the design the person chose', () => {
     expect(errors).toEqual([]);
     // The walk through every Step asked no outside address for anything.
     expect(requests).toEqual([]);
+    await context.close();
+  });
+
+  it('shows how the sources of a Step are known, as counts (decision D112)', async () => {
+    const { context, page } = await open();
+    await page.getByRole('button', { name: 'Start from Soft Daylight' }).click();
+    await waitForStep(page, 'Menu (navigation)');
+    const step = STEPS.find((s) => s.name === 'Menu (navigation)')!;
+    const total = step.sources.length;
+    const bar = page.getByRole('list', { name: 'How the sources of this Step are known' });
+    const parts = await bar.getByRole('listitem').allInnerTexts();
+    expect(parts.map((t) => /^\d+ of \d+/.exec(t)?.[0])).toEqual(evidenceMix(step.sources).map((p) => `${String(p.count)} of ${String(total)}`));
+    for (const text of parts) expect(text.length).toBeGreaterThan(12);
     await context.close();
   });
 
@@ -2280,6 +2293,36 @@ describe('Studio: Overlays, small helpers over the page (decision D52)', () => {
     // The file as it was is kept as a copy, with the unknown Overlay still in it.
     const kept = await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('refraction.project.backup.')).map((key) => localStorage.getItem(key) ?? ''));
     expect(kept.some((text) => text.includes('spotlight-tour'))).toBe(true);
+    await context.close();
+  });
+});
+
+describe('Studio: cognitive-load counts on the Summary (decision D112)', () => {
+  it('counts the first screen of the open design and holds each count against the book\'s budget', async () => {
+    const project = worked('Has work');
+    const { context, page, errors } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(project) } });
+    const rows = page.locator('.load-list > li');
+    await rows.first().waitFor();
+    const lines = await rows.locator('summary').allTextContents();
+    expect(lines).toHaveLength(LOAD_RULES.length);
+    LOAD_RULES.forEach((rule, i) => {
+      const escaped = rule.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      expect(lines[i]).toMatch(new RegExp(`^(Holds|Does not hold): ${escaped}\\. Measured: \\d+ \\(budget ${String(rule.budget)}\\)\\.$`));
+    });
+    expect(await page.getByRole('heading', { name: 'What the first screen asks of the mind' }).count()).toBe(1);
+    // The measuring frame lets the Studio read the page but runs no script of it.
+    expect(await page.locator('iframe.load-frame').getAttribute('sandbox')).toBe('allow-same-origin');
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  it('counts the same page that the Summary shows, Overlays included (Bugbot finding on pull request 48)', async () => {
+    const project = setOverlay(setOverlay(worked('With Overlays'), 'tooltip', true), 'confirm', true);
+    const { context, page } = await open({ hash: '#summary', storage: { [LOCAL_KEY]: envelope(project) } });
+    await page.locator('.load-list > li').first().waitFor();
+    const measured = await page.locator('iframe.load-frame').getAttribute('srcdoc');
+    const shown = await page.getByTitle('Large preview of the sample website in your design').getAttribute('srcdoc');
+    expect(measured).toBe(shown);
     await context.close();
   });
 });

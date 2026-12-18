@@ -5,7 +5,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stor
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
 
-Fingerprint of the design values: \`a92ad4e5\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: \`5c7966fd\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## How to read this file
 
@@ -471,7 +471,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stor
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
 
-Fingerprint of the design values: \`a92ad4e5\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: \`5c7966fd\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## How to read this file
 
@@ -996,7 +996,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stor
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
 
-Fingerprint of the design values: \`a92ad4e5\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: \`5c7966fd\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## How to read this file
 
@@ -1461,7 +1461,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
 
-Fingerprint of the design values: \`a92ad4e5\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: \`5c7966fd\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## How to read this file
 
@@ -1982,7 +1982,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 `;
 
 exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as stored for two projects, so that a change of any line is seen and decided > a worked project: tokens.css 1`] = `
-"/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a92ad4e5. */
+"/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 5c7966fd. */
 :root {
   --bg: #fefaf1;
   --surface: #ffffff;
@@ -2088,7 +2088,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
   --space-32: 9.6rem;
   --section-gap: 10.8rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 2px;
@@ -2944,7 +2944,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
     }
   },
   "$extensions": {
-    "refraction.fingerprint": "a92ad4e5",
+    "refraction.fingerprint": "5c7966fd",
     "refraction.css-only": {
       "note": "Values for which the Design Tokens format has no type (a shadow or a gradient written as CSS, a size that grows with the window, a keyword). They are CSS values, by their CSS names; they are not tokens of the format.",
       "values": {
@@ -2970,7 +2970,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
         "--heading-tracking": "-0.022em",
         "--heading-transform": "none",
         "--numeric": "tabular-nums",
-        "--measure": "65ch",
+        "--measure": "50ch",
         "--about-columns": "minmax(0, 1.1fr) minmax(0, 0.9fr)",
         "--fees-column": "auto"
       }
@@ -2985,7 +2985,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
 
 This file is an instruction for an AI coding tool. Frontend Focus Studio wrote it from the Decisions that the owner made, one Step at a time. It is one file of the Vision; section 8 says what it leaves out.
 
-Fingerprint of the design values: \`0059c6f8\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: \`4a3d4084\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## How to read this file
 
@@ -3498,7 +3498,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 `;
 
 exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as stored for two projects, so that a change of any line is seen and decided > the plain start: tokens.css 1`] = `
-"/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 0059c6f8. */
+"/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4a3d4084. */
 :root {
   --bg: #f7faff;
   --surface: #ffffff;
@@ -3604,7 +3604,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
   --space-32: 8rem;
   --section-gap: 6.5rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 8px;
@@ -4462,7 +4462,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
     }
   },
   "$extensions": {
-    "refraction.fingerprint": "0059c6f8",
+    "refraction.fingerprint": "4a3d4084",
     "refraction.css-only": {
       "note": "Values for which the Design Tokens format has no type (a shadow or a gradient written as CSS, a size that grows with the window, a keyword). They are CSS values, by their CSS names; they are not tokens of the format.",
       "values": {
@@ -4488,7 +4488,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
         "--heading-tracking": "-0.015em",
         "--heading-transform": "none",
         "--numeric": "tabular-nums",
-        "--measure": "65ch",
+        "--measure": "50ch",
         "--about-columns": "minmax(0, 1.1fr) minmax(0, 0.9fr)",
         "--fees-column": "auto"
       }
@@ -4501,7 +4501,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as
 exports[`The Vision, first slice (SPEC.md section 2.6) > writes DESIGN.md in the DESIGN.md format as its specification was read: values first, then the eight sections in their fixed order (SPEC.md section 2.9) > a worked project: DESIGN.md 1`] = `
 "---
 version: alpha
-name: "Frontend Focus design a92ad4e5"
+name: "Frontend Focus design 5c7966fd"
 description: "One design from Frontend Focus Studio. VISION.md is the instruction; tokens.css holds every value."
 colors:
   primary: "#c83122"
@@ -4614,7 +4614,7 @@ components:
 
 A light page with color kept to small details and a fine film-grain texture. This file is one file of a Vision from Frontend Focus Studio. \`VISION.md\` is the instruction and decides where two files differ; \`tokens.css\` holds every value of the design, also those that this format has no place for; \`mockup.html\` is the reference page.
 
-Fingerprint of the design values: \`a92ad4e5\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: \`5c7966fd\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## Colors
 
@@ -4667,7 +4667,7 @@ exports[`The Vision, first slice (SPEC.md section 2.6) > writes FONTS.md: each t
 
 This file belongs to a Vision from Frontend Focus Studio. It tells an AI coding tool, and the owner, which typefaces the design uses and how the built site ships them.
 
-Fingerprint of the design values: \`a92ad4e5\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
+Fingerprint of the design values: \`5c7966fd\`. Every file of this Vision carries the same eight characters; where one differs, the files do not belong together.
 
 ## Rules
 
@@ -4720,7 +4720,7 @@ The address \`/fonts/\` is an example: put the files where the site keeps its ow
 `;
 
 exports[`The Vision, first slice (SPEC.md section 2.6) > writes theme.css: every name that the shadcn component library reads, each with a value of the design, the same for the light and the dark name (SPEC.md section 2.9) > a worked project: theme.css 1`] = `
-"/* The design of one Frontend Focus project, under the names that the shadcn component library reads. Fingerprint: a92ad4e5.
+"/* The design of one Frontend Focus project, under the names that the shadcn component library reads. Fingerprint: 5c7966fd.
    Put these two blocks where the project keeps the library's theme (its main style sheet), in place of the library's own values.
    tokens.css holds every value of the design under the design's own names; this file holds the part that the library has names for.
 

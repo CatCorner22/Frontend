@@ -65,7 +65,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a839dbdb. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 81acf943. */
 :root {
   --bg: #fafafa;
   --surface: #ffffff;
@@ -171,7 +171,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.8rem;
   --section-gap: 7.15rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 8px;
@@ -232,7 +232,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 98caaa11. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 603f8915. */
 :root {
   --bg: #f8fafd;
   --surface: #ffffff;
@@ -338,7 +338,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 10.4rem;
   --section-gap: 11.7rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 999px;
@@ -409,7 +409,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 603ccbad. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 201be6c9. */
 :root {
   --bg: #f4fcfb;
   --surface: #ffffff;
@@ -515,7 +515,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.2rem;
   --section-gap: 10.35rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 10px;
@@ -583,7 +583,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: c204e71d. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: ff62f3a5. */
 :root {
   --bg: #fcfaf7;
   --surface: #ffffff;
@@ -689,7 +689,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 10.72rem;
   --section-gap: 12.06rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -750,7 +750,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4d271ce1. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 0d587d4d. */
 :root {
   --bg: #ecf3ff;
   --surface: #f9fbff;
@@ -856,7 +856,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.8rem;
   --section-gap: 7.15rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 14px;
@@ -927,7 +927,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: fb13dbce. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 010cebc6. */
 :root {
   --bg: #fdfaf3;
   --surface: #ffffff;
@@ -1033,7 +1033,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.44rem;
   --section-gap: 10.62rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 20px;
@@ -1104,7 +1104,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 9a256d8f. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 6b98c817. */
 :root {
   --bg: #f8faff;
   --surface: #ffffff;
@@ -1210,7 +1210,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.76rem;
   --section-gap: 10.98rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 20px;
@@ -1281,7 +1281,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4677227d. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 41bf9dad. */
 :root {
   --bg: #e0f9f1;
   --surface: #f2fefa;
@@ -1387,7 +1387,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.6rem;
   --section-gap: 10.8rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 16px;
@@ -1458,7 +1458,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4e085a57. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 080ea66b. */
 :root {
   --bg: #fafaf6;
   --surface: #ffffff;
@@ -1564,7 +1564,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.4rem;
   --section-gap: 6.825rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -1636,7 +1636,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 8593fbff. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 261670ef. */
 :root {
   --bg: #fefaf1;
   --surface: #ffffff;
@@ -1742,7 +1742,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 10.8rem;
   --section-gap: 12.15rem;
   --page-max: 46rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1fr);
   --fees-column: 1 / -1;
   --radius-control: 0px;
@@ -1807,7 +1807,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: fadbf082. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 11b8df16. */
 :root {
   --bg: #fffaec;
   --surface: #ffffff;
@@ -1913,7 +1913,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 10rem;
   --section-gap: 11.25rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 2px;
@@ -1983,7 +1983,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a2c908e5. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 5d64e439. */
 :root {
   --bg: #fcf9f7;
   --surface: #ffffff;
@@ -2089,7 +2089,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.6rem;
   --section-gap: 10.8rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -2152,7 +2152,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: f2ea15f1. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 78d53981. */
 :root {
   --bg: #060a13;
   --surface: #0e121d;
@@ -2258,7 +2258,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.8rem;
   --section-gap: 7.15rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 12px;
@@ -2329,7 +2329,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 82a3dee9. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a521451d. */
 :root {
   --bg: #130e09;
   --surface: #1c1612;
@@ -2435,7 +2435,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.4rem;
   --section-gap: 6.825rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 10px;
@@ -2506,7 +2506,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4839bddf. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: f114f657. */
 :root {
   --bg: #140e16;
   --surface: #1d171f;
@@ -2612,7 +2612,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 10.4rem;
   --section-gap: 11.7rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 4px;
@@ -2684,7 +2684,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a11c5676. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: d14c0a3e. */
 :root {
   --bg: #050b11;
   --surface: #0d141a;
@@ -2790,7 +2790,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 6.88rem;
   --section-gap: 3.87rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 3px;
@@ -2862,7 +2862,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 236b9f90. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 52574fa4. */
 :root {
   --bg: #010a16;
   --surface: #05131f;
@@ -2968,7 +2968,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 7.84rem;
   --section-gap: 6.37rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 2px;
@@ -3037,7 +3037,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: dca210b7. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 76f09ebf. */
 :root {
   --bg: #0d0615;
   --surface: #160e1f;
@@ -3143,7 +3143,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.96rem;
   --section-gap: 7.28rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 14px;
@@ -3214,7 +3214,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: e6afaf34. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a7c95124. */
 :root {
   --bg: #0d0905;
   --surface: #15120c;
@@ -3320,7 +3320,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.2rem;
   --section-gap: 10.35rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -3391,7 +3391,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 5042a68f. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a8e77427. */
 :root {
   --bg: #0b0705;
   --surface: #14100c;
@@ -3497,7 +3497,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.96rem;
   --section-gap: 7.28rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 10px;
@@ -3568,7 +3568,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: d4bc852d. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 8de15d3d. */
 :root {
   --bg: #0e0603;
   --surface: #170e09;
@@ -3674,7 +3674,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.6rem;
   --section-gap: 10.8rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 6px;
@@ -3745,7 +3745,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 7518a365. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 3ad83ab5. */
 :root {
   --bg: #07080b;
   --surface: #0e1113;
@@ -3851,7 +3851,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8rem;
   --section-gap: 6.5rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -3924,7 +3924,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: c4b1e4ad. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: a0dee5c5. */
 :root {
   --bg: #fefaf1;
   --surface: #ffffff;
@@ -4030,7 +4030,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.2rem;
   --section-gap: 10.35rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 2px;
@@ -4091,7 +4091,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: f467508d. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: e45a269d. */
 :root {
   --bg: #f5fdf6;
   --surface: #ffffff;
@@ -4197,7 +4197,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.96rem;
   --section-gap: 7.28rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 6px;
@@ -4269,7 +4269,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 85d34837. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: c6c5fce3. */
 :root {
   --bg: #fff9f1;
   --surface: #ffffff;
@@ -4375,7 +4375,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.4rem;
   --section-gap: 6.825rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -4446,7 +4446,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 04cdd325. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: ad3108bd. */
 :root {
   --bg: #050617;
   --surface: #0c0f21;
@@ -4552,7 +4552,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.6rem;
   --section-gap: 10.8rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 3px;
@@ -4623,7 +4623,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 5d7ab94b. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 897b0ebf. */
 :root {
   --bg: #fff9f2;
   --surface: #ffffff;
@@ -4729,7 +4729,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.44rem;
   --section-gap: 10.62rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 14px;
@@ -4800,7 +4800,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 558ce21a. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 8c92620a. */
 :root {
   --bg: #fff9f1;
   --surface: #ffffff;
@@ -4906,7 +4906,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.6rem;
   --section-gap: 10.8rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 22px;
@@ -4977,7 +4977,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4b45a3d6. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 00a09286. */
 :root {
   --bg: #fff9f2;
   --surface: #ffffff;
@@ -5083,7 +5083,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.44rem;
   --section-gap: 10.62rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 6px;
@@ -5154,7 +5154,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 00d49bb7. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4d8503e3. */
 :root {
   --bg: #fff9f3;
   --surface: #ffffff;
@@ -5260,7 +5260,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.2rem;
   --section-gap: 10.35rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 8px;
@@ -5331,7 +5331,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 61723eea. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: abc4baa2. */
 :root {
   --bg: #fff9f6;
   --surface: #ffffff;
@@ -5437,7 +5437,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 9.44rem;
   --section-gap: 10.62rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 999px;
@@ -5508,7 +5508,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: ddbd6952. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: c3e2d806. */
 :root {
   --bg: #fff9f0;
   --surface: #ffffff;
@@ -5614,7 +5614,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 10rem;
   --section-gap: 11.25rem;
   --page-max: 46rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1fr);
   --fees-column: 1 / -1;
   --radius-control: 2px;
@@ -5681,7 +5681,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: e6d4659e. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 368c576e. */
 :root {
   --bg: #fff9f4;
   --surface: #ffffff;
@@ -5787,7 +5787,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.8rem;
   --section-gap: 7.15rem;
   --page-max: 46rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1fr);
   --fees-column: 1 / -1;
   --radius-control: 2px;
@@ -5860,7 +5860,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 58d6a375. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: e6583d45. */
 :root {
   --bg: #fff9f0;
   --surface: #ffffff;
@@ -5966,7 +5966,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8rem;
   --section-gap: 6.5rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -6037,7 +6037,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 3f9c578c. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 6f04107c. */
 :root {
   --bg: #f4fdf7;
   --surface: #ffffff;
@@ -6143,7 +6143,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.96rem;
   --section-gap: 7.28rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 999px;
@@ -6214,7 +6214,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: fbb3cfe1. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 4a512019. */
 :root {
   --bg: #fff8fb;
   --surface: #ffffff;
@@ -6320,7 +6320,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.8rem;
   --section-gap: 7.15rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 18px;
@@ -6391,7 +6391,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: efb26761. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: d31142f9. */
 :root {
   --bg: #0b0418;
   --surface: #140a22;
@@ -6497,7 +6497,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8.4rem;
   --section-gap: 6.825rem;
   --page-max: 68rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 0px;
@@ -6568,7 +6568,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
 **Colors, type, spacing, corners, and motion** (the `tokens.css` that a new project from this Direction gets):
 
 ```css
-/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: b58acef8. */
+/* Design values of one Frontend Focus project. Use each value by its name; do not copy a raw value into a component. Fingerprint: 555ebea4. */
 :root {
   --bg: #fffaee;
   --surface: #ffffff;
@@ -6674,7 +6674,7 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   --space-32: 8rem;
   --section-gap: 6.5rem;
   --page-max: 84rem;
-  --measure: 65ch;
+  --measure: 50ch;
   --about-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   --fees-column: auto;
   --radius-control: 4px;

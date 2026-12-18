@@ -14,6 +14,7 @@ export * from './catalog/directions.js';
 export * from './catalog/skins.js';
 export * from './catalog/overlays.js';
 export * from './catalog/researchRules.js';
+export * from './catalog/loadRules.js';
 export * from './catalog/craftRules.js';
 export * from './catalog/words.js';
 export * from './templates/smallBusiness.js';

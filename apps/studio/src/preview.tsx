@@ -176,3 +176,39 @@ export function LargePreview({ html, width, title, replay = 0 }: LargePreviewPro
     </div>
   );
 }
+
+interface MeasuringFrameProps {
+  html: string;
+  width: number;
+  height: number;
+  /** Called with the frame's document once the page has loaded. */
+  onLoad: (doc: Document) => void;
+}
+
+/**
+ * A hidden frame in which the Studio counts the first screen of the Mockup (decision D112). The Mockup holds no script, and the
+ * sandbox runs none: "allow-same-origin" only lets the Studio read the drawn page. The frame stands off the screen, unseen and
+ * out of the keyboard's path.
+ */
+export function MeasuringFrame({ html, width, height, onLoad }: MeasuringFrameProps): React.JSX.Element {
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const key = useFrameKey(html);
+  return (
+    <iframe
+      key={key}
+      ref={frameRef}
+      className="load-frame"
+      title=""
+      aria-hidden="true"
+      tabIndex={-1}
+      sandbox="allow-same-origin"
+      srcDoc={html}
+      width={width}
+      height={height}
+      onLoad={() => {
+        const doc = frameRef.current?.contentDocument;
+        if (doc) onLoad(doc);
+      }}
+    />
+  );
+}

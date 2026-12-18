@@ -371,6 +371,30 @@ describe('The look: what prevents status 0 of the repair loop (decisions D95 and
   // a text drawn in fewer places are marked for a look and never block (decision D99).
   const SR_ONLY = '<span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">';
 
+  it('counts the drawn lines: the reference build holds none over 80 characters, and a planted long line is marked for a look and never blocks (decisions D112 and D113)', async () => {
+    const plain = await look(inputOf(reference));
+    for (const at of plain.look.widths) {
+      expect(at.lines.mockup.longest).toBeGreaterThan(20);
+      expect(at.lines.mockup.longest).toBeLessThanOrEqual(80);
+      expect(at.lines.build.over).toBe(0);
+    }
+    const sentence = 'A sentence that runs on and on across the whole window without a break so that its line holds far more characters than any reader can follow comfortably.';
+    const long = await look(inputOf(afterBodyTag(reference, `<p style="max-width:none;width:1200px;font:16px monospace;margin:0">${sentence}</p>`)));
+    const wide = long.look.widths.find((at) => at.width === 1280)!;
+    expect(wide.lines.build.over).toBeGreaterThanOrEqual(1);
+    expect(long.look.lookAt).toEqual(expect.arrayContaining([expect.stringMatching(/1280 pixels.*more than 80 characters/)]));
+    expect(long.look.blocking).toEqual([]);
+    expect(long.markdown).toContain('### Line length');
+    expect(long.markdown).not.toContain(sentence);
+  });
+
+  it('does not count text that no visitor sees: hidden, or clipped to a screen-reader-only box (Codex finding on pull request 48)', async () => {
+    const sentence = 'A long description for screen readers only that runs far beyond eighty characters on one single unbroken line of text.';
+    const page = afterBodyTag(reference, `${SR_ONLY}${sentence}</span><p style="visibility:hidden;white-space:nowrap;margin:0">${sentence}</p>`);
+    const result = await look(inputOf(page));
+    for (const at of result.look.widths) expect(at.lines.build.over, String(at.width)).toBe(0);
+  });
+
   it('gives the reference build status 0, with nothing that prevents it and nothing to look at', async () => {
     const result = await look(inputOf(reference));
     expect(result.status).toBe(0);
