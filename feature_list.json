@@ -470,6 +470,15 @@
     },
     {
       "id": "F041",
+      "description": "The owner can repeat a model run: three fixed projects, two fresh builds each, measured by the Fit check and recorded with the model and the date (decision D106).",
+      "spec_section": "SPEC.md section 2.35",
+      "steps": [
+        "Run the model-runs test with PREPARE_MODEL_RUN set to a new run name: each of the three projects gets its seven Vision files and two empty build folders",
+        "Give each build folder to a fresh building helper with plugin/fit/trials/model-runs/INSTRUCTION.md filled in, and save its reply as REPLY.md",
+        "Run the test with MEASURE_MODEL_RUN set to the run name: each build gets a receipt, and RECORD.md gets the table",
+        "Run the test without either setting: it checks every stored run against its receipts"
+      ],
+      "passes": true
       "description": "Each Step shows how its sources are known, as counts beside its eyebrow line, without taking room from the large preview.",
       "spec_section": "SPEC.md section 2.35",
       "steps": [
