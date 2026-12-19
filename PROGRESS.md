@@ -108,6 +108,13 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-19: the time limit of the full check (decision D118)
+
+- **What changed.** In `.claude/verify.json`, the `e2e` check's `timeout_seconds` is 3,530 (it was 1,750). In `.claude/settings.json`, the Stop hook's `"timeout"` is 4,200 (it was 1,800), on the owner's answer in a question box; that limit covers the fast check (600 seconds) and the full check (3,530 seconds) together. No other check, hook file or feature changed.
+- **Why.** The Stop hook stopped `npm run e2e` at 1,750 seconds, before the suite could finish, and reported "checks failed" by time alone.
+- **Measured.** On commit `3d51b57`, on a cloud machine with 4 processors and 15 GB of memory: `npm run e2e` (page build, size check, then the browser tests) took 2,939 seconds of wall time; Vitest reported 8 of 8 test files and 657 of 657 tests passed in 2,938.83 seconds. `npm run check` passed: 392 of 392 unit tests, type check, lint, and the boundary rule (87 modules, 170 dependencies). One run only, so the time on another machine differs.
+- **Not done, and why.** The flag `--trace off` does not apply: the suite runs on Vitest, which refuses it ("Unknown option `--trace`"). Merging this change also changes two things that each existing machine's lock (`.claude/verify-lock.json`) recorded, so the Stop hook of an open session that pulls this change reports "full_checks check 'e2e' was removed or changed" and "protected file '.claude/settings.json' changed" until the owner runs `relock` there. A new session has no lock and records the new state. Claude Code reads hook settings when a session starts, so an open session keeps the old limit of 1,800 seconds until it restarts (not tested here). No Stop hook has yet run the full check under the new limits.
+
 ### 2026-12-18: feature F046: Q7 keeps the owner's headline; Floor edition 5 (decision D117)
 
 - **What changed.** Q7 asks the builder to keep the owner's headline and report a mismatch. The Floor edition is 5, and the Fit check reads editions 5 and 4. Requirement: `SPEC.md` section 2.37.
@@ -1086,7 +1093,7 @@ Earlier cost reports, for the record (no decision needed): third review about 59
 | P9-05 | Who reads the craft rules, the Vision's writer and the Summary's sections as a second reader? |
 | FTU-21 | In your trial of the Studio (milestone M4): do the words on the first screen, in the advice and on the Summary read plainly to you? |
 | G-T08 | Will you run the 4 commands of the Fitter in a Claude Code session, with the builder's walk-through? |
-| The time limit of the full check | The guard of the build loop refuses the builder's edit of the settings file of the checks. Will you change `"timeout_seconds": 1750` to `3000` in that file and then run the guard's own command that accepts the new state (`relock`; the build loop's guide names it)? |
+| The time limit of the full check | Decision D118 (2026-12-19) raises `"timeout_seconds"` of the `e2e` check to 3,530 and the Stop hook's `"timeout"` to 4,200, on the owner's instruction and answer. One step remains for the owner: run `relock` in any session whose lock recorded the old state. |
 | Pull request 14 | Merged on 2026-12-01 (`d11b267`); it broke the Fitter. Decision D86 restores `plugin/fit` from `3799293`. No further question on closing it. |
 
 Limits that the owner accepted as stated limits on 2026-11-21 (decision D81), so no question is open: G-S04, G-S11, A1-05, G-S10, the kept parts of R-S04, R-S06 and G-S05. One more kept part of G-S05, accepted on 2026-11-22 (the run's log, entry E-293): a setting that the sample website's own style rules name, such as a mouse that can hover, is read in one state only. Rows kept for the next run on the owner's word: the 19 rows on screens of the Studio and X-02, CR-GX2, C-07, A1-09, T6-01.
