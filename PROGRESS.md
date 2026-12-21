@@ -108,6 +108,13 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-21: CI repair on pull request 61 (finding KO-CI-1)
+
+- **What failed.** On GitHub, the job `check` of commit `9ca21f0` failed one test of 664: "draws the outline on a button, a link and a text field in each of its three close-up pictures, …". The texts of "Outline in the main color" overflowed the box above the cards by 9 pixels.
+- **Cause.** At 1280 by 800 the box holds five lines of an Option's texts. Each Option filled all five, with 10 pixels spare, and some lines were 92 to 100 percent full. On GitHub's machine one such line broke one word earlier than here, so a sixth line began. The fit of 2026-12-20 depended on this machine's layout to the pixel.
+- **Repair.** Three "Watch for" texts and the "Pick it when" text of "Outline in gray" are shorter, so each Option takes four lines and leaves 30 pixels spare. The point about a colored first screen moved to the Step's teaching text, which has no fixed height. The `what` texts, which `VISION.md` and `DESIGN.md` use, are unchanged, so no stored file changed. A comment beside the Options and SPEC 2.38 record the rule of one spare line. The test is unchanged.
+- **Evidence.** `npm run check`: type check, lint, boundary rule and 420 of 420 unit tests pass. `npm run e2e` on the repaired page: 664 of 664 tests in 8 of 8 test files, exit status 0; Vitest reported 3,050 seconds. Here each Option now leaves 30 pixels of the box spare, measured at 1280 by 800.
+
 ### 2026-12-20: feature F047: the Step "Keyboard outline" (decision D119, SPEC.md section 2.38)
 
 - **What changed.** A new Step 24, "Keyboard outline", after "Motion" in the stage "Look and feel", owns a new design value, `focusStyle`, with three Options: "Outline in the main color" (`main-color`, the default and the outline that every design drew before), "Outline in gray" (a true gray, color strength at most 0.02, at the lightness of the page's secondary text) and "Yellow and black" (two fixed bands; the outer band is the one that contrasts more with the page). The Mockup has a new region, "keyboard": a close-up of a button, a link and a text field, drawn with the outline until the keyboard or a click reaches them. For "Yellow and black" the files gain `--focus-inner` and `--focus-hero-inner`, `DESIGN.md` gains one line, and section 4.4 of `VISION.md` says how to draw the two bands; for the two other Options every file stays letter for letter as before, except subsection 2.24 and the count line of section 2. Projects and own Directions saved before the Step open with the default, with no kept copy and no note. The Direction generator skips the Step. The format version stays 2.
@@ -121,7 +128,7 @@ A fresh session reads this file to learn where the project stands. Update it aft
   - Full run 2: stopped by the builder after its first file. In that file (176 tests), one test failed: "lists every craft rule with what the open design gives, …" refused the word "accessibility" in a new source line (KO-BLD-1). The texts were changed and the test passes unchanged.
   - Full run 3: on the repaired page, 664 of 664 tests in 8 of 8 test files, exit status 0; Vitest reported 3,011 seconds (50 minutes 12 seconds of wall time with the page build).
   - Planted defects: with the band rules of the real controls emptied and the rule `:not(:focus-within)` removed, three targeted browser tests failed; the file was restored byte for byte.
-- **Still open.** The PDF copy of the UI and UX reference counts 23 Steps. The outside validators check the new DESIGN.md of "Yellow and black" on GitHub only (the owner's decision of 2026-11-16). `theme.css` keeps one ring. The exported default texts keep the word "ring", and the names of the outline's contrast pairs still say "the control in use". The box above the cards fits this Step's texts with no margin and can still cut texts on other Steps. KO-FTU-15 to KO-FTU-17 predate this change.
+- **Still open.** The PDF copy of the UI and UX reference counts 23 Steps. The outside validators check the new DESIGN.md of "Yellow and black" on GitHub only (the owner's decision of 2026-11-16). `theme.css` keeps one ring. The exported default texts keep the word "ring", and the names of the outline's contrast pairs still say "the control in use". The box above the cards can still cut texts on other Steps. KO-FTU-15 to KO-FTU-17 predate this change.
 
 ### 2026-12-19: the time limit of the full check (decision D118)
 

@@ -707,7 +707,7 @@ export const STEPS: Step[] = [
     stage: 'feel',
     title: 'How does the page show where the keyboard is?',
     teach:
-      'Some visitors move through a page with the Tab key instead of a mouse. Each press of Tab moves to the next link, button or form field, and the page draws an outline around the control that the keyboard is on, so that the visitor sees where the next key press will act. A mouse click on a button or a link leaves no outline; a text field shows it whenever it takes typing. In every Option here the outline is 3 pixels thick and contrasts at least 3 to 1 with the page, the boxes and the first screen behind it. A contrast figure runs from 1 to 1, for two equal colors, to 21 to 1, for black on white; the web’s standard for use by people with disabilities asks for at least 3 to 1 here (WCAG 2.2, criterion 1.4.11). The Options differ in color and in form (designers call this outline the “focus ring”).',
+      'Some visitors move through a page with the Tab key instead of a mouse. Each press of Tab moves to the next link, button or form field, and the page draws an outline around the control that the keyboard is on, so that the visitor sees where the next key press will act. A mouse click on a button or a link leaves no outline; a text field shows it whenever it takes typing. In every Option here the outline is 3 pixels thick and contrasts at least 3 to 1 with the page, the boxes and the first screen behind it. A contrast figure runs from 1 to 1, for two equal colors, to 21 to 1, for black on white; the web’s standard for use by people with disabilities asks for at least 3 to 1 here (WCAG 2.2, criterion 1.4.11). The Options differ in color and in form (designers call this outline the “focus ring”). On a first screen painted in a color, “Outline in the main color” and “Outline in gray” both draw the outline in that screen’s text color.',
     variable: 'The color and the form of the outline around the control that the keyboard is on',
     owns: ['focusStyle'],
     focus: 'keyboard',
@@ -726,10 +726,13 @@ export const STEPS: Step[] = [
     ],
     evidence: 'expert-opinion',
     reviewed: REVIEWED_D119,
+    // At 1280 by 800, the box above the cards holds five lines of these texts. Each Option's three texts take four, so that one
+    // line stays spare: on GitHub's machine a line broke one word earlier than here, and five lines overflowed the box by
+    // 9 pixels (CI run of 2026-12-21, finding KO-CI-1).
     options: [
-      { id: 'main-color', label: 'Outline in the main color', what: 'A 3-pixel outline, 2 pixels off a button or a link, in the main color (the second color, in a two-color design).', chooseWhen: 'Most sites. Every Direction starts with it.', risk: 'If the page is close to the main color, the Studio darkens or lightens the outline, so it can look dull.', patch: { focusStyle: 'main-color' } },
-      { id: 'gray', label: 'Outline in gray', what: 'The same outline in a true gray, at the lightness of the page’s secondary text (the line under each heading).', chooseWhen: 'Quiet designs; pages made for reading.', risk: 'Easy to miss on a busy page. On a colored first screen, it matches the main-color outline.', patch: { focusStyle: 'gray' } },
-      { id: 'yellow-black', label: 'Yellow and black', what: 'Two bands, yellow and near-black: the outer band is near-black on a light page, yellow on a dark one.', chooseWhen: 'Public services; photos behind controls.', risk: 'Loud, and it ignores the design’s colors. On a dark page it reads as yellow. It covers a button’s shadow.', patch: { focusStyle: 'yellow-black' } },
+      { id: 'main-color', label: 'Outline in the main color', what: 'A 3-pixel outline, 2 pixels off a button or a link, in the main color (the second color, in a two-color design).', chooseWhen: 'Most sites. Every Direction starts with it.', risk: 'It can look dull on a page near its color.', patch: { focusStyle: 'main-color' } },
+      { id: 'gray', label: 'Outline in gray', what: 'The same outline in a true gray, at the lightness of the page’s secondary text (the line under each heading).', chooseWhen: 'Quiet designs with a plain first screen.', risk: 'Easy to miss on a busy page.', patch: { focusStyle: 'gray' } },
+      { id: 'yellow-black', label: 'Yellow and black', what: 'Two bands, yellow and near-black: the outer band is near-black on a light page, yellow on a dark one.', chooseWhen: 'Public services; photos behind controls.', risk: 'Loud, and it covers a button’s shadow.', patch: { focusStyle: 'yellow-black' } },
     ],
   },
 ];
