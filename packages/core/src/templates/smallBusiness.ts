@@ -509,15 +509,17 @@ const FOCUS_BAND_CSS = `/* The outline "Yellow and black": two bands. */\n${band
  * The region "keyboard" (the Step "Keyboard outline"): a button, a link and a form field, drawn as if the keyboard had reached
  * each, with the same rules as a control that the keyboard reaches. Only this region draws them.
  *
- * The drawn outlines stand only while no control of the sample holds the focus (`:not(:focus-within)`). Once the Tab key or a
- * click reaches one of the three, the drawn outlines go, and the page's own rules show the one outline that the keyboard
- * draws, or none after a click on the button or the link (reviews of 2026-12-20). A small picture never holds the focus, so
- * it always draws all three. The bar with the main button that stays in view on a phone would cover the three controls in a
- * small picture, so this region hides it. The link keeps to one line, cut with an ellipsis where it is too long, so that the three
- * controls fit a small picture 280 pixels wide on every built-in Direction (measured on 2026-12-20: the text field's box ends at
- * most 322 pixels down; the picture is 350 pixels tall).
+ * The drawn outlines stand only while no control of the page holds the focus (`body:not(:focus-within)`). Once the Tab key or
+ * a click reaches any control, the skip link included, the drawn outlines go, and the page's own rules show the one outline
+ * that the keyboard draws, or none after a click on the button or the link (reviews of 2026-12-20). The rule looked first at
+ * the sample alone, so the skip link, the first stop of the Tab key, showed its outline beside the three drawn ones (Cursor
+ * Bugbot on pull request 61, finding KO-BOT-1). A small picture never holds the focus, so it always draws all three. The bar
+ * with the main button that stays in view on a phone would cover the three controls in a small picture, so this region hides
+ * it. The link keeps to one line, cut with an ellipsis where it is too long, so that the three controls fit a small picture
+ * 280 pixels wide on every built-in Direction (measured on 2026-12-20: the text field's box ends at most 322 pixels down; the
+ * picture is 350 pixels tall).
  */
-const KEYBOARD_DEMO = '.keyboard-demo:not(:focus-within)';
+const KEYBOARD_DEMO = 'body:not(:focus-within) .keyboard-demo';
 const KEYBOARD_DEMO_CSS = `/* The region "keyboard": three controls drawn as if the keyboard had reached each. */
 body[data-focus="keyboard"] main > :not(.keyboard-demo), body[data-focus="keyboard"] .site-footer { display: none; }
 body[data-focus="keyboard"] .sticky-call { display: none !important; }

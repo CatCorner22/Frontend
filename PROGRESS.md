@@ -108,6 +108,19 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+### 2026-12-21: the skip link and the sample's drawn outlines (finding KO-BOT-1, after pull request 61)
+
+- **The finding.** Cursor Bugbot reviewed commit `51bfc94` of pull request 61 after the owner merged it and found one issue, "Demo outlines remain during header focus" (Medium). In the region `keyboard` of the Mockup, the three drawn outlines went only while the focus was inside the sample, so the skip link, the first stop of the Tab key, showed its own outline beside the three drawn ones: four outlines at once.
+- **Checked before acting.** In Chromium, on 561 pages (the plain start, the 38 built-in Directions and their 148 Skins, each with the three Options) at 1280 and 375 pixels, the skip link was the only stop of the Tab key outside the sample. The header half of the finding is false: the region hides the header, so its controls take no focus.
+- **The owner's answer.** "Repair and log (Recommended)".
+- **Tests first.** The unit test "draws the sample of three controls only in the region “keyboard”" now expects the rule `body:not(:focus-within) .keyboard-demo` and refuses any rule that draws the sample's outlines without that condition. The browser test, renamed "in the region of the three controls, the drawn outlines go once the keyboard or a click reaches a control of the page: …", now stops at the skip link and expects its one outline and none of the three drawn ones. On the unrepaired code both failed for that reason: the unit test did not find the rule, and the browser test saw `['solid', 'solid', 'solid']` where it expected `['none', 'none', 'none']`.
+- **Repair.** One selector in `packages/core/src/templates/smallBusiness.ts`: the drawn outlines stand only while no control of the page has focus. `SPEC.md` section 2.38 says the same; rows KO-SEC-6 and KO-FTU-1 cite the new test name; row KO-BOT-1 and a note on the other three programs (Codex, the Cursor Security Agent and the Cursor Approval Agent: no finding) are in `redteam/FINDINGS.md`.
+- **Evidence.**
+  - Probe of the repair on copies of the 561 pages: three outlines before any key press on every page; exactly one at each of 4,488 Tab stops; none after a click on the button and one after a click on the field (39 drawings).
+  - The two tests pass on the repaired code.
+  - `npm run check`: type check, lint, boundary rule (88 modules) and 420 of 420 unit tests pass; no stored snapshot changed.
+  - `npm run e2e`: 664 of 664 tests in 8 of 8 test files, exit status 0; Vitest reported 3,197 seconds (53 minutes 18 seconds of wall time with the page build). After the run, the builder rewrapped one comment in `smallBusiness.ts`; the page built before and after is the same byte for byte (the same SHA-256 fingerprint), and `npm run check` passes again.
+
 ### 2026-12-21: CI repair on pull request 61 (finding KO-CI-1)
 
 - **What failed.** On GitHub, the job `check` of commit `9ca21f0` failed one test of 664: "draws the outline on a button, a link and a text field in each of its three close-up pictures, …". The texts of "Outline in the main color" overflowed the box above the cards by 9 pixels.
