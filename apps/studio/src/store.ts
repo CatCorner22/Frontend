@@ -1,7 +1,7 @@
 // The Studio's state. Every change to the design goes through the engine in @refraction/core.
 import {
   DIRECTIONS, OWN_MAX, STEPS, activeTunables, cutUnits, addContentItem, isSampleContent, removeContentItem, restoreSampleContent, setBriefAnswer, setContentItem, setContentText, setNavWord, applyDirection, closerOptions, createProject, findDirection, findSkin, findStep, firstOpenStepId, generateDirections, heldOptionId, isOwnDirectionId, keep, makeOwnDirection, matchingOptionId, plainName, readOwnDirections,
-  nextStepId, overlaysOf, ownedValues, parseProject, pick, pickValues, prevStepId, previewParams, revert, setOverlay, setReason, startPlain, tune,
+  nextStepId, overlaysOf, ownedValues, parseProject, pick, pickValues, prevStepId, previewParams, revert, setOverlay, setReason, startPlain, tune, withAddedParams,
   type A11yProfile, type BriefKey, type ContentList, type ContentTextKey, type DesignParams, type Direction, type GeneratedOption, type MockupFocus, type OwnDirection, type Project, type Skin, type Step,
 } from '@refraction/core';
 import { create } from 'zustand';
@@ -189,10 +189,13 @@ function canonical(value: unknown): unknown {
   return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical((value as Record<string, unknown>)[key])]));
 }
 
-/** True when the project the Studio opened differs in content from the text that was stored. */
+/**
+ * True when the project the Studio opened differs in content from the text that was stored. A design value that this version
+ * added, which the stored text lacks, counts at the value that the text means: the design is the same (decision D119).
+ */
 function changedOnOpening(storedText: string, opened: Project): boolean {
   try {
-    return JSON.stringify(canonical(JSON.parse(storedText))) !== JSON.stringify(canonical(JSON.parse(JSON.stringify(opened))));
+    return JSON.stringify(canonical(withAddedParams(JSON.parse(storedText)))) !== JSON.stringify(canonical(JSON.parse(JSON.stringify(opened))));
   } catch {
     return true;
   }

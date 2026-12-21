@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { DIRECTIONS, isOwnDirectionId, type Direction } from './catalog/directions.js';
 import { currentFonts, describeDesign, withinReach } from './engine.js';
-import { DEFAULT_PARAMS, assertKnownParams, type DesignParams } from './params.js';
+import { ADDED_PARAMS, DEFAULT_PARAMS, assertKnownParams, type DesignParams } from './params.js';
 import { plainName, sameName } from './text.js';
 
 /**
@@ -55,7 +55,9 @@ export function makeOwnDirection(draft: OwnDirection, takenNames: readonly strin
   try {
     // The known values and nothing else: whatever else a file holds under "params" stays behind (finding S6-02).
     const given = draft.params as unknown as Record<string, unknown>;
-    const known = Object.fromEntries(Object.keys(DEFAULT_PARAMS).map((key) => [key, Object.hasOwn(given, key) ? given[key] : undefined])) as unknown as DesignParams;
+    // A value that this version added stands at the value that a Direction saved before it means (decision D119).
+    const added = ADDED_PARAMS as Readonly<Record<string, unknown>>;
+    const known = Object.fromEntries(Object.keys(DEFAULT_PARAMS).map((key) => [key, Object.hasOwn(given, key) ? given[key] : added[key]])) as unknown as DesignParams;
     assertKnownParams(known);
     params = withinReach(known).params;
   } catch {

@@ -97,7 +97,7 @@ const STILL_TWINS: Record<string, string> = {
   motion: 'Motion shows only while the page moves; the three stills are identical by design.',
 };
 /** Steps that change paint only: nothing may move. */
-const PAINT_ONLY = ['neutral', 'accent', 'color-strategy', 'theme', 'contrast', 'atmosphere', 'button-finish', 'display-treatment', 'radius'];
+const PAINT_ONLY = ['neutral', 'accent', 'color-strategy', 'theme', 'contrast', 'atmosphere', 'button-finish', 'display-treatment', 'radius', 'keyboard-outline'];
 
 describe('Mockup: line length, counted on the drawn lines (decisions D112 and D113)', () => {
   // Every Direction, and every letter style as the reading text of the first Direction: the digit 0 is wider in some letter styles.
@@ -187,8 +187,11 @@ describe('Mockup: one variable per Step, measured in the browser', () => {
   for (const id of PAINT_ONLY) {
     it(`"${id}" changes paint only: no element moves or changes size`, async () => {
       const step = STEPS.find((s) => s.id === id)!;
+      // The Step's own region too: there the Studio shows the change (the drift audit of 2026-12-20 found that "Keyboard outline"
+      // draws its outline only in its own region, so the three regions alone measured no change at all).
+      const regions = [...new Set(['top', 'services', 'contact', step.focus] as const)];
       for (const base of BASES) {
-        for (const focus of ['top', 'services', 'contact'] as const) {
+        for (const focus of regions) {
           const reference = await geometry(mockup({ ...base.params, ...resolvePatch(step.options[0]!, base.params) }, focus));
           for (const option of step.options.slice(1)) {
             const now = await geometry(mockup({ ...base.params, ...resolvePatch(option, base.params) }, focus));

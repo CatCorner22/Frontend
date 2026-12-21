@@ -7,7 +7,7 @@ import { skinsOf } from './catalog/skins.js';
 import { CONFLICT_RULES, HARMONY_RULES } from './catalog/rules.js';
 import { STEPS, findStep } from './catalog/steps.js';
 import type { Option, Step, Tunable } from './catalog/types.js';
-import { A11Y_PROFILES, DEFAULT_PARAMS, FONTS, PARAM_RANGES, PARAM_VALUES, RETIRED_FONTS, assertKnownParams, type A11yProfile, type DesignParams } from './params.js';
+import { A11Y_PROFILES, ADDED_PARAMS, DEFAULT_PARAMS, FONTS, PARAM_RANGES, PARAM_VALUES, RETIRED_FONTS, assertKnownParams, type A11yProfile, type DesignParams } from './params.js';
 import { BRIEF_KEYS, BRIEF_MAX, cleanLoaded, type Brief } from './brief.js';
 import { SAMPLE_CONTENT, type SiteContent } from './templates/smallBusiness.js';
 import { cutUnits, visibleText } from './text.js';
@@ -170,6 +170,7 @@ const WIREFRAME: Partial<DesignParams> = {
   buttonFinish: 'flat',
   displayTreatment: 'solid',
   motion: 'none',
+  focusStyle: 'main-color',
 };
 
 /** Gray layout-only version of a design: structure stays, every Feel value resets. "Structure before decoration." */
@@ -623,6 +624,9 @@ export function describeDesign(params: DesignParams): string {
 
 const GENERATED_SOURCE = [{ text: 'Composed by the Studio at random from the Catalog’s Options, then adjusted by the harmony rules. Nobody has reviewed this combination.', basis: 'builder' as const }];
 
+/** The Step whose default Option every generated Direction keeps. */
+const KEPT_BY_THE_GENERATOR = 'keyboard-outline';
+
 /**
  * Compose new Directions from the Catalog: one random Option per Step, adjusted by the harmony rules,
  * kept only if conflict-free, then chosen to be as different as possible from each other and from `avoid`.
@@ -633,6 +637,9 @@ export function generateDirections(seed: number, count: number, avoid: DesignPar
   for (let attempt = 0; attempt < count * 14 && candidates.length < count * 7; attempt++) {
     let project = createProject('generated');
     for (const step of STEPS) {
+      // A generated Direction keeps the outline in the main color, as every built-in Direction does (decision D119). The Step
+      // draws no number either, so the numbers that the other Steps draw, and with them every generated Direction, stay as they were.
+      if (step.id === KEPT_BY_THE_GENERATOR) continue;
       // Options that carry an overused-look warning are chosen rarely.
       const weights = step.options.map((o) => (o.warn ? 0.12 : 1));
       const total = weights.reduce((x, y) => x + y, 0);
@@ -783,6 +790,18 @@ const SECTION_WORDS: Record<(typeof SECTIONS)[number], string> = {
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 const UNKNOWN_TIME = '1970-01-01T00:00:00.000Z';
+
+/**
+ * A file's record with each value of `ADDED_PARAMS` that its design values lack set to the value that the file means. A record
+ * that is not an object, and a part that is not an object, stay as they are, so that the full check refuses them as before.
+ */
+export function withAddedParams(raw: unknown): unknown {
+  if (!isRecord(raw)) return raw;
+  const fill = (part: unknown): unknown => (isRecord(part) ? { ...ADDED_PARAMS, ...part } : part);
+  const out: Record<string, unknown> = { ...raw };
+  for (const key of ['base', 'params'] as const) if (Object.hasOwn(raw, key)) out[key] = fill(raw[key]);
+  return out;
+}
 
 /** Upgrade a version-1 file to the version-2 shape. The result still passes through the full check. */
 function migrateV1(raw: Record<string, unknown>): unknown {
@@ -972,7 +991,7 @@ export function parseProject(input: unknown): ParseResult {
   const version = input['schemaVersion'];
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return { ok: false, error: NOT_A_PROJECT };
   if (version > SCHEMA_VERSION) return { ok: false, error: NEWER_VERSION };
-  const current = version === 1 ? migrateV1(input) : input;
+  const current = withAddedParams(version === 1 ? migrateV1(input) : input);
   const { file: candidate, retired } = isRecord(current) ? replaceRetiredFonts(current) : { file: current, retired: [] };
   const result = projectSchema.safeParse(candidate);
   if (!result.success) {

@@ -468,6 +468,10 @@ export function designMd(project: Project): string {
 
   const yaml: string[] = ['---', 'version: alpha', `name: "Frontend Focus design ${mark}"`, 'description: "One design from Frontend Focus Studio. VISION.md is the instruction; tokens.css holds every value."', 'colors:'];
   for (const [name, from] of DESIGN_COLORS) yaml.push(`  ${name}: "${value(from)}"`);
+  // The outline "Yellow and black" has a second band (decision D119). Only that design writes it, so that every other file stays
+  // letter for letter as it was (review of 2026-12-20).
+  const inner = tokens['--focus-inner'];
+  if (inner !== undefined) yaml.push(`  focus-inner: "${inner}"`);
   yaml.push('typography:');
   for (const [name, from, heading] of DESIGN_TYPE) {
     yaml.push(`  ${name}:`, `    fontFamily: "${firstFamily(value(heading ? '--font-heading' : '--font-body'))}"`, `    fontSize: ${size(value(from))}`, `    fontWeight: ${heading ? value('--heading-weight') : '400'}`, `    lineHeight: ${heading ? value('--leading-heading') : value('--leading-body')}`);
@@ -500,7 +504,9 @@ export function designMd(project: Project): string {
   out.push(`- **Background (${value('--bg')}) and text (${value('--text')}):** the page and its reading text. Muted text is ${value('--text-muted')}.`);
   out.push(`- **Button (${value('--btn-fill')}) with its label (${value('--btn-label')}):** the main button. ${project.a11y === 'off' ? 'The setting “Use by people with disabilities” is “Leave out” for this project, so no program measured this pair.' : 'The Studio measured this pair.'}`);
   out.push(`- **Link (${value('--accent-text')}):** links in running text, always underlined.`);
-  out.push(`- **Borders:** ${value('--border')} for quiet lines; ${value('--border-strong')} for the edge of a form field.`, '');
+  out.push(`- **Borders:** ${value('--border')} for quiet lines; ${value('--border-strong')} for the edge of a form field.`);
+  if (inner !== undefined) out.push(`- **Keyboard outline (${value('--focus')}) with its inner band (${inner}):** the Option “Yellow and black” of the Step “Keyboard outline”. Section 4 of \`VISION.md\` says how to draw the two bands.`);
+  out.push('');
   out.push('## Typography', '');
   out.push(`Headings are set in ${firstFamily(value('--font-heading'))}, reading text in ${firstFamily(value('--font-body'))}. \`FONTS.md\` says how to ship them. The largest headline grows with the window; this file gives its largest size, and \`tokens.css\` holds the exact rule under \`--text-display\`.`, '');
   out.push('## Layout', '');

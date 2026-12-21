@@ -58,7 +58,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "line-grid",
   "buttonFinish": "gloss",
   "displayTreatment": "ink-gradient",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -225,7 +226,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "horizon",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -402,7 +404,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "horizon",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -576,7 +579,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "outline",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -743,7 +747,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "gloss",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -920,7 +925,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "horizon",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -1097,7 +1103,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "stars",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -1274,7 +1281,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -1451,7 +1459,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "none"
+  "motion": "none",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -1629,7 +1638,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "none"
+  "motion": "none",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -1800,7 +1810,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -1976,7 +1987,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "none"
+  "motion": "none",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -2145,7 +2157,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "aurora",
   "buttonFinish": "glow",
   "displayTreatment": "ink-gradient",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -2322,7 +2335,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "spotlight",
   "buttonFinish": "gloss",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -2499,7 +2513,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "spotlight",
   "buttonFinish": "outline",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -2677,7 +2692,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "dot-grid",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "none"
+  "motion": "none",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -2855,7 +2871,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "line-grid",
   "buttonFinish": "glow",
   "displayTreatment": "solid",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -3030,7 +3047,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "stars",
   "buttonFinish": "glow",
   "displayTreatment": "ink-gradient",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -3207,7 +3225,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "spotlight",
   "buttonFinish": "outline",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -3384,7 +3403,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "spotlight",
   "buttonFinish": "gloss",
   "displayTreatment": "ink-gradient",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -3561,7 +3581,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "spotlight",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -3738,7 +3759,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "none"
+  "motion": "none",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -3917,7 +3939,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "grain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -4084,7 +4107,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "grain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -4262,7 +4286,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "grain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -4439,7 +4464,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "grain",
   "buttonFinish": "glow",
   "displayTreatment": "ink-gradient",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -4616,7 +4642,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "horizon",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -4793,7 +4820,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "outline",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -4970,7 +4998,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "horizon",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -5147,7 +5176,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "grain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -5324,7 +5354,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "spotlight",
   "buttonFinish": "gloss",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -5501,7 +5532,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "grain",
   "buttonFinish": "outline",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -5674,7 +5706,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "grain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -5853,7 +5886,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "plain",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -6030,7 +6064,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "dot-grid",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -6207,7 +6242,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "horizon",
   "buttonFinish": "flat",
   "displayTreatment": "accent-gradient",
-  "motion": "subtle"
+  "motion": "subtle",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -6384,7 +6420,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "line-grid",
   "buttonFinish": "flat",
   "displayTreatment": "accent-gradient",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 
@@ -6561,7 +6598,8 @@ How to read a part: the design settings are the Studio’s inputs; the `tokens.c
   "atmosphere": "dot-grid",
   "buttonFinish": "flat",
   "displayTreatment": "solid",
-  "motion": "expressive"
+  "motion": "expressive",
+  "focusStyle": "main-color"
 }
 ```
 

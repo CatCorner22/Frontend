@@ -12,9 +12,15 @@
 import { lint } from '@google/design.md/linter';
 import { defineConfig, parse } from '@terrazzo/parser';
 import { describe, expect, it } from 'vitest';
-import { DIRECTIONS, applyDirection, createProject, designMd, deriveTokens, tokensJson } from '../packages/core/src/index.ts';
+import { DIRECTIONS, applyDirection, createProject, designMd, deriveTokens, pick, tokensJson } from '../packages/core/src/index.ts';
 
-const projects = [createProject('The plain start'), ...DIRECTIONS.map((d) => applyDirection(createProject(d.name), d.id))];
+// The outline "Yellow and black" (decision D119) is the one design whose DESIGN.md and tokens.json carry a second band
+// (`focus-inner`), so it joins the built-in Directions here.
+const projects = [
+  createProject('The plain start'),
+  ...DIRECTIONS.map((d) => applyDirection(createProject(d.name), d.id)),
+  pick(createProject('Yellow and black'), 'keyboard-outline', 'yellow-black', '2026-12-20T10:00:00.000Z'),
+];
 const config = defineConfig({}, { cwd: new URL(import.meta.url) });
 const readTokens = (text) => parse([{ filename: new URL('file:///tokens.json'), src: text }], { config });
 

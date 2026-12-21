@@ -16,7 +16,7 @@
 
 **Who it is for.** You alone. No licensing, accounts, payments, or marketing. The tool earns nothing by itself; it raises the quality of what you sell. Therefore the plan puts a real, sellable project through the tool as early as possible (milestone M8).
 
-**Where it stands today, in one paragraph.** The Studio's choosing half is built: 38 starting looks (each in several Skins), 23 decisions, six Overlays, five research rules, a live preview, reliable saving, a project file, twelve craft rules, the screen "Your content", and the Vision (seven files and one archive file) with its Floors (56 requirements in five Floors, in `VISION.md` section 7). The Fitter is built as a Claude Code plugin: the Fit check measures a built page against the Vision at three window widths, checks a part of 33 Floor requirements, and the commands build, check, and repair in at most three rounds. Three helper agents built pages from the files (trials 001 to 003). Open: nobody has run the plugin's commands in Claude Code; your trial of the Studio (M4); the rest of M5. Section 13 gives the remaining work with time estimates.
+**Where it stands today, in one paragraph.** The Studio's choosing half is built: 38 starting looks (each in several Skins), 24 decisions, six Overlays, five research rules, a live preview, reliable saving, a project file, twelve craft rules, the screen "Your content", and the Vision (seven files and one archive file) with its Floors (56 requirements in five Floors, in `VISION.md` section 7). The Fitter is built as a Claude Code plugin: the Fit check measures a built page against the Vision at three window widths, checks a part of 33 Floor requirements, and the commands build, check, and repair in at most three rounds. Three helper agents built pages from the files (trials 001 to 003). Open: nobody has run the plugin's commands in Claude Code; your trial of the Studio (M4); the rest of M5. Section 13 gives the remaining work with time estimates.
 
 **Your standing wish (2026-11-14).** Simple, effective, useful features; no giant heap of slop. Every part of this plan is held to that: each feature in its smallest useful form, and a plain statement of what was left out.
 
@@ -26,7 +26,7 @@
 |---|---|---|
 | You try on a few finished frames first | A **Direction**: a complete starting look | built (38) |
 | The same frame in another color | A **Skin**: pre-built colors and color fades for a Direction | built (12 Skins; 33 of the 38 Directions offer 1 to 5, the other five paint their main color on small marks only) |
-| "Which is clearer, 1 or 2?" | Each **Step** shows several **Options** | built (23 Steps) |
+| "Which is clearer, 1 or 2?" | Each **Step** shows several **Options** | built (24 Steps) |
 | Each comparison changes one lens only | Each Step changes one design variable; all else stays fixed | built |
 | You read the same letter chart every time | Every Option renders on the same **Mockup** | built; it shows your own texts once you write them on the screen "Your content", and the sample's words until then |
 | You need no knowledge of optics | Each Step teaches its concept in plain words | built |
@@ -65,7 +65,7 @@ A rule graded C or D is shown as opinion or folklore, never as science.
 | 1 | Directions | Pick a complete starting look from four groups (light and calm; dark and dramatic; warm and nostalgic; bold and playful), or let the Studio compose six more at random, or start plain | built |
 | 1b | Direction Creator | Keep the design on screen as a Direction of your own, name it, describe it; it then appears among the Directions, in a group "Your own"; rename, remove, download, and open them as one file (section 4.7) | built on 2026-11-15; not yet tried by you |
 | 1a | Skin | On a Direction's card, pick one of its pre-built skins: other colors, with or without a color fade in the headline | built; a Skin is chosen when a project starts, and the project records its name |
-| 2 | Steps | 23 Steps in two stages (6 for layout, in gray; 17 for look and feel). On each: compare cards, pick one, fine-tune with sliders, ask for small variations, write a reason, decide later, undo, or put the Step back | built |
+| 2 | Steps | 24 Steps in two stages (6 for layout, in gray; 18 for look and feel). On each: compare cards, pick one, fine-tune with sliders, ask for small variations, write a reason, decide later, undo, or put the Step back | built |
 | 3 | Overlays | Switch small helpers on or off; the preview draws each one open, in your design | built |
 | 4 | Summary | Read every Decision back; see the contrast notes and the research rules; download or open a project file; manage kept copies | built |
 | 5 | Export | Receive the Vision | built: the Summary hands over seven files, singly or as one archive, and `VISION.md` holds the Floors (2026-11-16) |
@@ -87,9 +87,9 @@ A rule graded C or D is shown as opinion or folklore, never as science.
 |---|---|---|
 | 1. Brief | your product, audience, primary job, and real content; brand tensions as either/or picks | built in part (2026-11-16, features F015 to F018): the screen "Your content" takes your three answers and every text of the page, with lists that grow and shrink within limits. Not built: either/or picks about the brand, your own pictures, texts taken from an existing site |
 | 2. Structure | menu · first screen · list of services · page width · what stands out first · spacing | built |
-| 3. Feel | letter style · heading style · text size · number style · tint of the grays · main color · amount of color · light or dark · text contrast · background of the first screen · corners · box edges and shadows · line thickness · button style · headline color · one special touch · motion | built |
+| 3. Feel | letter style · heading style · text size · number style · tint of the grays · main color · amount of color · light or dark · text contrast · background of the first screen · corners · box edges and shadows · line thickness · button style · headline color · one special touch · motion · keyboard outline (built on 2026-12-20, decision D119) | built |
 | 4. Behavior | **Overlays** (first set of six: tooltip, "Are you sure?" question, notice after an action, error message beside a field, loading placeholder, main button that stays in view on a phone) | built |
-|  | the rest of behavior: motion curves, focus style, empty and error states, voice and tone | not built (M5) |
+|  | the rest of behavior: motion curves, empty and error states, voice and tone; focus style was built on 2026-12-20 as Step 24, “Keyboard outline”, in the stage “Look and feel” (decision D119) | focus style built; the rest not built (M5) |
 | 5. Checks | contrast notes (built); **research rules** (built: five rules, each measured on your design and shown as "Holds" or "Does not hold"); the list of what no machine checked (built for contrast) | partly built |
 | 6. Read-back and export | read-back on the Summary (built); export (M6) | built: the Vision's seven files, with the Floors |
 
@@ -322,7 +322,7 @@ The Floors are written (feature F032, decisions D69 and D70): `VISION.md` carrie
 | Step | What | Estimate |
 |---|---|---|
 | 16 | An inner page for Template 1 | 6 to 10 hours |
-| 17 | The behavior Steps: motion curves, focus style, empty and error states, voice and tone | 8 to 14 hours |
+| 17 | The behavior Steps: motion curves, empty and error states, voice and tone. Focus style was built on 2026-12-20 as Step 24, “Keyboard outline” (decision D119) | 8 to 14 hours (estimated with focus style in it) |
 | 18 | The rest of the Brief: either/or picks about the brand | 3 to 5 hours |
 | 19 | M5's exit test: a test walks every Step, and axe finds no serious problem in any Option | 2 to 4 hours |
 

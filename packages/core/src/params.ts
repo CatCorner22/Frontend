@@ -17,6 +17,8 @@ export const BUTTON_FINISHES = ['flat', 'gloss', 'glow', 'outline', 'soft'] as c
 export const DISPLAY_TREATMENTS = ['solid', 'ink-gradient', 'accent-gradient'] as const;
 export const MOTION_LEVELS = ['none', 'subtle', 'expressive'] as const;
 export const SIGNATURES = ['none', 'marker', 'big-numerals', 'color-band', 'outline-type', 'corner-tag'] as const;
+/** How the page marks the control that the keyboard is on (decision D119). */
+export const FOCUS_STYLES = ['main-color', 'gray', 'yellow-black'] as const;
 export const A11Y_PROFILES = ['off', 'advise', 'enforce'] as const;
 export const FONT_IDS = [
   'system-sans', 'system-serif', 'inter', 'public-sans', 'dm-sans', 'manrope', 'instrument-sans', 'outfit',
@@ -38,6 +40,7 @@ export type ButtonFinish = (typeof BUTTON_FINISHES)[number];
 export type DisplayTreatment = (typeof DISPLAY_TREATMENTS)[number];
 export type MotionLevel = (typeof MOTION_LEVELS)[number];
 export type Signature = (typeof SIGNATURES)[number];
+export type FocusStyle = (typeof FOCUS_STYLES)[number];
 export type A11yProfile = (typeof A11Y_PROFILES)[number];
 export type FontId = (typeof FONT_IDS)[number];
 
@@ -93,6 +96,10 @@ export interface DesignParams {
   /** How the largest headline is filled. */
   displayTreatment: DisplayTreatment;
   motion: MotionLevel;
+
+  // Behavior
+  /** The outline around the control that the keyboard is on: in the main color, in gray, or in two bands of yellow and near-black. */
+  focusStyle: FocusStyle;
 }
 
 /** The allowed values of every parameter that takes one of a fixed list of names. */
@@ -101,6 +108,7 @@ export const PARAM_VALUES = {
   fontHeading: FONT_IDS, fontBody: FONT_IDS, headingCase: HEADING_CASES, numerals: NUMERAL_STYLES,
   colorStrategy: COLOR_STRATEGIES, theme: THEMES, elevation: ELEVATIONS, signature: SIGNATURES,
   atmosphere: ATMOSPHERES, buttonFinish: BUTTON_FINISHES, displayTreatment: DISPLAY_TREATMENTS, motion: MOTION_LEVELS,
+  focusStyle: FOCUS_STYLES,
 } as const satisfies { [K in keyof DesignParams]?: readonly DesignParams[K][] };
 
 /** The allowed range (lowest, highest) of every numeric parameter. */
@@ -163,7 +171,15 @@ export const DEFAULT_PARAMS: DesignParams = {
   buttonFinish: 'flat',
   displayTreatment: 'solid',
   motion: 'subtle',
+  focusStyle: 'main-color',
 };
+
+/**
+ * Design values that this version added after files of the current format were first saved, each with the value that a file
+ * without it means. A design saved before such a value existed looks the same with it, so reading the file in is no change
+ * (decision D119: the outline around the control that the keyboard is on, which every design drew in the main color before it became a Step).
+ */
+export const ADDED_PARAMS: Readonly<Partial<DesignParams>> = { focusStyle: 'main-color' };
 
 export interface FontInfo {
   id: FontId;

@@ -254,7 +254,8 @@ describe('saved projects: files from version 1 (finding M-07)', () => {
     const p = result.project;
     expect(result.migratedFrom).toBe(1);
     expect(p.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(p.params).toEqual(raw.params);
+    // The file's design values, and the one value that it lacks at the value that the file means (decision D119).
+    expect(p.params).toEqual({ ...raw.params, focusStyle: 'main-color' });
     expect(p.name).toBe('Harbor Street Dental');
     expect(p.a11y).toBe('enforce');
     // Version 1 stored the Direction's display name; version 2 stores its identifier and the design it started with.
@@ -280,9 +281,9 @@ describe('saved projects: files from version 1 (finding M-07)', () => {
   it('loads a version-1 project that started plain', () => {
     const raw = fixture('project-v1-plain.json') as Record<string, any>;
     const p = ok(raw).project;
-    expect(p.params).toEqual(raw.params);
+    expect(p.params).toEqual({ ...raw.params, focusStyle: 'main-color' });
     expect(p.direction).toBeNull();
-    expect(p.base).toEqual(raw.params);
+    expect(p.base).toEqual({ ...raw.params, focusStyle: 'main-color' });
     expect(p.decisions['hero']).toMatchObject({ kind: 'picked', optionId: 'statement' });
     expect(p.decisions['accent']).toMatchObject({ kind: 'picked', optionId: 'crimson' });
     expect(p.decisions['theme']).toMatchObject({ kind: 'picked', optionId: 'light' });
@@ -318,8 +319,11 @@ describe('saved projects: files from version 1 (finding M-07)', () => {
   it('covers every Step in a fixture or in the current catalog', () => {
     // A reminder that fails when the saved shape changes without a new version: the current project's keys are fixed here.
     expect(Object.keys(createProject()).sort()).toEqual(['a11y', 'base', 'content', 'decisions', 'direction', 'name', 'params', 'schemaVersion', 'template']);
-    expect(Object.keys(DEFAULT_PARAMS)).toHaveLength(31);
-    expect(STEPS).toHaveLength(23);
+    // Decision D119 added the value focusStyle (32 values) and Step 24 without a new version: a file of version 2 that lacks
+    // the value reads as the default ("files saved before the Step" in keyboard-outline.test.ts), and the file check of an earlier
+    // Studio (a Zod object, which drops a key it does not list) reads a file that holds it.
+    expect(Object.keys(DEFAULT_PARAMS)).toHaveLength(32);
+    expect(STEPS).toHaveLength(24);
     expect(SCHEMA_VERSION).toBe(2);
   });
 });

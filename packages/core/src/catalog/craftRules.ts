@@ -23,6 +23,7 @@
 // source; the assistant that wrote this Studio added them. No craft rule is graded "measured" or "convention".
 
 import type { DesignParams } from '../params.js';
+import { FOCUS_BAND_DETAIL } from '../templates/smallBusiness.js';
 import { findStep } from './steps.js';
 import type { Evidence, SourceRef } from './types.js';
 
@@ -52,6 +53,10 @@ export interface CraftRule {
 
 const R04 = 'docs/research/04-best-human-built-frontends.md';
 const WRITTEN = '2026-11-15';
+/** The day on which the craft rule "focus-ring" was checked again against the Step "Keyboard outline" (decision D119). */
+const REVIEWED_D119 = '2026-12-20';
+const A11Y = 'docs/research/12a-accessibility.md';
+const KB_REVIEW = 'docs/knowledge/kb-reference-review.json';
 /** A rule set that the research record read in full (its section 2, "Craft practices as checkable rules"). */
 const ruleSets = (text: string): SourceRef => ({ text, basis: 'read', record: R04 });
 const builder = (text: string): SourceRef => ({ text, basis: 'builder' });
@@ -147,17 +152,37 @@ export const CRAFT_RULES: readonly CraftRule[] = [
   {
     id: 'focus-ring',
     name: 'A person who uses the keyboard always sees where the focus is.',
-    what: 'The Tab key moves from link to button to field. A clear ring marks the one that the next key press will act on. The ring shows for the keyboard only, so a mouse click leaves no ring behind. Without it, a keyboard user works blind.',
-    instruction: (_params, tokens) => `Style \`:focus-visible\`, never plain \`:focus\`, with a solid outline of at least 2 px (${String(parseFloat(tokens['--focus-w'] ?? ''))} px here) and an offset of 2 px, in a color that stands at least 3 to 1 from every surface it is drawn on. On a text field the offset is 0: the ring sits on the field’s edge, with a soft halo of the same color around it. Never remove an outline without a replacement. Check that sticky parts of the page do not cover the focused element.`,
+    what: 'The Tab key moves from link to button to field. A clear ring marks the one that the next key press will act on. The ring shows for the keyboard only, so a mouse click on a button or a link leaves no ring behind; a text field shows it whenever it takes typing. Without it, a keyboard user works blind.',
+    instruction: (params, tokens) => {
+      // The outline "Yellow and black" (decision D119) draws a text field as it draws a button, so its instruction says once what a
+      // text field draws (reviews of 2026-12-20). Every other design keeps the instruction letter for letter as it was.
+      const bands = params.focusStyle === 'yellow-black';
+      const field = bands
+        ? 'On a text field the offset is 2 px too: the inner band takes the place of the soft halo that an outline of one band draws around a field.'
+        : 'On a text field the offset is 0: the ring sits on the field’s edge, with a soft halo of the same color around it.';
+      return (
+        `Style \`:focus-visible\`, never plain \`:focus\`, with a solid outline of at least 2 px (${String(parseFloat(tokens['--focus-w'] ?? ''))} px here) and an offset of 2 px, in a color that stands at least 3 to 1 from every surface it is drawn on. ${field} Never remove an outline without a replacement. Check that sticky parts of the page do not cover the focused element.` +
+        (bands
+          ? ' This design draws the outline in two bands (the Step “Keyboard outline”: “Yellow and black”): the outline is the band that touches the page, `--focus`, and a second band of `--focus-inner` (`--focus-hero-inner` on the first screen) fills the 2-pixel gap as a shadow, `box-shadow: 0 0 0 2px`, which wins over a button’s own shadow while the keyboard is on it. The two bands stand at least 3 to 1 apart. Keep the outline itself: a forced-colors setting deletes shadows and keeps outlines.'
+          : '')
+      );
+    },
     detail: ':focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; }',
     holds(sheet, tokens) {
-      return sheet.includes(this.detail) && !/outline(-width|-style)?:\s*(none|0)\b/.test(sheet) && parseFloat(tokens['--focus-w'] ?? '') >= 2;
+      // A design whose outline has two bands writes the inner band as a value, and its style sheet must draw that band too.
+      const bands = tokens['--focus-inner'] === undefined || sheet.includes(FOCUS_BAND_DETAIL);
+      return sheet.includes(this.detail) && !/outline(-width|-style)?:\s*(none|0)\b/.test(sheet) && parseFloat(tokens['--focus-w'] ?? '') >= 2 && bands;
     },
-    now: (_params, tokens) => `The ring is ${String(parseFloat(tokens['--focus-w'] ?? ''))} pixels thick.`,
+    now: (params, tokens) =>
+      `The ring is ${String(parseFloat(tokens['--focus-w'] ?? ''))} pixels thick${params.focusStyle === 'yellow-black' ? ', with a second band of 2 pixels inside it (“Yellow and black”)' : ''}.`,
     aside: never,
     evidence: 'expert-opinion',
-    sources: [ruleSets('The Vercel Web Interface Guidelines ask for a focus ring that shows for the keyboard only and that sticky parts never cover; the GOV.UK pattern uses a ring 3 pixels thick, as recorded in the research. The least width of 2 pixels, the offset, and the figure of 3 to 1 are this Studio’s own; the research record does not hold them.')],
-    reviewed: WRITTEN,
+    sources: [
+      ruleSets('The Vercel Web Interface Guidelines ask for a focus ring that shows for the keyboard only and that sticky parts never cover; the GOV.UK pattern uses a ring 3 pixels thick, as recorded in the research. The least width of 2 pixels and the offset are this Studio’s own; the record “What the best human-built frontends do” does not hold them.'),
+      { text: 'The research record on use by people with disabilities (record 12a) takes the figure of 3 to 1 for the outline from the web’s standard for use by people with disabilities (WCAG 2.2, criterion 1.4.11), and its item A7 asks that every control reached by the keyboard show a visible outline.', basis: 'read', record: A11Y },
+      { text: 'The knowledge base’s review of a reference volume (2026-12-07) records that a forced-colors setting, which puts a few colors that the visitor chose in place of the page’s colors, deletes shadows and keeps outlines: a ring drawn only as a shadow vanishes for the people who chose high contrast.', basis: 'read', record: KB_REVIEW },
+    ],
+    reviewed: REVIEWED_D119,
   },
   {
     id: 'less-motion',

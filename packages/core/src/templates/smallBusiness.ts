@@ -89,7 +89,7 @@ export const SAMPLE_CONTENT: SiteContent = {
 };
 
 /** The region of the page that a preview opens at. A sandboxed preview cannot be scrolled from outside, so the page itself starts there. */
-export const MOCKUP_FOCUSES = ['top', 'facts', 'services', 'fees', 'about', 'contact', 'overlays', 'buttons', 'box'] as const;
+export const MOCKUP_FOCUSES = ['top', 'facts', 'services', 'fees', 'about', 'contact', 'overlays', 'buttons', 'box', 'keyboard'] as const;
 /**
  * The Overlays that the Mockup can draw, by identifier. The list is fixed here, so that only these words can reach the page's
  * markup; a unit test holds it equal to the Catalog's Overlays.
@@ -490,6 +490,48 @@ body[data-focus="fees"] .fees { margin-top: 0; }
 `;
 
 /**
+ * The second band of the outline "Yellow and black" (decision D119), for the controls that the selectors name. The outline
+ * stays the outer band, and a shadow fills the 2-pixel gap with the other color; a forced-colors setting deletes the shadow and
+ * keeps the outline. `!important` lets the band win over a button's own shadow while the keyboard is on the button.
+ */
+const bandRules = (all: string, field: string, hero?: string): string =>
+  `${all} { box-shadow: 0 0 0 2px var(--focus-inner) !important; }\n` +
+  (hero === undefined ? '' : `${hero} { box-shadow: 0 0 0 2px var(--focus-hero-inner) !important; }\n`) +
+  `${field} { outline-offset: 2px; }\n`;
+
+/** The line of the style sheet that the craft rule "focus-ring" looks for when the outline has two bands. */
+export const FOCUS_BAND_DETAIL = ':focus-visible { box-shadow: 0 0 0 2px var(--focus-inner) !important; }';
+
+/** The rules that only the outline "Yellow and black" needs. A design with one band gets none, so its page stays as it was. */
+const FOCUS_BAND_CSS = `/* The outline "Yellow and black": two bands. */\n${bandRules(':focus-visible', '.field input:focus-visible, .field textarea:focus-visible', '.hero :focus-visible')}`;
+
+/**
+ * The region "keyboard" (the Step "Keyboard outline"): a button, a link and a form field, drawn as if the keyboard had reached
+ * each, with the same rules as a control that the keyboard reaches. Only this region draws them.
+ *
+ * The drawn outlines stand only while no control of the sample holds the focus (`:not(:focus-within)`). Once the Tab key or a
+ * click reaches one of the three, the drawn outlines go, and the page's own rules show the one outline that the keyboard
+ * draws, or none after a click on the button or the link (reviews of 2026-12-20). A small picture never holds the focus, so
+ * it always draws all three. The bar with the main button that stays in view on a phone would cover the three controls in a
+ * small picture, so this region hides it. The link keeps to one line, cut with an ellipsis where it is too long, so that the three
+ * controls fit a small picture 280 pixels wide on every built-in Direction (measured on 2026-12-20: the text field's box ends at
+ * most 322 pixels down; the picture is 350 pixels tall).
+ */
+const KEYBOARD_DEMO = '.keyboard-demo:not(:focus-within)';
+const KEYBOARD_DEMO_CSS = `/* The region "keyboard": three controls drawn as if the keyboard had reached each. */
+body[data-focus="keyboard"] main > :not(.keyboard-demo), body[data-focus="keyboard"] .site-footer { display: none; }
+body[data-focus="keyboard"] .sticky-call { display: none !important; }
+section.keyboard-demo { padding-block: var(--space-4); }
+.keyboard-caption { margin: 0 0 var(--space-3); }
+.keyboard-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: center; }
+.keyboard-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.keyboard-demo .link { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.keyboard-card { padding: var(--space-4); }
+${KEYBOARD_DEMO} .in-use { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; }
+${KEYBOARD_DEMO} .field .in-use { outline-offset: 0; box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent); }
+`;
+
+/**
  * The picture of each Overlay, open. Every word in a picture is fixed text of the Mockup, except the main button's label,
  * which arrives escaped. A picture is plain HTML: nothing in it opens, closes, or moves.
  */
@@ -571,6 +613,19 @@ export function renderSmallBusiness(input: MockupInput): string {
     .join('');
   const fees = c.fees.filter((f) => f.item !== '' || f.price !== '').map((f) => `<tr><th scope="row">${e(f.item)}</th><td>${e(f.price)}</td></tr>`).join('');
   const phone = (cls: string, words = ''): string => part(c.phone, (t) => `<a class="${cls}" ${link('#contact')}>${words}${t}</a>`);
+  // The region "keyboard" draws three controls in use; the words are the page's own where it has them, and fixed otherwise.
+  const bands = p.focusStyle === 'yellow-black';
+  const demo = focus === 'keyboard';
+  const keyboardDemo = `  <section class="block keyboard-demo" aria-label="The outline around the control that the keyboard is on, drawn on a button, a link and a text field">
+    <div class="wrap">
+    <p class="hint keyboard-caption">Three controls of the sample website, side by side.</p>
+    <div class="keyboard-grid">
+      <div class="keyboard-row"><a class="btn btn-primary in-use" ${link('#contact')}>${c.primaryAction === '' ? 'A button' : e(c.primaryAction)}</a><a class="link in-use" ${link('#services')}>${c.secondaryAction === '' ? 'A link' : e(c.secondaryAction)}</a></div>
+      <div class="card keyboard-card"><div class="field"><label for="k-name">Your name</label><input id="k-name" class="in-use" name="name" type="text" autocomplete="off"></div></div>
+    </div>
+    </div>
+  </section>
+`;
   const nav = c.nav.map((n, i) => `<li><a ${link('#main')}${i === 0 ? ' aria-current="page"' : ''}>${e(n)}</a></li>`).join('');
 
   return `<!doctype html>
@@ -584,7 +639,7 @@ ${input.fingerprint && /^[0-9a-f]{8}$/.test(input.fingerprint) ? `<meta name="re
 <style>
 ${fontFaceCss}
 ${tokensToCss(tokens)}
-${SMALL_BUSINESS_CSS}
+${SMALL_BUSINESS_CSS}${bands ? FOCUS_BAND_CSS : ''}${demo ? KEYBOARD_DEMO_CSS : ''}${bands && demo ? bandRules(`${KEYBOARD_DEMO} .in-use`, `${KEYBOARD_DEMO} .field .in-use`) : ''}
 </style>
 </head>
 <body ${attrs}>
@@ -597,7 +652,7 @@ ${SMALL_BUSINESS_CSS}
   </div>
 </header>
 <main id="main">
-  <section class="hero">
+${demo ? keyboardDemo : ''}  <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
         ${part(c.tag, (t) => `<p class="tag">${t}</p>`)}

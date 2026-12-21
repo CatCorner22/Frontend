@@ -21,8 +21,9 @@ function checkSource(source: SourceRef, where: string): void {
 }
 
 describe('Catalog: Steps and Options (hard rule 5)', () => {
-  it('has 23 Steps with unique identifiers, and each lookup finds only real Steps', () => {
-    expect(STEPS).toHaveLength(23);
+  it('has 24 Steps with unique identifiers, and each lookup finds only real Steps', () => {
+    // Step 24, "Keyboard outline", came with decision D119.
+    expect(STEPS).toHaveLength(24);
     expect(new Set(STEPS.map((s) => s.id)).size).toBe(STEPS.length);
     for (const s of STEPS) expect(findStep(s.id)).toBe(s);
     for (const name of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__', 'isPrototypeOf', '__defineGetter__', 'not-a-step', '']) expect(findStep(name), name).toBeUndefined();

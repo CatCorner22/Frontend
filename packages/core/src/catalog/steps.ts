@@ -9,6 +9,8 @@
 import type { SourceRef, Step } from './types.js';
 
 const REVIEWED = '2026-11-13';
+/** The date on which the Step "Keyboard outline" was written and reviewed (decision D119). */
+const REVIEWED_D119 = '2026-12-20';
 
 // Records that document a reading. Each path exists in this repository; a unit test checks that.
 const R01 = 'docs/research/01-your-files-master-guide-blueprint-guardrails.md';
@@ -19,6 +21,8 @@ const R08 = 'docs/research/08-high-end-codebases.md';
 const R09 = 'docs/research/09-sleek-finish-recipes.md';
 const TOKENS = 'docs/research/data/exemplar-tokens.json';
 const KB1 = 'docs/knowledge/kb-perception-cognition.json';
+const KB_REVIEW = 'docs/knowledge/kb-reference-review.json';
+const A11Y = 'docs/research/12a-accessibility.md';
 
 const read = (text: string, record: string): SourceRef => ({ text, basis: 'read', record });
 const abstract = (text: string, record: string): SourceRef => ({ text, basis: 'abstract', record });
@@ -695,6 +699,37 @@ export const STEPS: Step[] = [
       { id: 'none', label: 'No motion', what: 'Everything changes instantly.', chooseWhen: 'Tools used hundreds of times a day; maximum speed.', risk: 'Abrupt on a marketing page.', patch: { motion: 'none' } },
       { id: 'subtle', label: 'Small, quick motion', what: 'Quick, quiet responses: buttons press in, colors ease on hover.', chooseWhen: 'Most sites. Responsive without drawing attention.', risk: 'None in particular.', patch: { motion: 'subtle' } },
       { id: 'expressive', label: 'Entrance animation', what: 'The first screen rises into place in sequence; boxes lift on hover.', chooseWhen: 'Pages seen rarely, where a moment of delight is welcome.', risk: 'Sections that fade in and rise, one after another down the page, are on published lists of looks that many AI-made pages share; here the effect happens once, at the top.', patch: { motion: 'expressive' } },
+    ],
+  },
+  {
+    id: 'keyboard-outline',
+    name: 'Keyboard outline',
+    stage: 'feel',
+    title: 'How does the page show where the keyboard is?',
+    teach:
+      'Some visitors move through a page with the Tab key instead of a mouse. Each press of Tab moves to the next link, button or form field, and the page draws an outline around the control that the keyboard is on, so that the visitor sees where the next key press will act. A mouse click on a button or a link leaves no outline; a text field shows it whenever it takes typing. In every Option here the outline is 3 pixels thick and contrasts at least 3 to 1 with the page, the boxes and the first screen behind it. A contrast figure runs from 1 to 1, for two equal colors, to 21 to 1, for black on white; the web’s standard for use by people with disabilities asks for at least 3 to 1 here (WCAG 2.2, criterion 1.4.11). The Options differ in color and in form (designers call this outline the “focus ring”).',
+    variable: 'The color and the form of the outline around the control that the keyboard is on',
+    owns: ['focusStyle'],
+    focus: 'keyboard',
+    // A close-up, as on the Step "Button style": at a whole page's width the outline shrank to a third of a pixel on a card
+    // (first-time-user review of 2026-12-20, finding 2).
+    // The height is 1.25 times the width, so that the text field under the button and the link fits the picture on every built-in
+    // Direction, with room to spare (measured on 2026-12-20).
+    thumb: { width: 280, ratio: 1.25, note: 'Each small picture draws a button, a link and a text field as if the keyboard had reached each one; a real page outlines one control at a time. To try it, click the large preview, then press the Tab key.' },
+    defaultOptionId: 'main-color',
+    sources: [
+      read('GOV.UK, the British government’s website, marks the control that the keyboard is on with a yellow fill and a thick black bottom border, and gives that mark a width of 3 pixels. The research record “What the best human-built frontends do” lists three ways that good sites mark that control: an outline in the main color, GOV.UK’s yellow and black, and an outline set off from the control. The Option “Yellow and black” borrows GOV.UK’s two colors, not its form.', R04),
+      read('The color set “neutral” of shadcn/ui, a published library of page parts, draws its outline in a light gray, not in a main color. By this Studio’s arithmetic that gray contrasts 2.59 to 1 with white, under 3 to 1; the Option “Outline in gray” therefore takes the darker gray of the page’s secondary text.', TOKENS),
+      read('The research record on use by people with disabilities (record 12a) takes the figure of 3 to 1 for this outline from the web’s standard for use by people with disabilities (WCAG 2.2, criterion 1.4.11), and its item A7 asks that every control reached by the keyboard show a visible outline.', A11Y),
+      read('The knowledge base’s review of a reference volume (2026-12-07) records that a forced-colors setting, which puts a few colors that the visitor chose in place of the page’s colors (for example a high-contrast set of colors in Windows), deletes shadows and keeps outlines. An outline drawn only as a shadow therefore vanishes for the people who chose high contrast.', KB_REVIEW),
+      builder('The yellow and the near-black of “Yellow and black”, its second band of 2 pixels, the rule that its outer band is the one that contrasts more with the page, and the lightness of “Outline in gray” are this Studio’s own. The record “What the best human-built frontends do” holds GOV.UK’s two colors, its form and its width of 3 pixels, not these.'),
+    ],
+    evidence: 'expert-opinion',
+    reviewed: REVIEWED_D119,
+    options: [
+      { id: 'main-color', label: 'Outline in the main color', what: 'A 3-pixel outline, 2 pixels off a button or a link, in the main color (the second color, in a two-color design).', chooseWhen: 'Most sites. Every Direction starts with it.', risk: 'If the page is close to the main color, the Studio darkens or lightens the outline, so it can look dull.', patch: { focusStyle: 'main-color' } },
+      { id: 'gray', label: 'Outline in gray', what: 'The same outline in a true gray, at the lightness of the page’s secondary text (the line under each heading).', chooseWhen: 'Quiet designs; pages made for reading.', risk: 'Easy to miss on a busy page. On a colored first screen, it matches the main-color outline.', patch: { focusStyle: 'gray' } },
+      { id: 'yellow-black', label: 'Yellow and black', what: 'Two bands, yellow and near-black: the outer band is near-black on a light page, yellow on a dark one.', chooseWhen: 'Public services; photos behind controls.', risk: 'Loud, and it ignores the design’s colors. On a dark page it reads as yellow. It covers a button’s shadow.', patch: { focusStyle: 'yellow-black' } },
     ],
   },
 ];

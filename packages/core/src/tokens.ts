@@ -1,7 +1,7 @@
 // Token derivation: a few design parameters in, the complete set of design tokens out.
 // A token is a named value (a color, a size, a shadow recipe) that the Mockup and the exported files both use.
 
-import { contrastOnWashEmitted, contrastOverEmitted, ensureContrast, ensureContrastAll, hexOver, readableOn, shiftH, shiftL, toCss, toCssAlpha, toHex, type Oklch } from './color.js';
+import { contrast, contrastOnWashEmitted, contrastOverEmitted, ensureContrast, ensureContrastAll, hexOver, readableOn, shiftH, shiftL, toCss, toCssAlpha, toHex, type Oklch } from './color.js';
 import { FONTS, type A11yProfile, type DesignParams } from './params.js';
 
 export interface TokenIssue {
@@ -62,7 +62,7 @@ type ColorKey =
   | 'accent' | 'onAccent' | 'accentText' | 'accentSoft' | 'accent2' | 'onAccent2'
   | 'action' | 'onAction' | 'btnLabel' | 'btnFill'
   | 'bandBg' | 'bandText' | 'bandSolidBg' | 'bandSolidText'
-  | 'heroBg' | 'heroText' | 'focus' | 'focusHero' | 'marker';
+  | 'heroBg' | 'heroText' | 'focus' | 'focusHero' | 'focusInner' | 'focusHeroInner' | 'marker';
 
 type AlphaKey = 'softLabelAlpha' | 'heroLedeAlpha' | 'markerAlpha';
 
@@ -79,8 +79,35 @@ export const TOKEN_OF: Record<ColorKey, string> = {
   accent: '--accent', onAccent: '--on-accent', accentText: '--accent-text', accentSoft: '--accent-soft', accent2: '--accent-2', onAccent2: '--on-accent-2',
   action: '--action', onAction: '--on-action', btnLabel: '--btn-label', btnFill: '--btn-fill',
   bandBg: '--band-bg', bandText: '--band-text', bandSolidBg: '--band-solid-bg', bandSolidText: '--band-solid-text',
-  heroBg: '--hero-bg', heroText: '--hero-text', focus: '--focus', focusHero: '--focus-hero', marker: '--marker-ink',
+  heroBg: '--hero-bg', heroText: '--hero-text', focus: '--focus', focusHero: '--focus-hero', focusInner: '--focus-inner', focusHeroInner: '--focus-hero-inner', marker: '--marker-ink',
 };
+
+/**
+ * The two colors of the outline "Yellow and black", the same in every design (decision D119). Research record 04 records that
+ * GOV.UK marks the control that the keyboard is on in yellow and black; these two values are this Studio's own. They stand about 14 to 1 apart,
+ * so one of them stands at least 3.7 to 1 from any surface of any lightness.
+ */
+const FOCUS_YELLOW: Oklch = { l: 0.9, c: 0.18, h: 98 };
+const FOCUS_INK: Oklch = { l: 0.18, c: 0, h: 0 };
+/** The second band is drawn only in this style; in the other two the inner band is the outline itself and no value is written. */
+const twoBands = (p: DesignParams): boolean => p.focusStyle === 'yellow-black';
+
+/**
+ * The outline "Outline in gray" (decision D119, amended on 2026-12-20): the lightness and the hue of the page's small labels,
+ * with at most this much color. The labels carry the page's tint, and on 23 of the 187 built-in designs that tint made the
+ * "gray" a teal or a brown; this much leaves a faint trace of it. The contrast checks move lightness only, so the cap holds.
+ */
+const GRAY_OUTLINE_CHROMA = 0.02;
+const grayOutline = (label: Oklch): Oklch => ({ ...label, c: Math.min(label.c, GRAY_OUTLINE_CHROMA) });
+/** The surfaces that the outline touches outside the first screen. */
+const outlineSurfaces = (p: DesignParams, pal: Pick<Palette, 'bg' | 'cardBg' | 'surface2'>): Oklch[] => [pal.bg, pal.cardBg, ...(p.nav === 'side-rail' ? [pal.surface2] : [])];
+
+/** The two bands for a set of surfaces: outside, the color that stands farther from all of them; inside, the other color. */
+function bandsFor(surfaces: Oklch[]): [outer: Oklch, inner: Oklch] {
+  const least = (c: Oklch): number => Math.min(...surfaces.map((s) => contrast(c, s)));
+  const [outer, inner] = least(FOCUS_INK) >= least(FOCUS_YELLOW) ? [FOCUS_INK, FOCUS_YELLOW] : [FOCUS_YELLOW, FOCUS_INK];
+  return [ensureContrastAll(outer, surfaces, 3 * MARGIN), inner];
+}
 
 const filledButton = (p: DesignParams): boolean => p.buttonFinish === 'flat' || p.buttonFinish === 'gloss' || p.buttonFinish === 'glow';
 /** Cards take the second surface tone when no line or shadow separates them. */
@@ -148,11 +175,24 @@ function basePalette(p: DesignParams): Palette {
 
   // Decision D24: the accent, used as text (links, small labels) or as the focus ring, keeps its hue but stands
   // at least 3:1 from every surface it is drawn on, in every contrast profile. The picked accent, as used for fills, never changes.
-  const surfaces = [bg, cardBg, ...(p.nav === 'side-rail' ? [surface2] : [])];
+  const surfaces = outlineSurfaces(p, { bg, cardBg, surface2 });
   const accentText = ensureContrastAll(accent, [bg, cardBg], 3 * MARGIN);
-  const focus = ensureContrastAll(p.colorStrategy === 'duo' ? accent2 : accent, surfaces, 3 * MARGIN);
-  // On a painted first screen the accent cannot ring itself; the ring takes the ink of that screen.
-  const focusHero = heroPainted ? heroText : focus;
+  // The Step "Keyboard outline" (decision D119): the outline starts from the main color (the second color under "duo"), or
+  // from a true gray as light as the small labels, and moves until it stands 3:1 from every surface, as above; or it is two fixed bands.
+  let focus: Oklch;
+  let focusHero: Oklch;
+  let focusInner: Oklch;
+  let focusHeroInner: Oklch;
+  if (twoBands(p)) {
+    [focus, focusInner] = bandsFor(surfaces);
+    [focusHero, focusHeroInner] = heroPainted ? bandsFor([heroBg]) : [focus, focusInner];
+  } else {
+    focus = ensureContrastAll(p.focusStyle === 'gray' ? grayOutline(textMuted) : p.colorStrategy === 'duo' ? accent2 : accent, surfaces, 3 * MARGIN);
+    // On a painted first screen the accent cannot ring itself; the ring takes the ink of that screen.
+    focusHero = heroPainted ? heroText : focus;
+    focusInner = focus;
+    focusHeroInner = focusHero;
+  }
 
   // Outline and soft buttons carry their color in the label, not in a fill.
   const labelInk = quiet ? text : accentText;
@@ -166,7 +206,7 @@ function basePalette(p: DesignParams): Palette {
     bg, surface, surface2, cardBg, hairlineAlpha, borderStrong, text, textMuted,
     accent, onAccent: readableOn(accent), accentText, accentSoft, accent2, onAccent2: readableOn(accent2),
     action, onAction, btnLabel, btnFill, bandBg, bandText, bandSolidBg: accent, bandSolidText: readableOn(accent),
-    heroBg, heroText, heroPainted, focus, focusHero, marker,
+    heroBg, heroText, heroPainted, focus, focusHero, focusInner, focusHeroInner, marker,
     softLabelAlpha: 0.78, heroLedeAlpha: 0.88, markerAlpha: dark ? 0.5 : 0.3,
   };
 }
@@ -223,6 +263,8 @@ export const PAIRS: readonly PairSpec[] = [
   { id: 'focus-on-card', pair: 'The outline around the control in use, against boxes', fg: 'focus', bg: 'cardBg', required: 3, move: 'fg' },
   { id: 'focus-on-rail', pair: 'The outline around the control in use, against the left column of links', fg: 'focus', bg: 'surface2', required: 3, move: 'fg', applies: sideRail },
   { id: 'focus-on-hero', pair: 'The outline around the control in use, against the first screen', fg: 'focusHero', bg: 'heroBg', required: 3, move: 'fg' },
+  { id: 'focus-bands', pair: 'The two bands of the yellow and black outline, against each other', fg: 'focus', bg: 'focusInner', required: 3, move: 'fg', applies: twoBands },
+  { id: 'focus-bands-on-hero', pair: 'The two bands of the yellow and black outline on the colored first screen, against each other', fg: 'focusHero', bg: 'focusHeroInner', required: 3, move: 'fg', applies: (p, pal) => twoBands(p) && pal.heroPainted },
   { id: 'tag-label', pair: 'The words of the tilted label on its color', fg: 'onAccent2', bg: 'accent2', required: 4.5, move: 'fg', applies: (p) => p.signature === 'corner-tag' },
 ];
 
@@ -288,6 +330,16 @@ function applyProfile(p: DesignParams, pal: Palette, profile: A11yProfile): Toke
       if (filledButton(p)) {
         pal.action = pal.btnFill;
         pal.onAction = pal.btnLabel;
+      }
+    }
+    if (p.focusStyle === 'gray') {
+      // "Outline in gray" follows the small labels: where a repair darkened or lightened them, the outline takes their new
+      // lightness, instead of the one it took before the repair (review of 2026-12-20). It still stands 3:1 from every surface.
+      pal.focus = ensureContrastAll(grayOutline(pal.textMuted), outlineSurfaces(p, pal), 3 * MARGIN);
+      pal.focusInner = pal.focus;
+      if (!pal.heroPainted) {
+        pal.focusHero = pal.focus;
+        pal.focusHeroInner = pal.focus;
       }
     }
     if (markerBefore !== null) {
@@ -621,6 +673,11 @@ export function deriveTokens(p: DesignParams, profile: A11yProfile): DerivedToke
   const css: Record<string, string> = {};
   const hex: Record<string, string> = {};
   for (const key of Object.keys(TOKEN_OF) as ColorKey[]) {
+    // The inner bands are written only where the Mockup draws them, so that a design with one band keeps its files as they were.
+    if ((key === 'focusInner' || key === 'focusHeroInner') && !twoBands(p)) {
+      hex[TOKEN_OF[key]] = toHex(pal[key]);
+      continue;
+    }
     css[TOKEN_OF[key]] = toCss(pal[key]);
     hex[TOKEN_OF[key]] = toHex(pal[key]);
   }

@@ -532,6 +532,17 @@
         "Run the Fit check on a build of an edition-4 Vision: the Floors are checked, and the note says that the Vision is in edition 4"
       ],
       "passes": true
+    },
+    {
+      "id": "F047",
+      "description": "The owner picks how the page shows the control that the keyboard is on: Step 24, \"Keyboard outline\", offers an outline in the main color (the default, today's outline), an outline in gray, and a yellow and black outline; every Option holds 3 to 1 against each surface it touches (decision D119).",
+      "spec_section": "SPEC.md section 2.38",
+      "steps": [
+        "Open Step 24, \"Keyboard outline\": its three pictures draw the outline on the main button, a link and a form field, and they differ",
+        "Pick \"Yellow and black\", press Tab in the large preview: the control in use shows a near-black band against a light page and a yellow band against a dark one",
+        "Load a project file saved before this change: it opens with \"Outline in the main color\", and its design looks as before"
+      ],
+      "passes": true
     }
   ]
 }
