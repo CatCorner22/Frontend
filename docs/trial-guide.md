@@ -24,7 +24,7 @@
 1. On the Step that opens, look at each card. Click two of them and watch the large preview change.
 2. Pick one card with the main button.
 3. Do the same on the next two Steps.
-4. In the list of Steps, open "6. Spacing" (nine of the 23 Steps have sliders; the first five have none). Pick a card with the main button, go back to "6. Spacing", open "Adjust with sliders", and move the slider.
+4. In the list of Steps, open "6. Spacing" (nine of the 24 Steps have sliders; the first five have none). Pick a card with the main button, go back to "6. Spacing", open "Adjust with sliders", and move the slider.
 5. On a Step that you have decided, type a reason into "Why this choice?". (The field appears only after the Step is decided.)
 
 **Question 3.** At which Step did you first not know what to do, or what a word meant?

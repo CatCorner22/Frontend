@@ -590,7 +590,8 @@ describe('Studio: saved work is never replaced without a word', () => {
     await settle(page);
     const project = (await stored(page))!;
     expect(project.schemaVersion).toBe(2);
-    expect(project.params).toEqual((JSON.parse(fixtureV1) as Project).params);
+    // A version-1 file has no keyboard outline: it opens with the outline that every design drew before that Step (decision D119).
+    expect(project.params).toEqual({ ...(JSON.parse(fixtureV1) as Project).params, focusStyle: 'main-color' });
     // The version-1 copy is left where it was.
     expect(await rawStored(page, LEGACY_KEY)).toBe(fixtureV1);
     await context.close();
@@ -4133,5 +4134,224 @@ describe('Studio: four repairs after the seventh review (SPEC.md section 2.16)',
     expect(await page.locator('.summary').innerText()).toContain('22 of 23 texts are still the sample dental practice’s words');
     expect(errors).toEqual([]);
     await context.close();
+  });
+});
+
+describe('Studio: the Step “Keyboard outline” (SPEC.md section 2.38, decision D119, feature F047)', () => {
+  const STEP = STEPS.find((step) => step.id === 'keyboard-outline')!;
+  type Frame = ReturnType<Page['frameLocator']>;
+  /** What the browser draws around an element: the outline, and the shadow that holds a second band. */
+  const drawnAround = (frame: Frame, selector: string): Promise<{ style: string; width: string; color: string; shadow: string }> =>
+    frame.locator(selector).first().evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor, shadow: style.boxShadow };
+    });
+  /**
+   * What the keyboard draws around the element that has the focus: the outline, the second band (the first color of its shadow),
+   * and the color behind the control (the first color painted under it), each as a relative luminance (the WCAG 2.x formula).
+   */
+  const drawnOnFocus = (frame: Frame): Promise<{ inUse: boolean; visible: boolean; style: string; width: string; outer: number; inner: number; behind: number; page: number }> =>
+    frame.locator('body').evaluate(() => {
+      const lum = (rgb: string): number => {
+        const [r, g, b] = (rgb.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => Number(v) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const painted = (color: string): boolean => color !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(color);
+      const el = document.activeElement as HTMLElement;
+      let under = el.parentElement;
+      while (under && !painted(getComputedStyle(under).backgroundColor)) under = under.parentElement;
+      const style = getComputedStyle(el);
+      const inner = /rgba?\([^)]*\)/.exec(style.boxShadow)?.[0] ?? '';
+      return {
+        inUse: el.classList.contains('in-use'), visible: el.matches(':focus-visible'), style: style.outlineStyle, width: style.outlineWidth,
+        outer: lum(style.outlineColor), inner: inner === '' ? -1 : lum(inner),
+        behind: lum(under ? getComputedStyle(under).backgroundColor : 'rgb(255, 255, 255)'), page: lum(getComputedStyle(document.body).backgroundColor),
+      };
+    });
+  const contrast = (a: number, b: number): number => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  /** Press Tab from the large preview until the element that `selector` names has the focus; false after 40 presses. */
+  const tabTo = async (page: Page, preview: Frame, selector: string): Promise<boolean> => {
+    await page.locator('.large-preview iframe').focus();
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      if (await preview.locator('body').evaluate((_, s) => document.activeElement?.matches(s) ?? false, selector)) return true;
+    }
+    return false;
+  };
+
+  /** The middle of an element of the large preview, in the frame's own pixels. Reading it runs Playwright's own script in the frame. */
+  const middleOf = (preview: Frame, selector: string): Promise<{ x: number; y: number }> =>
+    preview.locator(selector).first().evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    });
+  /**
+   * Click a point of the large preview with the mouse, given in the frame's own pixels. The preview's frame runs no script. Once
+   * Playwright has run its own script in such a frame, every later mouse event over the frame makes the browser log "Blocked
+   * script execution" (seen on 2026-12-20: a frame in which Playwright had read nothing logged no such line). So a test clicks
+   * only in a session in which it has read nothing in the frame yet, at a point that an earlier session measured.
+   */
+  const clickAt = async (page: Page, point: { x: number; y: number }): Promise<void> => {
+    const frame = page.locator('.large-preview iframe');
+    const handle = await frame.elementHandle();
+    // Wait until the frame has loaded, without running anything in it.
+    await (await handle!.contentFrame())!.waitForLoadState('load');
+    const box = (await frame.boundingBox())!;
+    const scale = box.width / (await frame.evaluate((el) => (el as HTMLIFrameElement).offsetWidth));
+    await page.mouse.click(box.x + point.x * scale, box.y + point.y * scale);
+  };
+
+  it('draws the outline on a button, a link and a text field in each of its three close-up pictures, the pictures differ, and each Option’s texts fit the box above the cards at 1280 by 800', async () => {
+    const { context, page, errors, requests } = await open({ hash: `#${STEP.id}`, viewport: { width: 1280, height: 800 }, storage: { [LOCAL_KEY]: envelope(worked('Outline')) } });
+    await waitForStep(page, STEP.name);
+    expect(await page.locator('.option .option-title').allInnerTexts()).toEqual(STEP.options.map((o, i) => `${String(i + 1)}\n${o.label}`));
+    // The note under the box says that the pictures draw all three controls at once, and how to try the outline.
+    expect(await page.locator('.hint', { hasText: 'press the Tab key' }).count()).toBe(1);
+    const looks: string[] = [];
+    for (let i = 0; i < STEP.options.length; i++) {
+      const id = STEP.options[i]!.id;
+      const card = page.frameLocator('.tiles iframe').nth(i);
+      await expect.poll(() => card.locator('.keyboard-demo .in-use').count(), { timeout: 15_000 }).toBe(3);
+      // A close-up: the sample is drawn at the Step's width, and each control, with the 5 pixels of its outline, lies inside the picture.
+      const frame = await card.locator('body').evaluate(async () => {
+        // The typefaces change the size of each control, so the measure waits for them.
+        await document.fonts.ready;
+        return {
+        width: innerWidth, height: innerHeight,
+        boxes: [...document.querySelectorAll('.keyboard-demo .in-use, .keyboard-card')].map((el) => el.getBoundingClientRect()).map((b) => ({ left: b.left, top: b.top, right: b.right, bottom: b.bottom })),
+        };
+      });
+      expect(frame.width, id).toBe(STEP.thumb!.width);
+      for (const box of frame.boxes) {
+        expect(box.left - 5, id).toBeGreaterThanOrEqual(0);
+        expect(box.top - 5, id).toBeGreaterThanOrEqual(0);
+        expect(box.right + 5, id).toBeLessThanOrEqual(frame.width);
+        expect(box.bottom + 5, id).toBeLessThanOrEqual(frame.height);
+      }
+      const look: string[] = [];
+      for (const selector of ['.keyboard-demo .btn.in-use', '.keyboard-demo .link.in-use', '.keyboard-demo .field .in-use']) {
+        const drawn = await drawnAround(card, selector);
+        expect(drawn.style, `${id}: ${selector}`).toBe('solid');
+        expect(drawn.width, `${id}: ${selector}`).toBe('3px');
+        look.push(`${drawn.color} ${drawn.shadow}`);
+      }
+      looks.push(look.join(' | '));
+    }
+    expect(new Set(looks).size).toBe(3);
+    // Each card draws its picture at half the size or more; at a page's width the outline had shrunk to a third of a pixel.
+    const shown = await page.locator('.tiles .thumb').first().boundingBox();
+    expect(shown!.width / STEP.thumb!.width!).toBeGreaterThanOrEqual(0.5);
+    // At this width the box above the cards keeps a fixed height; each Option's three texts fit it (first-time-user review, finding 5).
+    for (let i = 0; i < STEP.options.length; i++) {
+      await page.keyboard.press(String(i + 1));
+      await expect.poll(() => page.locator('.about h2').innerText()).toBe(STEP.options[i]!.label);
+      expect(await page.locator('.about').evaluate((el) => el.scrollHeight - el.clientHeight), STEP.options[i]!.id).toBeLessThanOrEqual(1);
+    }
+    expect(errors).toEqual([]);
+    expect(requests).toEqual([]);
+    await context.close();
+  });
+
+  it('in the region of the three controls, the drawn outlines go once the keyboard or a click reaches the sample: Tab outlines one control at a time, a click on the button outlines none, a click on the text field outlines the field', async () => {
+    const start = { hash: `#${STEP.id}`, storage: { [LOCAL_KEY]: envelope(worked('One at a time')) } };
+    const outlines = (preview: Frame): Promise<string[]> => preview.locator('.keyboard-demo').evaluate((demo) => [...demo.querySelectorAll('.in-use')].map((el) => getComputedStyle(el).outlineStyle));
+    const { context, page, errors } = await open(start);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await waitForStep(page, STEP.name);
+    const preview = page.frameLocator('.large-preview iframe');
+    await expect.poll(() => preview.locator('.keyboard-demo .in-use').count(), { timeout: 15_000 }).toBe(3);
+    // The caption says that the strip is a sample of controls, not a part of the website.
+    expect(await preview.locator('.keyboard-caption').innerText()).toBe('Three controls of the sample website, side by side.');
+    await preview.locator('body').evaluate(() => document.fonts.ready);
+    const button = await middleOf(preview, '.keyboard-demo .btn');
+    const field = await middleOf(preview, '.keyboard-demo input');
+    expect(await outlines(preview)).toEqual(['solid', 'solid', 'solid']);
+    expect(await tabTo(page, preview, '.keyboard-demo .btn')).toBe(true);
+    expect(await outlines(preview)).toEqual(['solid', 'none', 'none']);
+    await page.keyboard.press('Tab');
+    expect(await outlines(preview)).toEqual(['none', 'solid', 'none']);
+    await page.keyboard.press('Tab');
+    expect(await outlines(preview)).toEqual(['none', 'none', 'solid']);
+    expect(errors).toEqual([]);
+    await context.close();
+
+    // A click on the button: the focus is in the sample, so the drawn outlines go, and a click draws no outline of its own.
+    const clicked = await open(start);
+    await waitForStep(clicked.page, STEP.name);
+    await clickAt(clicked.page, button);
+    const after = clicked.page.frameLocator('.large-preview iframe');
+    expect(await after.locator('body').evaluate(() => document.activeElement?.matches('.keyboard-demo .btn') ?? false)).toBe(true);
+    expect(await outlines(after)).toEqual(['none', 'none', 'none']);
+    expect(clicked.errors).toEqual([]);
+    await clicked.context.close();
+
+    // A text field shows the outline whenever it takes typing, after a click too.
+    const typed = await open(start);
+    await waitForStep(typed.page, STEP.name);
+    await clickAt(typed.page, field);
+    const inField = typed.page.frameLocator('.large-preview iframe');
+    expect(await inField.locator('body').evaluate(() => document.activeElement?.matches('.keyboard-demo input') ?? false)).toBe(true);
+    expect(await outlines(inField)).toEqual(['none', 'none', 'solid']);
+    expect(typed.errors).toEqual([]);
+    await typed.context.close();
+  });
+
+  for (const page of ['light', 'dark'] as const) {
+    it(`after “Yellow and black” is picked, the Tab key on the first screen of a ${page} page draws the band that contrasts more with the page outside and the other band inside`, async () => {
+      const start = page === 'light' ? worked('Outline') : applyDirection(createProject('Dark outline'), 'midnight-aurora');
+      const project = pick(start, STEP.id, 'yellow-black', '2026-12-20T10:00:00.000Z');
+      const session = await open({ hash: `#${STEP.id}`, storage: { [LOCAL_KEY]: envelope(project) } });
+      // Without motion, the band is measured at its full size: right after Tab, a button's shadow is still growing (drift audit, finding 2).
+      await session.page.emulateMedia({ reducedMotion: 'reduce' });
+      await waitForStep(session.page, STEP.name);
+      expect(await session.page.locator('.option[data-in-use]').innerText()).toContain('Yellow and black');
+      await session.page.selectOption('#preview-region', 'top');
+      const preview = session.page.frameLocator('.large-preview iframe');
+      await expect.poll(() => preview.locator('.hero .btn-primary').count(), { timeout: 15_000 }).toBe(1);
+      expect(await preview.locator('.keyboard-demo').count()).toBe(0);
+      expect(await tabTo(session.page, preview, '.hero .btn-primary')).toBe(true);
+      const drawn = await drawnOnFocus(preview);
+      // A control of the real page: nothing draws its outline but the keyboard.
+      expect(drawn.inUse).toBe(false);
+      expect(drawn.visible).toBe(true);
+      expect(drawn.style).toBe('solid');
+      expect(drawn.width).toBe('3px');
+      expect(drawn.inner).toBeGreaterThanOrEqual(0);
+      expect(drawn.page > 0.5).toBe(page === 'light');
+      expect(contrast(drawn.outer, drawn.behind)).toBeGreaterThanOrEqual(3);
+      expect(contrast(drawn.outer, drawn.inner)).toBeGreaterThanOrEqual(3);
+      expect(contrast(drawn.outer, drawn.behind)).toBeGreaterThan(contrast(drawn.inner, drawn.behind));
+      // Near-black outside on a light page, yellow outside on a dark one.
+      if (page === 'light') expect(drawn.outer).toBeLessThan(drawn.inner);
+      else expect(drawn.outer).toBeGreaterThan(drawn.inner);
+      expect(session.errors).toEqual([]);
+      await session.context.close();
+    });
+  }
+
+  it('opens a project saved before the Step, from the browser copy and from a file, with “Outline in the main color” in use, and neither keeps a copy nor says anything about it', async () => {
+    const old = JSON.parse(JSON.stringify(worked('Saved before'))) as { params: Record<string, unknown>; base: Record<string, unknown> };
+    delete old.params['focusStyle'];
+    delete old.base['focusStyle'];
+    const { context, page, errors } = await open({ hash: `#${STEP.id}`, storage: { [LOCAL_KEY]: envelope(old) } });
+    await waitForStep(page, STEP.name);
+    expect(await page.locator('.option[data-in-use]').innerText()).toContain('Outline in the main color');
+    // Opening added only the value that the copy lacked, at the value that the copy meant: no kept copy, and no notice of a change.
+    expect(await page.locator('body').innerText()).not.toContain('Opening changed some details');
+    expect(await keptCopies(page)).toEqual([]);
+    expect(errors).toEqual([]);
+    await context.close();
+
+    const second = await open({ hash: '#summary' });
+    await second.page.waitForSelector('.summary');
+    await second.page.locator('#project-file').setInputFiles({ name: 'saved-before.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) });
+    await expect.poll(() => second.page.locator('#project-name').inputValue()).toBe('Saved before');
+    await expect.poll(async () => (await stored(second.page))?.params.focusStyle).toBe('main-color');
+    const notice = await second.page.locator('.banner').innerText();
+    expect(notice).toContain('Opened the project “Saved before”.');
+    expect(notice).not.toContain('left out or corrected');
+    expect((await keptCopies(second.page)).filter((copy) => copy.why.includes('changed details on opening'))).toEqual([]);
+    expect(second.errors).toEqual([]);
+    await second.context.close();
   });
 });

@@ -1,6 +1,6 @@
 # [00] Studio guarantees: living reference
 
-Version 1.44. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
+Version 1.45. Owner: the owner of this repository. Scope: this file states each guarantee that the Studio makes about saved work, project files, the preview, colors, Decisions, its own words, the owner's content (the Brief), the craft rules, and the Vision, and names the test or decision that backs each one; it also covers the Fit check (the program that measures a built page against the Vision); it does not cover design advice or the plan.
 
 Stale-after: 90
 
@@ -341,9 +341,10 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 <!-- index: old project | version 1; upgrade; see also: project file -->
 
-- **Rule.** A version-1 project loads with the same design, and the Studio fills in the values that version 1 did not have. [S2]
-- **Test.** "loads a version-1 project that started from a Direction, with the design unchanged"; "fills in the four finish values that the earliest version-1 files lack"; in the browser, "upgrades a project saved by version 1 of the Studio, with the design unchanged (finding M-07)". [S2; S3]
-- Last verified: 2026-11-13
+- **Rule.** A version-1 project loads with the same design, and the Studio fills in the values that version 1 did not have. A version-2 project or an own Direction saved before decision D119 holds no `focusStyle` (the Step “Keyboard outline”); it loads with “Outline in the main color”, the outline that it drew, and because the design is unchanged the Studio keeps no copy and says nothing. [S2; S3]
+- **Exceptions.** A Studio older than decision D119 drops `focusStyle` from a file that this version saved, so the design gets the default outline; the owner chose to record this limit rather than raise a format version (`docs/reference/saving-table.md`).
+- **Test.** "loads a version-1 project that started from a Direction, with the design unchanged"; "fills in the four finish values that the earliest version-1 files lack"; in `packages/core/test/keyboard-outline.test.ts`, "opens a project file without focusStyle with the default, says nothing, and keeps the rest" and "keeps an own Direction that was saved without focusStyle, with the default"; in the browser, "upgrades a project saved by version 1 of the Studio, with the design unchanged (finding M-07)" and "opens a project saved before the Step, from the browser copy and from a file, with “Outline in the main color” in use, and neither keeps a copy nor says anything about it". [S2; S3]
+- Last verified: 2026-12-20
 
 ### [20.04] The Studio says so when it changes a Decision of an opened file
 
@@ -1118,6 +1119,7 @@ The lines used most often. Each line ends with the ID of the section that suppor
 
 ## [85] Changelog
 
+- 2026-12-20 v1.45: §20.03: a version-2 project or an own Direction saved before decision D119 has no `focusStyle` and loads with the default outline, with no kept copy and no note; a Studio older than D119 drops the value (the owner's amendment of D119).
 - 2026-12-18 v1.44: §66.09: Floor edition 5 (decision D117): Q7 asks the builder to keep the owner's headline and report a mismatch; the Fit check still reads edition 4.
 - 2026-12-18 v1.43: §66.16: the urgency quote starts shortly before the matched words, and the limit of 200 counts visible decline controls only (Bugbot findings on pull request 51).
 - 2026-12-18 v1.42: the numbers of v1.41 stand (decisions D115 and D116). §60.09 says that the label carries the number of sources.

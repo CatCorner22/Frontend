@@ -49,13 +49,13 @@ Hard rule 8: never "accessible", "WCAG compliant", "ADA compliant", "production-
 
 Frontend Focus is a personal tool for its owner. The governing metaphor is the eye exam and the fitting: the **Studio** is the eye exam, where the owner compares Options one Step at a time and the Studio writes down the **Vision** (in the eye-exam picture, the prescription; "Prescription" is no longer a name for it, decision D75); the **Fitter** is the fitting, where Claude builds a page from the Vision, measures it, and repairs it.
 
-The numbers below were read from the code on 2026-12-07.
+The numbers below were read from the code on 2026-12-07, except the count of Steps, which was read again on 2026-12-20 after the Step “Keyboard outline” (decision D119). The PDF copy of this reference (`ui-ux-reference-v2.pdf`) was not made again and still counts 23 Steps.
 
 | Part | What it is | Count |
 |---|---|---|
 | Direction | A complete starting look, picked before the Steps | 38, in four groups, most in several Skins |
 | Skin | Pre-built colors for a Direction; changes colors only | 12 |
-| Step | One screen that asks for one design decision | 23: 6 for layout (shown in gray), 17 for look and feel |
+| Step | One screen that asks for one design decision | 24: 6 for layout (shown in gray), 18 for look and feel |
 | Overlay | A small helper the owner switches on or off | 6: Tooltip; "Are you sure?" question; Notice after an action; Error message beside a field; Loading placeholder; Main button that stays in view on a phone |
 | Research rule | A check the Studio measures on the open design and shows as "Holds" or "Does not hold" | 5 |
 | Craft rule | An invisible-detail rule written into every Vision | 12 |

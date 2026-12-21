@@ -39,7 +39,22 @@ for (const id of ['001', '002', '003']) {
       // `VISION.md` is the file that the helper received. Trial 003 ran with the first draft of the Floors: the stored file and today's
       // file are the same outside section 7 (the Floors), and the stored one holds 48 requirements.
       const stored = read('files', 'VISION.md');
-      const current = today['VISION.md'] ?? '';
+      // Decision D119 added Step 24, "Keyboard outline", after the trials ran. Today's file holds one subsection more in section 2
+      // (2.24), and the heading of section 2 counts 24 Steps; the stored file keeps what the helper received. Those two changes are
+      // taken out of today's file before the comparison, and every other line must still match.
+      const decided = /^## 2\. The Decisions \((\d+) of (\d+) Steps decided\)$/m;
+      const storedCount = decided.exec(stored);
+      const todayVision = today['VISION.md'] ?? '';
+      const todayCount = decided.exec(todayVision);
+      expect(storedCount?.[2]).toBe('23');
+      expect(todayCount?.[2]).toBe('24');
+      expect(todayCount?.[1]).toBe(storedCount?.[1]);
+      const step24 = todayVision.indexOf('\n### 2.24 Keyboard outline\n');
+      const section3 = todayVision.indexOf('\n## 3. ', step24);
+      expect(step24).toBeGreaterThan(0);
+      expect(section3).toBeGreaterThan(step24);
+      expect(stored).not.toContain('### 2.24 ');
+      const current = (todayVision.slice(0, step24 + 1) + todayVision.slice(section3 + 1)).replace(decided, storedCount![0]);
       if (id === '003') {
         // One line of section 8 also changed since the helper's file: on 2026-11-17 the Fit check began to check a part of some Floor
         // requirements, and the line that said "it measures no requirement of section 7" says so now (decision D76). That line is left out.

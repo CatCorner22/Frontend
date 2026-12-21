@@ -639,7 +639,7 @@ function StepsView(): React.JSX.Element {
   // on a Step with 14 cards, and the person saw nothing change for that time (measured 2026-11-14).
   const cardsDevice = useDeferredValue(s.device);
   const thumbWidth = step.thumb?.width ?? DEVICE_WIDTH[cardsDevice];
-  const thumbRatio = step.thumb?.focus ? 0.7 : step.thumb?.width ? (step.thumb.width < 600 ? 0.9 : 0.6) : THUMB_RATIO[cardsDevice];
+  const thumbRatio = step.thumb?.ratio ?? (step.thumb?.focus ? 0.7 : step.thumb?.width ? (step.thumb.width < 600 ? 0.9 : 0.6) : THUMB_RATIO[cardsDevice]);
   const lookingAtApplied = !s.variations && shown.id === applied;
   const sliders = activeTunables(step, s.project.params);
 

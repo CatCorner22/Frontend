@@ -159,6 +159,8 @@ describe('contrast profiles', () => {
     'focus-on-card': [3, null],
     'focus-on-rail': [3, null],
     'focus-on-hero': [3, null],
+    'focus-bands': [3, null],
+    'focus-bands-on-hero': [3, null],
     'tag-label': [4.5, null],
     };
     expect(Object.fromEntries(PAIRS.map((s) => [s.id, [s.required, s.alpha ?? null]]))).toEqual(pinned);

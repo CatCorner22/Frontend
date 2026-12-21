@@ -27,7 +27,7 @@ Reference with every Floor
 - Start: the plain start (no Direction).
 - The setting “Use by people with disabilities”: Include, and fix colors: the Studio adjusts each color pair that stands below its requirement; the design values in these files are the adjusted ones. Section 6 lists them.
 
-## 2. The Decisions (0 of 23 Steps decided)
+## 2. The Decisions (0 of 24 Steps decided)
 
 Each Step is one design decision. A Step that the owner did not decide keeps the value that the start gave it; that value is binding all the same. “Rejected” names what the owner saw and did not take: do not drift toward a rejected Option.
 
@@ -172,6 +172,12 @@ The owner decided no Step: every value below comes from the start.
 - The question: How much does the page move?
 - Decision: none. The value of the start stands: “Small, quick motion”. Quick, quiet responses: buttons press in, colors ease on hover.
 - Studio settings: `motion: subtle`
+
+### 2.24 Keyboard outline
+
+- The question: How does the page show where the keyboard is?
+- Decision: none. The value of the start stands: “Outline in the main color”. A 3-pixel outline, 2 pixels off a button or a link, in the main color (the second color, in a two-color design).
+- Studio settings: `focusStyle: main-color`
 
 ## 3. Overlays (small helpers over the page)
 
