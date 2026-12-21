@@ -224,15 +224,18 @@ describe('the Step "Keyboard outline": the Mockup and the craft rule', () => {
     expect(sample).toMatch(/<input [^>]*class="in-use"/);
     // A caption says what the strip is: the exported page holds none of it (first-time-user review, finding 10).
     expect(sample).toContain('Three controls of the sample website, side by side.');
-    // The sample is drawn with the outline as long as no control of it has focus. Once the keyboard (or a click) enters
-    // it, the page's own rules take over, so that one outline follows the Tab key (first-time-user review, finding 1).
+    // The sample is drawn with the outline as long as no control of the page has focus. Once the keyboard (or a click) reaches
+    // any control, the skip link included, the page's own rules take over, so that one outline follows the Tab key
+    // (first-time-user review, finding 1; Cursor Bugbot on pull request 61, finding KO-BOT-1).
     const sheet = sheetOf(html);
-    expect(sheet).toContain('.keyboard-demo:not(:focus-within) .in-use { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; }');
-    expect(sheet).not.toMatch(/\.keyboard-demo \.in-use \{/);
+    expect(sheet).toContain('body:not(:focus-within) .keyboard-demo .in-use { outline: var(--focus-w) solid var(--focus); outline-offset: 2px; }');
+    // No rule draws the sample's outlines unconditionally: none starts with the sample's own selector.
+    expect(sheet).not.toMatch(/(^|[\n}])\s*\.keyboard-demo[^{,]*\.in-use \{/);
     // The phone's main button that stays in view does not draw over the sample (review of the reviewer subagent, gap 4).
     expect(sheet).toContain('body[data-focus="keyboard"] .sticky-call { display: none !important; }');
     const bands = sheetOf(mockup({ ...DEFAULT_PARAMS, focusStyle: 'yellow-black' }, 'keyboard'));
-    expect(bands).toContain('.keyboard-demo:not(:focus-within) .in-use { box-shadow: 0 0 0 2px var(--focus-inner) !important; }');
+    expect(bands).toContain('body:not(:focus-within) .keyboard-demo .in-use { box-shadow: 0 0 0 2px var(--focus-inner) !important; }');
+    expect(bands).not.toMatch(/(^|[\n}])\s*\.keyboard-demo[^{,]*\.in-use \{/);
   });
 
   it('the craft rule holds on the Mockup of every Option, and for "yellow-black" it names and checks the second band', () => {

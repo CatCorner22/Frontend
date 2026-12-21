@@ -4252,7 +4252,7 @@ describe('Studio: the Step “Keyboard outline” (SPEC.md section 2.38, decisio
     await context.close();
   });
 
-  it('in the region of the three controls, the drawn outlines go once the keyboard or a click reaches the sample: Tab outlines one control at a time, a click on the button outlines none, a click on the text field outlines the field', async () => {
+  it('in the region of the three controls, the drawn outlines go once the keyboard or a click reaches a control of the page: Tab outlines one control at a time, the skip link included, a click on the button outlines none, a click on the text field outlines the field', async () => {
     const start = { hash: `#${STEP.id}`, storage: { [LOCAL_KEY]: envelope(worked('One at a time')) } };
     const outlines = (preview: Frame): Promise<string[]> => preview.locator('.keyboard-demo').evaluate((demo) => [...demo.querySelectorAll('.in-use')].map((el) => getComputedStyle(el).outlineStyle));
     const { context, page, errors } = await open(start);
@@ -4266,7 +4266,13 @@ describe('Studio: the Step “Keyboard outline” (SPEC.md section 2.38, decisio
     const button = await middleOf(preview, '.keyboard-demo .btn');
     const field = await middleOf(preview, '.keyboard-demo input');
     expect(await outlines(preview)).toEqual(['solid', 'solid', 'solid']);
-    expect(await tabTo(page, preview, '.keyboard-demo .btn')).toBe(true);
+    // The first stop is the page's skip link, outside the sample: it shows the one outline, and the three drawn ones go
+    // (Cursor Bugbot on pull request 61, finding KO-BOT-1: four outlines showed at this stop).
+    expect(await tabTo(page, preview, '.skip')).toBe(true);
+    expect(await preview.locator('.skip').evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    expect(await outlines(preview)).toEqual(['none', 'none', 'none']);
+    await page.keyboard.press('Tab');
+    expect(await preview.locator('body').evaluate(() => document.activeElement?.matches('.keyboard-demo .btn') ?? false)).toBe(true);
     expect(await outlines(preview)).toEqual(['solid', 'none', 'none']);
     await page.keyboard.press('Tab');
     expect(await outlines(preview)).toEqual(['none', 'solid', 'none']);
